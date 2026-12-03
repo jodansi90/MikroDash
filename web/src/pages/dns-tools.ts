@@ -2,6 +2,7 @@
 // browser and the domain route trace. Both read the router only when asked,
 // see internal/server/dnstools_api.go.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, kv, pill, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import type { PillTone } from '../palette';
 import { featureOn, onFeatures, settingsAllowed } from '../caps';
@@ -25,8 +26,8 @@ interface Trace {
 }
 
 const COLS_C: SortCol[] = [
-  { key: 'name', label: 'Name' },
-  { key: 'type', label: 'Type' },
+  { key: 'name', label: pilotText('Name', "Nombre") },
+  { key: 'type', label: pilotText('Type', "Tipo") },
   { key: 'data', label: 'Answer' },
   { key: 'ttl', label: 'TTL' },
 ];
@@ -66,7 +67,7 @@ export function initDnsTools(socket: Socket): void {
       '<tr><td class="mono">' + esc(c.name) + '</td><td>' + esc(c.type) + '</td>' +
       '<td class="mono" style="word-break:break-all">' + esc(c.data) + '</td><td>' + esc(c.ttl) + '</td></tr>').join('')
       : '<tr><td colspan="4" class="empty-state">' +
-        (cacheQuery ? 'Nothing cached matches.' : 'The cache is empty.') + '</td></tr>';
+        (cacheQuery ? pilotText('Nothing cached matches.', "Ningún registro de la caché coincide.") : pilotText('The cache is empty.', "La caché está vacía.")) + '</td></tr>';
   }
 
   function readCache(): void {
@@ -85,7 +86,7 @@ export function initDnsTools(socket: Socket): void {
         const badge = el('dnsCacheBadge');
         if (badge) badge.textContent = String(d.cached);
         if (note) {
-          note.textContent = d.total + (q ? ' match' : ' cached') +
+          note.textContent = d.total + (q ? ' match' : pilotText(' cached', " registros en caché")) +
             (d.rows.length < d.total ? ', the first ' + d.rows.length + ' shown' : '');
         }
         renderCache();

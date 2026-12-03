@@ -13,6 +13,7 @@
  * the two sets of numbers together.
  */
 
+import { uiText as pilotText } from '../language';
 import { el } from '../dom';
 import { FONTS } from '../gen/appearance-tables.js';
 import { applyBranding, normaliseBranding, renderWordmark, type Branding } from '../branding';
@@ -38,16 +39,16 @@ export function wordmarkFontOptions(labels: Map<string, string>): { id: string; 
 }
 
 export function iconFileProblem(file: { size: number; type: string }): string {
-  if (file.type !== 'image/png' && file.type !== 'image/jpeg') return 'The icon must be a PNG or JPEG image.';
-  if (file.size > ICON_MAX_BYTES) return 'The icon is larger than 512 KB.';
+  if (file.type !== 'image/png' && file.type !== 'image/jpeg') return pilotText('The icon must be a PNG or JPEG image.', "El icono debe ser una imagen PNG o JPEG.");
+  if (file.size > ICON_MAX_BYTES) return pilotText('The icon is larger than 512 KB.', "El icono supera los 512 KB.");
   return '';
 }
 
 /** Why an image's dimensions cannot be an icon, or '' when they are fine. */
 export function iconSizeProblem(width: number, height: number): string {
-  if (width !== height) return 'The icon must be square; this one is ' + width + ' × ' + height + ' px.';
+  if (width !== height) return pilotText('The icon must be square; this one is ', "El icono debe ser cuadrado. La imagen mide ") + width + ' × ' + height + ' px.';
   if (width < ICON_MIN_PX || width > ICON_MAX_PX) {
-    return 'The icon must be ' + ICON_MIN_PX + ' to ' + ICON_MAX_PX + ' px; this one is ' + width + ' px.';
+    return pilotText('The icon must be ', "El icono debe medir entre ") + ICON_MIN_PX + ' to ' + ICON_MAX_PX + pilotText(' px; this one is ', " px. La imagen mide ") + width + ' px.';
   }
   return '';
 }
@@ -122,7 +123,7 @@ export function initBrandingSettings(): void {
   saveBtn.addEventListener('click', () => {
     const name = nameIn.value.trim();
     if (Array.from(name).length > NAME_MAX) {
-      say('The name is longer than ' + NAME_MAX + ' characters.', 'error');
+      say(pilotText('The name is longer than ', "El nombre supera los ") + NAME_MAX + ' characters.', 'error');
       return;
     }
     saveBtn.disabled = true;

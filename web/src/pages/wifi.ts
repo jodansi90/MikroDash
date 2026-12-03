@@ -33,6 +33,7 @@
 // in every view and a change to a cell lands in all four. Only the grouping and
 // the SSID aggregate are per-view.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, bandBadge, bandRank, ssidColours, installWifiGlobals,
   renderSortHeader, lsGet, lsSet, pill, type SortCol, type SortState } from '../dom';
 import type { PillTone } from '../palette';
@@ -234,7 +235,7 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
     const col = colours[r.ssid] || 'var(--text-main)';
     const apNote = r.aps.length
       ? r.aps.length + (r.aps.length === 1 ? ' AP' : ' APs')
-      : 'this router';
+      : pilotText('this router', "este router");
     const secTone: PillTone = r.security === 'Open' ? 'err'
       : r.security === 'Mixed' ? 'warn' : 'rx';
     return '<tr>' +
@@ -294,22 +295,22 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
 
   const COLS_ROW: SortCol[] = [
     { key: 'ssid', label: 'SSID' },
-    { key: 'name', label: 'Interface' },
+    { key: 'name', label: pilotText('Interface', "Interfaz") },
     { key: 'band', label: 'Band' },
-    { key: 'security', label: 'Security' },
+    { key: 'security', label: pilotText('Security', "Seguridad") },
     { key: 'vlanId', label: 'VLAN' },
     { key: 'clients', label: 'Clients' },
-    { key: 'state', label: 'State' },
+    { key: 'state', label: pilotText('State', "Estado") },
   ];
   // The same seven columns, two of them answering the aggregate's question.
   const COLS_SSID: SortCol[] = [
     { key: 'ssid', label: 'SSID' },
     { key: 'name', label: 'Interfaces' },
     { key: 'band', label: 'Bands' },
-    { key: 'security', label: 'Security' },
+    { key: 'security', label: pilotText('Security', "Seguridad") },
     { key: 'vlanId', label: 'VLAN' },
     { key: 'clients', label: 'Clients' },
-    { key: 'state', label: 'State' },
+    { key: 'state', label: pilotText('State', "Estado") },
   ];
 
   /** Rows grouped by a key, in the order the sorted list first mentions each. */
@@ -353,8 +354,8 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
 
     if (!nets.length) {
       const why = st.stack === 'none'
-        ? 'This router has no wireless interfaces.'
-        : 'No wireless networks are configured.';
+        ? pilotText('This router has no wireless interfaces.', "Este router no tiene interfaces inalámbricas.")
+        : pilotText('No wireless networks are configured.', "No hay redes inalámbricas configuradas.");
       tbody.innerHTML = '<tr><td colspan="7" class="empty-state">' + esc(why) + '</td></tr>';
       return;
     }
@@ -380,7 +381,7 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
         const bands = [...new Set(g.rows.map((n) => n.band).filter(Boolean))]
           .sort((a, b) => bandRank(a) - bandRank(b));
         const clients = g.rows.reduce((t, n) => t + n.clients, 0);
-        const sub = [bands.join(' \u00b7 '), clients + (clients === 1 ? ' client' : ' clients')]
+        const sub = [bands.join(' \u00b7 '), clients + (clients === 1 ? pilotText(' client', " cliente") : ' clients')]
           .filter(Boolean).join(' \u00b7 ');
         return groupHeader(label, sub, g.rows.length) + g.rows.map(networkRow).join('');
       }).join('');
@@ -452,7 +453,7 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
 
     const caps = (t && t.capsManaged) || 0;
     set('wnCapNote', caps
-      ? caps + (caps === 1 ? ' network is CAP-managed' : ' networks are CAP-managed')
+      ? caps + (caps === 1 ? pilotText(' network is CAP-managed', " red administrada por CAPsMAN") : pilotText(' networks are CAP-managed', " redes administradas por CAPsMAN"))
       : '');
   }
 
@@ -472,7 +473,7 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
     note.style.color = '';
     if (!nets.length || !ro) { note.textContent = ''; return; }
     note.textContent = ro === nets.length
-      ? 'Every network here is provisioned by CAPsMAN - edit them on the CAPsMAN page, not here.'
+      ? pilotText('Every network here is provisioned by CAPsMAN - edit them on the CAPsMAN page, not here.', "CAPsMAN administra estas redes. Para modificarlas, abre la página CAPsMAN.")
       : ro + ' of these are provisioned by CAPsMAN and cannot be edited here.';
   }
 

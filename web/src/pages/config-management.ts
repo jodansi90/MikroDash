@@ -4,6 +4,7 @@
 // is no collector behind it, so nothing is fetched while it is not shown.
 // The markup is built by config-management-cards.ts and -editor.ts.
 
+import { uiText as pilotText } from '../language';
 import { el, esc, renderSortHeader, sortRows, type SortState } from '../dom';
 import { confirmAction, notice } from '../confirm';
 import type { Socket } from '../socket';
@@ -85,7 +86,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!r.ok || body.ok === false) {
     // The line is the server's, so it is checked here rather than trusted:
     // anything but a positive whole number is no line at all.
-    throw new ApiError(String(body.error || 'The request failed (' + r.status + ')'), r.status, lineNumber(body.line));
+    throw new ApiError(String(body.error || pilotText('The request failed (', "Falló la solicitud (") + r.status + ')'), r.status, lineNumber(body.line));
   }
   return body;
 }
@@ -171,7 +172,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       serverVars = r.serverVars ?? [];
     } catch (e) {
       const grid = el('cfgLibrary');
-      if (grid) grid.innerHTML = '<div class="cfg-empty">' + esc(e instanceof Error ? e.message : 'The library could not be read') + '</div>';
+      if (grid) grid.innerHTML = '<div class="cfg-empty">' + esc(e instanceof Error ? e.message : pilotText('The library could not be read', "No se pudo leer la biblioteca")) + '</div>';
       return;
     }
     drawLibrary();
@@ -200,7 +201,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const body = el('cfgDrawerBody');
     if (!t || !d || !title || !meta || !body) return;
     title.textContent = t.name;
-    meta.textContent = (t.canned ? 'Canned · v' + t.version : 'Custom · revision ' + t.version) +
+    meta.textContent = (t.canned ? 'Canned · v' + t.version : pilotText('Custom · revision ', "Personalizada · revisión ") + t.version) +
       ' · ' + t.scope.length + (t.scope.length === 1 ? ' menu' : ' menus');
     body.innerHTML = '<div class="cfg-empty">Loading…</div>';
     d.classList.add('open');
@@ -219,15 +220,15 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       await load();
       await openEditor(r.id);
     } catch (e) {
-      void notice('Could not customise', e instanceof Error ? e.message : 'The copy could not be made');
+      void notice('Could not customise', e instanceof Error ? e.message : pilotText('The copy could not be made', "No se pudo hacer la copia"));
     }
   }
 
   // ── The Editor ───────────────────────────────────────────────────────────
 
   async function leaveDraft(): Promise<boolean> {
-    return !dirty || confirmAction({ title: 'Leave without saving?',
-      message: 'Leave this template without saving your changes?', confirmLabel: 'Leave', danger: true });
+    return !dirty || confirmAction({ title: pilotText('Leave without saving?', "¿Salir sin guardar?"),
+      message: pilotText('Leave this template without saving your changes?', "¿Salir de la plantilla sin guardar los cambios?"), confirmLabel: 'Leave', danger: true });
   }
 
   async function openEditor(id: string | null): Promise<void> {
@@ -242,7 +243,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
         draft = { id: r.id, revision: r.revision, kind: r.kind, name: r.name, description: r.description,
           body: r.body, vars: varsOf(r.variables) };
       } catch (e) {
-        void notice('Could not open', e instanceof Error ? e.message : 'The template could not be opened');
+        void notice('Could not open', e instanceof Error ? e.message : pilotText('The template could not be opened', "No se pudo abrir la plantilla"));
         return;
       }
     }
@@ -271,8 +272,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     (el('cfgEdBody') as HTMLTextAreaElement).value = draft.body;
     const meta = el('cfgEdMeta');
     if (meta) {
-      meta.textContent = draft.id ? (draft.kind === 'fragment' ? 'Custom template' : 'Full export') +
-        ' · revision ' + draft.revision : 'New template, not saved yet';
+      meta.textContent = draft.id ? (draft.kind === 'fragment' ? 'Custom template' : pilotText('Full export', "Exportación completa")) +
+        ' · revision ' + draft.revision : pilotText('New template, not saved yet', "Nueva plantilla, aún no guardada");
     }
     const del = el('cfgEdDelete');
     if (del) del.hidden = !draft.id;
@@ -332,7 +333,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     // The last checks were of text that no longer reads; do not let them stand.
     const checks = el('cfgEdChecks');
     if (checks) checks.innerHTML = '<div class="cfg-meta">Fix the refused line to see the checks.</div>';
-    setStatus('is-bad', e instanceof Error ? e.message : 'The template could not be checked', line);
+    setStatus('is-bad', e instanceof Error ? e.message : pilotText('The template could not be checked', "La plantilla no se puede revisar"), line);
   }
 
   async function check(): Promise<void> {
@@ -348,7 +349,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
         checks.innerHTML = r.findings.length ? '<ul class="cfg-findings">' + r.findings.map(findingRow).join('') + '</ul>'
           : '<div class="cfg-meta">Nothing to flag.</div>';
       }
-      setStatus('is-ok', 'Every line reads as RouterOS configuration.');
+      setStatus('is-ok', pilotText('Every line reads as RouterOS configuration.', "Todas las líneas tienen una sintaxis válida de RouterOS."));
     } catch (e) {
       if (draft && draft.body === at) refused(e);
     }
@@ -376,7 +377,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
 
   async function remove(): Promise<void> {
     const id = draft?.id;
-    if (!draft || !id || !(await confirmAction({ title: 'Delete the template?', message: 'Its deploy history is kept.',
+    if (!draft || !id || !(await confirmAction({ title: pilotText('Delete the template?', "¿Eliminar la plantilla?"), message: pilotText('Its deploy history is kept.', "Se conserva su historial de aplicación."),
       subject: draft.name, confirmLabel: 'Delete', danger: true }))) return;
     try {
       await api('templates/' + encodeURIComponent(id), { method: 'DELETE' });
@@ -385,7 +386,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       drawEditor();
       void load();
     } catch (e) {
-      void notice('Could not delete', e instanceof Error ? e.message : 'The template could not be deleted');
+      void notice('Could not delete', e instanceof Error ? e.message : pilotText('The template could not be deleted', "No se pudo eliminar la plantilla"));
     }
   }
 
@@ -427,7 +428,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       await load();
       await openEditor(r.id);
     } catch (e) {
-      void notice('Capture failed', e instanceof Error ? e.message : 'The capture failed');
+      void notice('Capture failed', e instanceof Error ? e.message : pilotText('The capture failed', "No se pudo realizar la captura"));
     } finally {
       if (go) {
         go.disabled = false;
@@ -485,7 +486,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const r = await fetch('/api/credentials/' + path, { credentials: 'same-origin', ...init });
     const body = (await r.json().catch(() => ({}))) as T & { ok?: boolean; error?: string };
     if (!r.ok || body.ok === false) {
-      throw new ApiError(body.error || 'The request failed (' + r.status + ')', r.status);
+      throw new ApiError(body.error || pilotText('The request failed (', "Falló la solicitud (") + r.status + ')', r.status);
     }
     return body;
   }
@@ -559,7 +560,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     cpEditing = p;
     cpShowError('');
     const title = el('cpModalTitle');
-    if (title) title.textContent = p ? 'Edit credential profile' : 'New credential profile';
+    if (title) title.textContent = p ? pilotText('Edit credential profile', "Editar perfil de credenciales") : pilotText('New credential profile', "Nuevo perfil de credenciales");
     const set = (id: string, v: string): void => {
       const n = el<HTMLInputElement>(id);
       if (n) n.value = v;
@@ -580,8 +581,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const note = el('cpPassNote');
     if (note) {
       note.textContent = p
-        ? 'Leave blank to keep the current password. A new one is applied to every linked router.'
-        : 'Required for a new profile.';
+        ? pilotText('Leave blank to keep the current password. A new one is applied to every linked router.', "Deja en blanco para mantener la contraseña actual. Una nueva se aplica a cada router conectado.")
+        : pilotText('Required for a new profile.', "Se requiere para un nuevo perfil.");
     }
     cpDrawPolicies(p ? p.policies : (cpPresets.read ?? []));
     cpOpen('cpModal', true);
@@ -603,7 +604,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       cpOpen('cpModal', false);
       await loadCredentials();
     } catch (e) {
-      cpShowError(e instanceof ApiError ? e.message : 'The profile could not be saved');
+      cpShowError(e instanceof ApiError ? e.message : pilotText('The profile could not be saved', "No se pudo guardar el perfil"));
     }
   }
 
@@ -637,7 +638,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
         return { kind: stateKind(l.state), text: l.state, title: l.error || '', action: retry };
       },
       emptyText: 'Not on any router. Search for a router or a site to add it.',
-      placeholder: 'Search routers or sites',
+      placeholder: pilotText('Search routers or sites', "Buscar routers o sitios"),
       onChange: () => {
         const sel = cpPicker!.get();
         cpWantSites = new Set(sel.sites);
@@ -679,7 +680,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       await credApi('profiles/' + id, { method: 'DELETE' });
       await loadCredentials();
     } catch (err) {
-      void notice('Could not delete', err instanceof ApiError ? err.message : 'The profile could not be deleted');
+      void notice('Could not delete', err instanceof ApiError ? err.message : pilotText('The profile could not be deleted', "No se pudo eliminar el perfil"));
     }
   }
 
@@ -744,7 +745,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       cpOpen('cpLinksModal', false);
       await loadCredentials();
     } catch (e) {
-      cpLinksError(e instanceof ApiError ? e.message : 'The changes could not be applied');
+      cpLinksError(e instanceof ApiError ? e.message : pilotText('The changes could not be applied', "No se pudieron aplicar los cambios"));
       await cpReloadLinks();
     }
   }
@@ -1020,7 +1021,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
         dep.secrets = {};
         for (const d of dep.defs) if (d.type === 'secret') dep.secrets[d.name] = newSecret();
       } catch (e) {
-        showWhy(e instanceof Error ? e.message : 'The template could not be read');
+        showWhy(e instanceof Error ? e.message : pilotText('The template could not be read', "No se pudo leer la plantilla"));
       }
     }
     drawDeploy();
@@ -1041,7 +1042,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       sites: () => cpAllSites,
       siteMode: 'shortcut',
       ordered: true,
-      placeholder: 'Search routers or sites',
+      placeholder: pilotText('Search routers or sites', "Buscar routers o sitios"),
       emptyText: 'No routers picked. The first you pick goes first, as the canary; the rest wait for your OK.',
       onChange: () => {
         dep.picked = depPicker!.get().items;
@@ -1061,9 +1062,9 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const t = lib.find((x) => x.id === dep.tplId);
     const meta = el('cfgDepTplMeta');
     if (meta) {
-      meta.textContent = !t ? '' : (t.kind === 'full-export' ? 'Full replacement: each router is reset and rebuilt. '
-        : 'An addition: merged into what each router already has. ') +
-        (t.lockClass ? 'It can cut MikroDash off, so each router arms an automatic revert first.' : '');
+      meta.textContent = !t ? '' : (t.kind === 'full-export' ? pilotText('Full replacement: each router is reset and rebuilt. ', "Reemplazo completo: cada router es restaurado y reconstruido. ")
+        : pilotText('An addition: merged into what each router already has. ', "Una adición: fusionado en lo que cada router ya tiene. ")) +
+        (t.lockClass ? pilotText('It can cut MikroDash off, so each router arms an automatic revert first.', "Puede cortar MikroDash, por lo que cada router arma un revertido automático primero.") : '');
     }
     // THE SHARED PICKER, kept in step with `dep.picked`: something other than
     // the picker (a template change, Re-apply from Drift) may have set it.
@@ -1113,7 +1114,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
   async function previewAll(): Promise<void> {
     if (!dep.tplId || !dep.picked.length) return;
     const btn = el('cfgDepPreview') as HTMLButtonElement | null;
-    if (btn) { btn.disabled = true; btn.textContent = 'Reading each router…'; }
+    if (btn) { btn.disabled = true; btn.textContent = pilotText('Reading each router…', "Leyendo cada router..."); }
     dep.previews = {};
     dep.acked.clear();
     await Promise.all(dep.picked.map(async (rid) => {
@@ -1126,10 +1127,10 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
             : '# Phase A, the bootstrap after the reset\n' + (r.reset?.bootstrap ?? []).join('\n') +
               '\n\n# Phase B, imported once MikroDash is back\n' + (r.reset?.rest ?? '') };
       } catch (e) {
-        dep.previews[rid] = { routerId: rid, error: e instanceof Error ? e.message : 'The preview failed' };
+        dep.previews[rid] = { routerId: rid, error: e instanceof Error ? e.message : pilotText('The preview failed', "Falló la vista previa") };
       }
     }));
-    if (btn) { btn.disabled = false; btn.textContent = 'Preview again'; }
+    if (btn) { btn.disabled = false; btn.textContent = pilotText('Preview again', "Vista previa de nuevo"); }
     drawPreviews();
   }
 
@@ -1153,8 +1154,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     let id = dep.tplId;
     try {
       if (t?.canned) {
-        if (!(await confirmAction({ title: 'Save in a custom copy?',
-          message: 'Canned templates cannot be changed. Save these settings in a new custom copy of this template?',
+        if (!(await confirmAction({ title: pilotText('Save in a custom copy?', "¿Guardar en una copia personalizada?"),
+          message: pilotText('Canned templates cannot be changed. Save these settings in a new custom copy of this template?', "Las plantillas incluidas son de solo lectura. ¿Guardar estos ajustes en una copia personalizada?"),
           subject: t.name, confirmLabel: 'Save copy' }))) return;
         id = (await api<{ id: string }>('templates/' + encodeURIComponent(id) + '/clone', { method: 'POST' })).id;
       }
@@ -1164,10 +1165,10 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
         revision: d.revision }), method: 'PUT' });
       await load();
       if (id !== dep.tplId) await pickTemplate(id);
-      say(id === dep.tplId && !t?.canned ? 'Saved as this template\'s defaults.'
-        : 'Saved in the custom template "' + d.name + '", now selected.', true);
+      say(id === dep.tplId && !t?.canned ? pilotText('Saved as this template\'s defaults.', "Guardado como valores predeterminados de esta plantilla.")
+        : pilotText('Saved in the custom template "', "Guardado en la plantilla personalizada \"") + d.name + '", now selected.', true);
     } catch (e) {
-      say(e instanceof Error ? e.message : 'The defaults were not saved');
+      say(e instanceof Error ? e.message : pilotText('The defaults were not saved', "No se guardaron los valores predeterminados"));
     }
   }
 
@@ -1237,8 +1238,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
   el('cfgRollout')?.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t.closest('#cfgDepCancel')) {
-      void confirmAction({ title: 'Stop the deploy?',
-        message: 'Stop the deploy before its next router? A router being changed is finished first.',
+      void confirmAction({ title: pilotText('Stop the deploy?', "¿Detener la aplicación de la plantilla?"),
+        message: pilotText('Stop the deploy before its next router? A router being changed is finished first.', "¿Detener la aplicación antes del siguiente router? Los cambios del router en curso se completarán primero."),
         confirmLabel: 'Stop', danger: true }).then((yes) => { if (yes) socket.emit('cfgdeploy:cancel', {}); });
     } else if (t.closest('#cfgDepContinue')) {
       socket.emit('cfgdeploy:continue', { confirm: (el('cfgDepCount') as HTMLInputElement | null)?.value ?? '' });
@@ -1331,7 +1332,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
         hunks: r.diff.hunks, truncated: r.diff.truncated };
       if (r.drifted) openDrift = key;
     } catch (e) {
-      checks[key] = { state: 'error', message: e instanceof Error ? e.message : 'The check failed' };
+      checks[key] = { state: 'error', message: e instanceof Error ? e.message : pilotText('The check failed', "Falló la comprobación") };
     }
     drawDrift();
   }
@@ -1340,8 +1341,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const key = driftKey(row);
     const c = checks[key];
     if (c?.state !== 'done') return;
-    if (!(await confirmAction({ title: 'Accept the drift?',
-      message: 'Make what ' + row.routerLabel + ' holds now the baseline for ' + row.templateName +
+    if (!(await confirmAction({ title: pilotText('Accept the drift?', "¿Aceptar la desviación?"),
+      message: pilotText('Make what ', "¿Usar la configuración actual de ") + row.routerLabel + pilotText(' holds now the baseline for ', " como referencia para ") + row.templateName +
         '? Later checks compare against it.', confirmLabel: 'Accept' }))) return;
     try {
       await api('drift/accept', json({ templateId: row.templateId, routerId: row.routerId, fingerprint: c.fingerprint }));
@@ -1349,7 +1350,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       openDrift = '';
       await loadDrift();
     } catch (e) {
-      checks[key] = { state: 'error', message: e instanceof Error ? e.message : 'The baseline was not changed', accept: true };
+      checks[key] = { state: 'error', message: e instanceof Error ? e.message : pilotText('The baseline was not changed', "La configuración de referencia quedó intacta"), accept: true };
       drawDrift();
     }
   }

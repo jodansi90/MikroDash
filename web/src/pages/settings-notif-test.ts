@@ -23,6 +23,7 @@
  * outright does NOT, because there was no answer to have read.
  */
 
+import { uiText as pilotText } from '../language';
 import { el } from '../dom';
 
 export interface TestChannelSpec {
@@ -210,13 +211,13 @@ export function formatFingerprint(hex: string): string {
 /** What the certificate box says: a headline, then label and value rows. */
 export function certSummary(c: CertInfo): { head: string; rows: [string, string][] } {
   const rows: [string, string][] = [['SHA-256', formatFingerprint(c.fingerprint)],
-    ['Subject', c.subject || '(none)']];
+    [pilotText('Subject', "Asunto"), c.subject || '(none)']];
   if (c.names.length) rows.push(['Names', c.names.join(', ')]);
   rows.push(['Issuer', c.issuer || '(none)'], ['Expires', c.notAfter]);
   return {
     head: c.mismatch
-      ? 'The endpoint presented a DIFFERENT certificate from the one you trusted. Trust it only if you replaced it yourself.'
-      : 'The endpoint\'s certificate is not trusted' + (c.selfSigned ? ' (it is self-signed).' : '.'),
+      ? pilotText('The endpoint presented a DIFFERENT certificate from the one you trusted. Trust it only if you replaced it yourself.', "El servidor presentó un certificado distinto del que marcaste como de confianza. Confía en él solo si tú lo reemplazaste.")
+      : pilotText('The endpoint\'s certificate is not trusted', "El certificado del servidor no es de confianza") + (c.selfSigned ? ' (it is self-signed).' : '.'),
     rows,
   };
 }
@@ -254,11 +255,11 @@ export function showCertificate(d: TestReply): void {
   btn.type = 'button';
   btn.className = 'sbtn sbtn-ghost';
   btn.style.marginTop = '.4rem';
-  btn.textContent = 'Trust this certificate';
+  btn.textContent = pilotText('Trust this certificate', "Confía en este certificado");
   btn.addEventListener('click', () => {
     const pin = el<HTMLInputElement>('s_aiTlsPin');
     if (pin) pin.value = formatFingerprint(c.fingerprint);
-    box.textContent = 'Trusted in the form. Save the settings to keep it, then Test Connection again.';
+    box.textContent = pilotText('Trusted in the form. Save the settings to keep it, then Test Connection again.', "Se seleccionó el certificado en el formulario. Guarda la configuración y vuelve a probar la conexión.");
   });
   box.appendChild(btn);
 }

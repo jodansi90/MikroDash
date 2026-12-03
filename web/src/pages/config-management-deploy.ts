@@ -1,6 +1,7 @@
 // The Deploy tab's markup, as pure functions: the router picker, the settings
 // grid, each router's preview, and the rollout's tiles.
 
+import { uiText as pilotText } from '../language';
 import { esc } from '../dom';
 import type { CfgDeployPayload, CfgDeployTarget } from '../gen/payloads';
 import { findingRow, highlight } from './config-management-cards';
@@ -129,10 +130,10 @@ export function readyToStart(ids: string[], previews: Record<string, RouterPrevi
   if (!ids.length) return 'Pick at least one router';
   for (const id of ids) {
     const p = previews[id];
-    if (!p || !p.hash) return p?.error ? 'A router cannot take this template' : 'Preview every router first';
+    if (!p || !p.hash) return p?.error ? pilotText('A router cannot take this template', "Hay un router al que no se puede aplicar esta plantilla") : pilotText('Preview every router first', "Consulta primero la vista previa de cada router");
     for (const f of p.findings ?? []) {
-      if (f.level === 'refuse') return 'A check refuses this template on a router';
-      if (f.level === 'ack' && !acked.has(id + '|' + findingKey(f))) return 'Tick OK on every check that needs it';
+      if (f.level === 'refuse') return pilotText('A check refuses this template on a router', "Una comprobación impide aplicar esta plantilla en un router");
+      if (f.level === 'ack' && !acked.has(id + '|' + findingKey(f))) return pilotText('Tick OK on every check that needs it', "Confirma cada comprobación que lo requiera");
     }
   }
   return '';
@@ -160,7 +161,7 @@ const STEP: Record<string, string> = {
 export function deployTile(t: CfgDeployTarget): string {
   const k = TILE[t.state] ?? { cls: 'is-queued', word: t.state };
   const detail = t.state === 'applying' ? STEP[t.step] ?? t.step
-    : t.message || (t.state === 'applied' && t.reconnectMs ? 'Back in ' + (t.reconnectMs / 1000).toFixed(1) + ' s' : '');
+    : t.message || (t.state === 'applied' && t.reconnectMs ? pilotText('Back in ', "Reconectado en ") + (t.reconnectMs / 1000).toFixed(1) + ' s' : '');
   return '<div class="cfg-tile ' + k.cls + '"><div class="cfg-tile-ring"></div><div class="cfg-tile-body">' +
     '<div class="cfg-tile-name">' + esc(t.label) + (t.canary ? '<span class="pill pill-alt">Canary</span>' : '') +
     '</div><div class="cfg-tile-state">' + esc(k.word) + (t.reverted ? ' · reverted' : '') + '</div>' +
@@ -188,7 +189,7 @@ export function rolloutView(p: CfgDeployPayload): string {
       'until it returns.</div>'
     : '';
   return '<div class="cfg-roll-head state-' + esc(p.state) + '"><div><div class="cfg-roll-title">' +
-    esc(RUN_WORD[p.state] ?? p.state) + '</div><div class="cfg-meta">' + esc(p.templateName) + ' · started by ' +
+    esc(RUN_WORD[p.state] ?? p.state) + '</div><div class="cfg-meta">' + esc(p.templateName) + pilotText(' · started by ', " · iniciado por ") +
     esc(p.startedBy) + '</div></div>' + (live ? '<button class="sbtn sbtn-outline is-sm" type="button" id="cfgDepCancel">Cancel</button>' : '') +
     '</div>' + (p.error ? '<div class="cfg-banner is-bad">' + esc(p.error) + '</div>' : '') + reset + ask +
     '<div class="cfg-tiles">' + p.targets.map(deployTile).join('') + '</div>';

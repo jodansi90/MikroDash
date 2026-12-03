@@ -32,6 +32,7 @@
 // NOTHING IS HIDDEN BY THIS. The true value is still in the `max` figure in the
 // card header and in the bar's own tooltip; only the drawn height is bounded.
 
+import { uiText as pilotText } from '../language';
 import { el } from '../dom';
 import { notePayload } from '../stale';
 import type { PingPayload, PingPoint } from '../gen/payloads';
@@ -244,7 +245,7 @@ export function onPingUpdate(data: PingPayload): void {
     if (lossEl) {
       lossEl.textContent = 'N/A';
       lossEl.className = 'ping-val ping-warn';
-      lossEl.title = 'Add "test" policy to your RouterOS API user to enable ping';
+      lossEl.title = pilotText('Add "test" policy to your RouterOS API user to enable ping', "Agregue la política de \"prueba\" al usuario de la API de RouterOS para habilitar el ping");
     }
     return;
   }

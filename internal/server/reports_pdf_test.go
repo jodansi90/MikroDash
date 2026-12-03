@@ -91,6 +91,20 @@ func TestAPDFCarriesTheReportsOwnText(t *testing.T) {
 	if build.Meta.ChartData != nil {
 		t.Error("the alerts build grew a chart")
 	}
+
+	t.Run("Spanish", func(t *testing.T) {
+		localized := httptest.NewRecorder()
+		writeRenderedPDF(localized, reports.SpanishPDF(build), "", reportpdf.Brand{})
+		if localized.Code != 200 {
+			t.Fatalf("status %d, want 200", localized.Code)
+		}
+		body := inflateStreams(t, localized.Body.Bytes())
+		for _, want := range []string{"Informe de alertas", "Router: Router Seven", "ether1", "a. m."} {
+			if !strings.Contains(body, want) {
+				t.Errorf("the Spanish PDF does not contain %q", want)
+			}
+		}
+	})
 }
 
 func firstN(b []byte, n int) []byte {

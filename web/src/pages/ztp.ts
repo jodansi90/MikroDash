@@ -10,6 +10,7 @@
 // on every connect, not per page: membership is per connection, and a
 // reconnect starts in no rooms.
 
+import { uiText as pilotText } from '../language';
 import { chooseDeviceType } from './switch-form';
 import { copyText, el, esc } from '../dom';
 import { confirmAction } from '../confirm';
@@ -90,7 +91,7 @@ async function loadCreds(): Promise<V.CredOpt[]> {
 function configStep(c: ConfigState, label: () => string, next: string,
   leave: () => Promise<string>): WizardStep {
   return {
-    title: 'Configuration',
+    title: pilotText('Configuration', "Configuración"),
     next,
     render: () => V.configStep(c.templates, c.chosen, c.tpl, label(), c.values, c.acked, c.reveal,
       c.creds, c.cred),
@@ -155,7 +156,7 @@ function scriptStep(get: () => V.ScriptResult | null, what: string): WizardStep 
         // short-circuits the whole chain, so neither callback ran and the
         // button looked dead.
         copyText(r.script, (ok) => {
-          copy.textContent = ok ? 'Copied' : 'Select the text and copy it';
+          copy.textContent = ok ? 'Copied' : pilotText('Select the text and copy it', "Seleccione el texto y copiarlo");
         });
       });
       body.querySelector('[data-ztp-download]')?.addEventListener('click', () => {
@@ -195,12 +196,12 @@ function openAddDevice(): void {
   void loadSites().then((s) => { sites = s; });
 
   openWizard({
-    title: 'Add a device',
+    title: pilotText('Add a device', "Añadir un dispositivo"),
     steps: [
       {
-        title: 'Where',
+        title: pilotText('Where', "Ubicación"),
         render: () => V.whereStep(mode, ztpState()?.status ?? p.status),
-        check: () => (mode ? '' : 'Choose where it will be'),
+        check: () => (mode ? '' : pilotText('Choose where it will be', "Selecciona dónde estará el dispositivo")),
         bind(body, redraw) {
           body.querySelectorAll<HTMLInputElement>('input[name="ztpMode"]').forEach((i) => i.addEventListener('change', () => {
             mode = i.value;
@@ -222,7 +223,7 @@ function openAddDevice(): void {
           return errText(e);
         }
       }),
-      scriptStep(() => result, 'Run it on ' + (form.label.trim() || 'the router') + '.'),
+      scriptStep(() => result, pilotText('Run it on ', "Ejecútalo en ") + (form.label.trim() || 'the router') + '.'),
     ],
   });
 }
@@ -230,7 +231,7 @@ function openAddDevice(): void {
 function deviceFormStep(form: V.DeviceForm, mode: () => string, sites: () => V.SiteOpt[],
   facts?: ZTPDeviceView): WizardStep {
   return {
-    title: 'Device',
+    title: pilotText('Device', "Dispositivo"),
     render: () => V.deviceStep(form, mode(), sites(), facts),
     check: () => V.deviceProblem(form, mode()),
     bind(body, _redraw, recheck) {
@@ -261,7 +262,7 @@ function openOnboard(d: ZTPDeviceView): void {
   void loadTemplates().then((t) => { c.templates = t; }, () => { /* None only */ });
   void loadSites().then((s) => { sites = s; });
   openWizard({
-    title: 'Onboard a device',
+    title: pilotText('Onboard a device', "A bordo de un dispositivo"),
     steps: [
       deviceFormStep(form, () => 'generic', () => sites, d),
       configStep(c, () => form.label, 'Onboard', async () => {
@@ -313,8 +314,8 @@ async function act(action: string, d: ZTPDeviceView): Promise<void> {
         openOnboard(d);
         return;
       case 'reject':
-        if (!(await confirmAction({ title: 'Reject the device?',
-          message: 'Its tunnel is closed and it can no longer reach this MikroDash.',
+        if (!(await confirmAction({ title: pilotText('Reject the device?', "¿Rechazar el dispositivo?"),
+          message: pilotText('Its tunnel is closed and it can no longer reach this MikroDash.', "Se cerrará el túnel y el dispositivo ya no podrá comunicarse con esta instancia de MikroDash."),
           subject: name, confirmLabel: 'Reject', danger: true }))) return;
         await api('POST', base + '/reject');
         return;
@@ -322,18 +323,18 @@ async function act(action: string, d: ZTPDeviceView): Promise<void> {
         await api('POST', base + '/retry');
         return;
       case 'delete':
-        if (!(await confirmAction({ title: 'Remove from provisioning?',
-          message: 'Remove this device from provisioning?' + (d.state === 'awaiting'
-            ? ' Its script stops working.' : ''),
+        if (!(await confirmAction({ title: pilotText('Remove from provisioning?', "¿Quitar del aprovisionamiento?"),
+          message: pilotText('Remove this device from provisioning?', "¿Quitar este dispositivo del aprovisionamiento?") + (d.state === 'awaiting'
+            ? pilotText(' Its script stops working.', " Su script dejará de funcionar.") : ''),
           subject: name, confirmLabel: 'Remove', danger: true }))) return;
         await api('DELETE', base);
         return;
       case 'regenerate': {
-        if (!(await confirmAction({ title: 'Make a new script?',
-          message: 'Make a new script for this device? The old one stops working.',
+        if (!(await confirmAction({ title: pilotText('Make a new script?', "¿Generar un script nuevo?"),
+          message: pilotText('Make a new script for this device? The old one stops working.', "¿Generar un script nuevo para este dispositivo? El anterior dejará de funcionar."),
           subject: name, confirmLabel: 'Make new script', danger: true }))) return;
         const r = await api<V.ScriptResult>('POST', base + '/regenerate', {});
-        showScript('New script for ' + name, r, 'Run it on ' + name + '.');
+        showScript(pilotText('New script for ', "Nuevo script para ") + name, r, pilotText('Run it on ', "Ejecútalo en ") + name + '.');
         return;
       }
     }
@@ -367,19 +368,19 @@ function mountSettings(): void {
     const name = nameIn?.value.trim() ?? '';
     const msg = el('ztpBatchMsg');
     if (msg) msg.textContent = '';
-    if (!name) { if (msg) msg.textContent = 'Name the script first, for example the rollout it is for.'; return; }
+    if (!name) { if (msg) msg.textContent = pilotText('Name the script first, for example the rollout it is for.', "Nombra el script primero, por ejemplo para el lanzamiento."); return; }
     void api<V.ScriptResult>('POST', '/api/ztp/batches', { name, days }).then((r) => {
       if (nameIn) nameIn.value = '';
-      showScript('Generic script: ' + name, r, 'Run it on any number of routers; each waits on the Devices page ' +
+      showScript(pilotText('Generic script: ', "Script genérico: ") + name, r, pilotText('Run it on any number of routers; each waits on the Devices page ', "Ejecútalo en los routers que necesites. Cada uno quedará en espera en la página Dispositivos ") +
         'to be onboarded.');
     }, (e) => { if (msg) msg.textContent = errText(e); });
   });
   el('ztpBatchBody')?.addEventListener('click', async (e) => {
     const b = (e.target as HTMLElement).closest?.('[data-ztp-revoke]') as HTMLElement | null;
     if (!b) return;
-    if (!(await confirmAction({ title: 'Revoke the generic script?',
-      message: 'Routers that have not called home yet can no longer use it. ' +
-        'Devices it already brought in are not affected.',
+    if (!(await confirmAction({ title: pilotText('Revoke the generic script?', "¿Revocar el script genérico?"),
+      message: pilotText('Routers that have not called home yet can no longer use it. ', "Los routers que aún no se hayan conectado al servidor ya no podrán usarlo. ") +
+        pilotText('Devices it already brought in are not affected.', "Los equipos ya aprovisionados no se verán afectados."),
       confirmLabel: 'Revoke', danger: true }))) return;
     void api('POST', '/api/ztp/batches/' + encodeURIComponent(b.dataset.ztpRevoke ?? '') + '/revoke')
       .catch((err) => { const m = el('ztpBatchMsg'); if (m) m.textContent = errText(err); });
@@ -394,7 +395,7 @@ function renderNotice(p: ZTPPayload): void {
   const pending = p.devices.filter((d) => d.state === 'pending').length;
   n.hidden = !pending;
   const text = el('ztpNoticeText');
-  if (text) text.textContent = pending + (pending === 1 ? ' device has' : ' devices have') +
+  if (text) text.textContent = pending + (pending === 1 ? pilotText(' device has', " dispositivo tiene") : ' devices have') +
     ' called home and ' + (pending === 1 ? 'is' : 'are') + ' waiting to be onboarded.';
 }
 

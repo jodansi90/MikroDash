@@ -26,6 +26,7 @@
  * page on a fresh install, and nothing about the code would look wrong.
  */
 
+import { uiText as pilotText } from '../language';
 import { el, esc, pill } from '../dom';
 import { loadShares } from './settings-shares';
 import { loadAbout } from './about';
@@ -531,7 +532,7 @@ export function roleName(g: GrantView, look: PrincipalLookups): string {
  * unrecognised scope would render a grant that appears to apply to nothing.
  */
 export function scopeLabel(g: GrantView, look: PrincipalLookups): string {
-  if (g.scope_type === 'global') return 'all routers';
+  if (g.scope_type === 'global') return pilotText('all routers', "todos los routers");
   if (g.scope_type === 'site') {
     const s = look.sitesById && g.scope_id ? look.sitesById[g.scope_id] : undefined;
     return 'site: ' + (s ? s.name : 'unknown');
@@ -698,9 +699,9 @@ export function siteRouterCounts(
 export function siteDeletePrompt(name: string, routerCount: number): string {
   const warn = routerCount
     ? '\n\n' + routerCount + ' device(s) will lose this site. They keep any other sites, '
-      + 'and are not deleted.'
+      + pilotText('and are not deleted.', "de este sitio. Los dispositivos se conservan con sus otros sitios.")
     : '';
-  return 'Delete site "' + name + '"?' + warn;
+  return pilotText('Delete site "', "¿Eliminar el sitio «") + name + '"?' + warn;
 }
 
 /** What the site form holds when Save is pressed. */
@@ -757,7 +758,7 @@ export function siteSavePlan(form: SiteFormValues): SiteSavePlan {
   // of spaces is refused here rather than by the server, so the operator is told
   // in the form instead of by a round trip.
   const name = form.name.trim();
-  if (!name) return { error: 'Name is required' };
+  if (!name) return { error: pilotText('Name is required', "El nombre es obligatorio") };
 
   const editing = form.id !== '';
   return {
@@ -855,13 +856,13 @@ export interface RoleView {
  * seeded role is often nothing.
  */
 export function pageSummary(role: RoleView): string {
-  if (role.builtin) return 'every page';
+  if (role.builtin) return pilotText('every page', "Todas las páginas");
   if (!role.pages.length) return '<span style="color:var(--text-muted)">no pages</span>';
   const reads = role.pages.filter((p) => p.access === 'read').length;
   const writes = role.pages.length - reads;
   const bits: string[] = [];
-  if (reads) bits.push(reads + ' read');
-  if (writes) bits.push(writes + ' write');
+  if (reads) bits.push(reads + pilotText(' read', " de lectura"));
+  if (writes) bits.push(writes + pilotText(' write', " de escritura"));
   return bits.join(', ');
 }
 
@@ -916,7 +917,7 @@ export function rolePageRowHtml(
     const dead = level === 'write' && !writable;
     return '<button type="button" class="sbtn ' + (on ? 'sbtn-primary' : 'sbtn-outline') + ' is-sm"'
       + ' data-page-set="' + esc(page.key) + '" data-level="' + level + '"'
-      + (dead ? ' disabled title="No write actions on this page yet"' : '') + '>'
+      + (dead ? pilotText(' disabled title="No write actions on this page yet"', " disabled title=\"Esta página aún no ofrece acciones de escritura\"") : '') + '>'
       + level.charAt(0).toUpperCase() + level.slice(1) + '</button>';
   }).join('');
   return '<div data-page-row="' + esc(page.key) + '" style="display:flex;align-items:center;'

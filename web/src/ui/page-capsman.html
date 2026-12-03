@@ -2,7 +2,7 @@
     <div class="container-fluid px-0" style="width:100%">
 
       <div class="wl-summary-row wl-summary-row-4">
-        <div class="wl-summary-card"><div class="wl-summary-title">Mode</div><div class="fa-stat-val" id="capSumMode">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title"><!--es:Modo-->Mode</div><div class="fa-stat-val" id="capSumMode">-</div></div>
         <div class="wl-summary-card"><div class="wl-summary-title">CAPs</div><div class="fa-stat-val" id="capSumCaps">-</div></div>
         <div class="wl-summary-card"><div class="wl-summary-title">Radios</div><div class="fa-stat-val" id="capSumRadios">-</div></div>
         <div class="wl-summary-card"><div class="wl-summary-title">Clients</div><div class="fa-stat-val" id="capSumClients">-</div></div>
@@ -13,7 +13,7 @@
       </div>
 
       <div class="card" id="capsmanCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div class="stale-overlay"><!--es:%E2%97%8F%20Sin%20datos%20recientes-->&#9679; stale</div>
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
             <h3 class="card-title mb-0">Remote CAPs</h3>
@@ -29,7 +29,7 @@
                         <col style="width:10%"><col style="width:12%"><col style="width:10%"><col style="width:10%"></colgroup>
               <thead><tr id="capsmanThead"></tr></thead>
               <tbody id="capsmanTable">
-                <tr><td colspan="8" class="empty-state">Waiting for CAPsMAN data&hellip;</td></tr>
+                <tr><td colspan="8" class="empty-state"><!--es:Esperando%20datos%20de%20CAPsMAN%E2%80%A6-->Waiting for CAPsMAN data&hellip;</td></tr>
               </tbody>
             </table>
           </div>
@@ -42,17 +42,17 @@
            of one thing is one too many once the second one can edit it. -->
       <div class="card" id="capsCfgCard" style="margin-top:.85rem">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <div class="stab-bar" id="capsCfgTabBar" role="tablist" aria-label="CAPsMAN configuration">
+          <div class="stab-bar" id="capsCfgTabBar" role="tablist" aria-label="CAPsMAN configuration" data-es-aria-label="Configuración de CAPsMAN">
             <button class="stab active" data-capstab="provisioning" role="tab" aria-selected="true"
                     aria-controls="capstab-provisioning" id="capsTabBtn-provisioning">Provisioning</button>
             <button class="stab" data-capstab="configuration" role="tab" aria-selected="false"
                     aria-controls="capstab-configuration" id="capsTabBtn-configuration">Configuration</button>
             <button class="stab" data-capstab="security" role="tab" aria-selected="false"
-                    aria-controls="capstab-security" id="capsTabBtn-security">Security</button>
+                    aria-controls="capstab-security" id="capsTabBtn-security"><!--es:Seguridad-->Security</button>
             <button class="stab" data-capstab="channel" role="tab" aria-selected="false"
                     aria-controls="capstab-channel" id="capsTabBtn-channel">Channel</button>
             <button class="stab" data-capstab="datapath" role="tab" aria-selected="false"
-                    aria-controls="capstab-datapath" id="capsTabBtn-datapath">Datapath</button>
+                    aria-controls="capstab-datapath" id="capsTabBtn-datapath"><!--es:Trayecto%20de%20datos-->Datapath</button>
           </div>
           <div class="hdr-actions">
             <span class="muted-note" id="capsCfgNote"></span>
@@ -71,7 +71,7 @@
             <div class="data-scroll" style="max-height:340px">
               <table class="table table-vcenter mb-0" style="min-width:820px">
                 <colgroup><col style="width:6%"><col style="width:20%"><col style="width:17%"><col style="width:19%"><col style="width:22%"><col style="width:16%"></colgroup>
-                <thead><tr><th class="fw-movecell"></th><th>Bands</th><th>Action</th><th>Master Config</th><th>Slave Configs</th><th>Name Format</th></tr></thead>
+                <thead><tr><th class="fw-movecell"></th><th>Bands</th><th><!--es:Acci%C3%B3n-->Action</th><th><!--es:Configuraci%C3%B3n%20principal-->Master Config</th><th>Slave Configs</th><th><!--es:Formato%20del%20nombre-->Name Format</th></tr></thead>
                 <tbody id="capsCfgProvTable" data-res-rows="capsProvisioning"></tbody>
               </table>
             </div>
@@ -82,7 +82,7 @@
             <div class="data-scroll" style="max-height:340px">
               <table class="table table-vcenter mb-0" style="min-width:820px">
                 <colgroup><col style="width:22%"><col style="width:18%"><col style="width:14%"><col style="width:16%"><col style="width:16%"><col style="width:14%"></colgroup>
-                <thead><tr><th>Name</th><th>SSID</th><th>Country</th><th>Security</th><th>Channel</th><th>Datapath</th></tr></thead>
+                <thead><tr><th><!--es:Nombre-->Name</th><th>SSID</th><th><!--es:Pa%C3%ADs-->Country</th><th><!--es:Seguridad-->Security</th><th>Channel</th><th><!--es:Trayecto%20de%20datos-->Datapath</th></tr></thead>
                 <tbody id="capsCfgConfigTable" data-res-rows="capsConfig"></tbody>
               </table>
             </div>
@@ -93,7 +93,7 @@
             <div class="data-scroll" style="max-height:340px">
               <table class="table table-vcenter mb-0" style="min-width:620px">
                 <colgroup><col style="width:28%"><col style="width:34%"><col style="width:19%"><col style="width:19%"></colgroup>
-                <thead><tr><th>Name</th><th>Authentication</th><th>WPS</th><th>Fast Roaming</th></tr></thead>
+                <thead><tr><th><!--es:Nombre-->Name</th><th><!--es:Autenticaci%C3%B3n-->Authentication</th><th>WPS</th><th><!--es:Roaming%20r%C3%A1pido-->Fast Roaming</th></tr></thead>
                 <tbody id="capsCfgSecurityTable" data-res-rows="capsSecurity"></tbody>
               </table>
             </div>
@@ -104,7 +104,7 @@
             <div class="data-scroll" style="max-height:340px">
               <table class="table table-vcenter mb-0" style="min-width:660px">
                 <colgroup><col style="width:26%"><col style="width:14%"><col style="width:28%"><col style="width:16%"><col style="width:16%"></colgroup>
-                <thead><tr><th>Name</th><th>Band</th><th>Frequency</th><th>Width</th><th>Skip DFS</th></tr></thead>
+                <thead><tr><th><!--es:Nombre-->Name</th><th>Band</th><th>Frequency</th><th><!--es:Ancho-->Width</th><th>Skip DFS</th></tr></thead>
                 <tbody id="capsCfgChannelTable" data-res-rows="capsChannel"></tbody>
               </table>
             </div>
@@ -115,7 +115,7 @@
             <div class="data-scroll" style="max-height:340px">
               <table class="table table-vcenter mb-0" style="min-width:660px">
                 <colgroup><col style="width:24%"><col style="width:20%"><col style="width:12%"><col style="width:22%"><col style="width:22%"></colgroup>
-                <thead><tr><th>Name</th><th>Bridge</th><th>VLAN</th><th>Client Isolation</th><th>Forwarding</th></tr></thead>
+                <thead><tr><th><!--es:Nombre-->Name</th><th><!--es:Puente-->Bridge</th><th>VLAN</th><th><!--es:Aislamiento%20de%20clientes-->Client Isolation</th><th><!--es:Procesamiento%20de%20tr%C3%A1fico-->Forwarding</th></tr></thead>
                 <tbody id="capsCfgDatapathTable" data-res-rows="capsDatapath"></tbody>
               </table>
             </div>

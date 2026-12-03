@@ -2,6 +2,7 @@
 // Provisioning section and its cards, the wizards' steps, the script panel
 // and Settings → Provisioning's status. `ztp.ts` wires them.
 
+import { uiText as pilotText } from '../language';
 import { esc, pill } from '../dom';
 import type { PillTone } from '../palette';
 import { fieldHtml } from '../form';
@@ -12,14 +13,14 @@ import type { VarDef } from './config-management-editor';
 /** Each state as a person reads it, and its pill. */
 export const STATE: Record<string, { word: string; tone: PillTone; hint: string }> = {
   awaiting: { word: 'Waiting for device', tone: 'rx',
-    hint: 'Run its script on the router. It calls home within a minute of running it.' },
+    hint: pilotText('Run its script on the router. It calls home within a minute of running it.', "Ejecuta el script en el router. Este se conectará a MikroDash en menos de un minuto.") },
   pending: { word: 'Not yet provisioned', tone: 'warn',
-    hint: 'It called home without being expected. Onboard it to add it to the fleet, or reject it.' },
-  enrolled: { word: 'Onboarding', tone: 'alt', hint: 'Connecting to it through its tunnel.' },
-  provisioning: { word: 'Applying its template', tone: 'alt', hint: 'Deploying through Config Management.' },
+    hint: pilotText('It called home without being expected. Onboard it to add it to the fleet, or reject it.', "El dispositivo se conectó sin estar previsto. Incorpóralo para añadirlo a la flota o recházalo.") },
+  enrolled: { word: 'Onboarding', tone: 'alt', hint: pilotText('Connecting to it through its tunnel.', "Conectando mediante su túnel.") },
+  provisioning: { word: 'Applying its template', tone: 'alt', hint: pilotText('Deploying through Config Management.', "Desplegando desde Gestión de configuración.") },
   provisioned: { word: 'Provisioned', tone: 'tx', hint: '' },
   failed: { word: 'Provisioning failed', tone: 'err', hint: '' },
-  rejected: { word: 'Rejected', tone: 'muted', hint: 'It can no longer reach this MikroDash.' },
+  rejected: { word: 'Rejected', tone: 'muted', hint: pilotText('It can no longer reach this MikroDash.', "Ya no puede conectarse a este MikroDash.") },
 };
 
 /** The devices the section shows: every one not yet a working router. A
@@ -36,7 +37,7 @@ export function relTime(ms: number, now: number): string {
   const d = ms - now, a = Math.abs(d);
   const [n, unit] = a < 90e3 ? [0, ''] : a < 90 * 60e3 ? [Math.round(a / 60e3), 'minute']
     : a < 36 * 3600e3 ? [Math.round(a / 3600e3), 'hour'] : [Math.round(a / 86400e3), 'day'];
-  if (!unit) return d > 0 ? 'in a moment' : 'just now';
+  if (!unit) return d > 0 ? pilotText('in a moment', "en un momento") : 'just now';
   const s = n + ' ' + unit + (n === 1 ? '' : 's');
   return d > 0 ? 'in ' + s : s + ' ago';
 }
@@ -48,19 +49,19 @@ const btn = (act: string, id: string, label: string, cls = 'sbtn-ghost'): string
 /** One device's card. */
 export function deviceCard(d: ZTPDeviceView, now: number): string {
   const s = STATE[d.state] ?? { word: d.state, tone: 'muted', hint: '' };
-  const mode = d.mode === 'local' ? 'Local' : d.mode === 'remote' ? 'Remote' : 'Called home';
+  const mode = d.mode === 'local' ? 'Local' : d.mode === 'remote' ? 'Remote' : pilotText('Called home', "Conexión entrante");
   const facts: [string, string][] = [];
-  if (d.serial) facts.push(['Serial', d.serial]);
+  if (d.serial) facts.push([pilotText('Serial', "Número de serie"), d.serial]);
   if (d.model) facts.push(['Model', d.model]);
   if (d.version) facts.push(['RouterOS', d.version]);
   if (d.identity && d.identity !== d.label) facts.push(['Identity', d.identity]);
-  if (d.tunnelIp) facts.push(['Tunnel', d.tunnelIp]);
-  else if (d.source) facts.push(['From', d.source]);
+  if (d.tunnelIp) facts.push([pilotText('Tunnel', "Túnel"), d.tunnelIp]);
+  else if (d.source) facts.push([pilotText('From', "Origen"), d.source]);
   if (d.batchName) facts.push(['Script', d.batchName]);
   if (d.state === 'awaiting' && d.expiresAt) {
-    facts.push([d.expiresAt < now ? 'Expired' : 'Expires', relTime(d.expiresAt, now)]);
+    facts.push([d.expiresAt < now ? pilotText('Expired', "Venció") : 'Expires', relTime(d.expiresAt, now)]);
   }
-  if (d.firstSeen) facts.push(['First seen', relTime(d.firstSeen, now)]);
+  if (d.firstSeen) facts.push([pilotText('First seen', "Primera conexión"), relTime(d.firstSeen, now)]);
 
   let actions = '';
   switch (d.state) {
@@ -100,7 +101,7 @@ export function sectionHtml(p: ZTPPayload, now: number): string {
   if (!list.length) return '';
   return '<div class="ztp-sec-head"><span class="ztp-sec-title">Provisioning</span>' +
     '<span class="card-badge active-blue">' + list.length + '</span>' +
-    (pending ? '<span class="ztp-sec-note">' + pending + (pending === 1 ? ' device is' : ' devices are') +
+    (pending ? '<span class="ztp-sec-note">' + pending + (pending === 1 ? pilotText(' device is', " dispositivo pendiente") : ' devices are') +
       ' waiting to be onboarded</span>' : '') + '</div>' +
     '<div class="ztp-grid">' + list.map((d) => deviceCard(d, now)).join('') + '</div>';
 }
@@ -115,9 +116,9 @@ export function lanSuggestion(origin: string, hostname: string): string {
 
 /** Why a remote device cannot be added yet, or ''. */
 export function remoteBlocked(s: ZTPStatus): string {
-  if (!s.enabled) return 'Switch provisioning on in Settings → Provisioning first.';
-  if (!s.up) return 'Provisioning is switched on but not running' + (s.error ? ': ' + s.error : '.');
-  if (!s.endpoint) return 'Set the address routers reach this MikroDash on, in Settings → Provisioning.';
+  if (!s.enabled) return pilotText('Switch provisioning on in Settings → Provisioning first.', "Activa primero el aprovisionamiento en Configuración → Aprovisionamiento.");
+  if (!s.up) return pilotText('Provisioning is switched on but not running', "El aprovisionamiento está habilitado, pero el servicio está detenido") + (s.error ? ': ' + s.error : '.');
+  if (!s.endpoint) return pilotText('Set the address routers reach this MikroDash on, in Settings → Provisioning.', "Define la dirección por la que los routers se conectan a MikroDash en Configuración → Aprovisionamiento.");
   return '';
 }
 
@@ -141,9 +142,9 @@ export const SERIAL_RE = /^[A-Za-z0-9+/=._-]{0,64}$/;
 
 /** Why the device step is incomplete, or ''. */
 export function deviceProblem(f: DeviceForm, mode: string): string {
-  if (!f.label.trim()) return 'Give it a name';
-  if (f.label.trim().length > 64) return 'The name is longer than 64 characters';
-  if (!SERIAL_RE.test(f.serial.trim())) return 'A serial number is letters, digits and . _ - / + =';
+  if (!f.label.trim()) return pilotText('Give it a name', "Asigna un nombre");
+  if (f.label.trim().length > 64) return pilotText('The name is longer than 64 characters', "El nombre supera los 64 caracteres");
+  if (!SERIAL_RE.test(f.serial.trim())) return pilotText('A serial number is letters, digits and . _ - / + =', "El número de serie admite letras, dígitos y los signos . _ - / + =");
   if (mode === 'local' && !/^https?:\/\/[^\s/?#]+\/?$/.test(f.lanUrl.trim())) {
     return 'Give the address the router reaches this MikroDash on, like http://192.168.88.10:3081';
   }
@@ -153,8 +154,8 @@ export function deviceProblem(f: DeviceForm, mode: string): string {
 /** Step 2: what the device is called, and where it belongs. */
 export function deviceStep(f: DeviceForm, mode: string, sites: SiteOpt[], facts?: ZTPDeviceView): string {
   const known = facts ? '<dl class="ztp-facts ztp-facts-wide">' + ([
-    ['Serial', facts.serial], ['Model', facts.model], ['RouterOS', facts.version], ['Identity', facts.identity],
-    ['Called from', facts.source], ['Script', facts.batchName],
+    [pilotText('Serial', "Número de serie"), facts.serial], ['Model', facts.model], ['RouterOS', facts.version], ['Identity', facts.identity],
+    [pilotText('Called from', "Conectado desde"), facts.source], ['Script', facts.batchName],
   ] as [string, string][]).filter(([, v]) => v).map(([k, v]) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('') +
     '</dl>' : '';
   // The serial's help carries <code>, so its help line is written here rather
@@ -164,17 +165,17 @@ export function deviceStep(f: DeviceForm, mode: string, sites: SiteOpt[], facts?
     '" placeholder="HF1234567AB"><div class="ff-help">Optional. Only this router can then use the script ' +
     '(<code>/system routerboard print</code>).</div></div>';
   return known + '<div class="ff-grid">' +
-    fieldHtml({ id: 'ztpLabel', label: 'Name', required: true },
+    fieldHtml({ id: 'ztpLabel', label: pilotText('Name', "Nombre"), required: true },
       '<input id="ztpLabel" class="sform-input" maxlength="64" autocomplete="off" value="' + esc(f.label) +
       '" placeholder="Branch office router">') +
     (facts ? '' : serial) +
-    (mode === 'local' ? fieldHtml({ id: 'ztpLanUrl', label: 'This MikroDash, as the router reaches it', required: true,
-      help: 'The router calls home here, and its API user accepts logins from this address only.' },
+    (mode === 'local' ? fieldHtml({ id: 'ztpLanUrl', label: pilotText('This MikroDash, as the router reaches it', "Dirección local de MikroDash"), required: true,
+      help: pilotText('The router calls home here, and its API user accepts logins from this address only.', "El router se conecta a esta dirección y su cuenta de API solo admite conexiones desde allí.") },
       '<input id="ztpLanUrl" class="sform-input" autocomplete="off" value="' + esc(f.lanUrl) +
       '" placeholder="http://192.168.88.10:3081">') : '') +
-    (facts ? '' : fieldHtml({ id: 'ztpDays', label: 'The script works for' },
+    (facts ? '' : fieldHtml({ id: 'ztpDays', label: pilotText('The script works for', "Vigencia del script") },
       '<select id="ztpDays" class="sform-input">' + [1, 7, 30, 90].map((n) => '<option value="' + n + '"' +
-        (f.days === n ? ' selected' : '') + '>' + n + (n === 1 ? ' day' : ' days') + '</option>').join('') +
+        (f.days === n ? ' selected' : '') + '>' + n + (n === 1 ? ' day' : pilotText(' days', " días")) + '</option>').join('') +
       '</select>')) +
     (sites.length ? fieldHtml({ label: 'Sites', full: true },
       '<div class="ff-multi">' +
@@ -199,12 +200,12 @@ export function ackCodes(findings: Finding[]): Finding[] {
 export function configProblem(tpl: OpenTemplate | null, chosen: string, values: Record<string, string>,
   acked: Set<string>): string {
   if (!chosen) return '';
-  if (!tpl || tpl.id !== chosen) return 'Opening the template…';
-  if (tpl.findings.some((f) => f.level === 'refuse')) return 'This template cannot be applied on arrival';
+  if (!tpl || tpl.id !== chosen) return pilotText('Opening the template…', "Abriendo la plantilla…");
+  if (tpl.findings.some((f) => f.level === 'refuse')) return pilotText('This template cannot be applied on arrival', "La plantilla no se puede aplicar al conectarse el router");
   for (const d of tpl.defs) {
     if (d.required && !(values[d.name] ?? d.default ?? '').trim()) return 'Fill in ' + (d.label || d.name);
   }
-  if (ackCodes(tpl.findings).some((f) => !acked.has(f.code))) return 'Tick OK on every check that needs it';
+  if (ackCodes(tpl.findings).some((f) => !acked.has(f.code))) return pilotText('Tick OK on every check that needs it', "Marca la casilla de cada comprobación que requiera confirmación");
   return '';
 }
 
@@ -227,7 +228,7 @@ export interface CredOpt { id: string; name: string; username: string; isDefault
 export function credPick(creds: CredOpt[], chosen: string): string {
   if (!creds.length) return '';
   return fieldHtml({ id: 'ztpCred', label: 'Credential',
-    help: 'A login for people, created on the device when it arrives. MikroDash keeps its own.' },
+    help: pilotText('A login for people, created on the device when it arrives. MikroDash keeps its own.', "Crea una cuenta de usuario en el dispositivo cuando se conecta. MikroDash conserva su propia cuenta.") },
   '<select id="ztpCred" class="sform-input"><option value="">None: no extra account</option>' +
     creds.map((c) => '<option value="' + esc(c.id) + '"' + (c.id === chosen ? ' selected' : '') + '>' +
       esc(c.name) + ' (' + esc(c.username) + ')' + (c.isDefault ? ' - default' : '') +
@@ -238,8 +239,8 @@ export function credPick(creds: CredOpt[], chosen: string): string {
 export function configStep(templates: TemplateOpt[], chosen: string, tpl: OpenTemplate | null, label: string,
   values: Record<string, string>, acked: Set<string>, reveal: boolean,
   creds: CredOpt[] = [], cred = ''): string {
-  const pick = fieldHtml({ id: 'ztpTpl', label: 'Apply on arrival',
-    help: 'A Config Management template, deployed on arrival with a restore point and auto-revert.' },
+  const pick = fieldHtml({ id: 'ztpTpl', label: pilotText('Apply on arrival', "Aplicar a la llegada"),
+    help: pilotText('A Config Management template, deployed on arrival with a restore point and auto-revert.', "Plantilla de Gestión de configuración que se aplica al conectar, con un punto de restauración y reversión automática.") },
   '<select id="ztpTpl" class="sform-input"><option value="">Nothing: just add it to the fleet</option>' +
     templates.map((t) => '<option value="' + esc(t.id) + '"' + (t.id === chosen ? ' selected' : '') + '>' +
       esc(t.name) + (t.canned ? ' (built in)' : '') + '</option>').join('') + '</select>');
@@ -275,7 +276,7 @@ export const importCommand = (filename: string): string => '/import file-name=' 
 /** The script, how to run it, and when it stops working. */
 export function scriptPanel(r: ScriptResult, now: number, what: string): string {
   return '<div class="ztp-script-head"><div><strong>' + esc(r.filename) + '</strong><div class="ztp-help">' + esc(what) +
-    ' It stops working ' + esc(relTime(r.expiresAt, now)) + '.</div></div><div class="ztp-script-btns">' +
+    pilotText(' It stops working ', " Dejará de funcionar ") + esc(relTime(r.expiresAt, now)) + '.</div></div><div class="ztp-script-btns">' +
     '<button class="sbtn sbtn-ghost" type="button" data-ztp-copy>Copy</button>' +
     '<button class="sbtn sbtn-primary" type="button" data-ztp-download>Download</button></div></div>' +
     '<pre class="ztp-script" tabindex="0">' + esc(r.script) + '</pre>' +
@@ -288,10 +289,10 @@ export function scriptPanel(r: ScriptResult, now: number, what: string): string 
 
 /** Settings → Provisioning's status line. */
 export function statusLine(s: ZTPStatus): string {
-  if (!s.enabled) return pill('Off', 'muted') + ' Routers cannot call home.';
+  if (!s.enabled) return pill('Off', 'muted') + pilotText(' Routers cannot call home.', " Los routers no pueden conectarse al servidor.");
   if (!s.up) return pill('Not running', 'err') + ' ' + esc(s.error || 'Save to start it.');
-  return pill('Running', 'tx') + ' Listening on UDP ' + s.port + ' · ' +
-    s.peers + (s.peers === 1 ? ' peer' : ' peers') + ', ' + s.handshakes + ' seen in the last 3 minutes';
+  return pill('Running', 'tx') + pilotText(' Listening on UDP ', " Escuchando en el puerto UDP ") + s.port + ' · ' +
+    s.peers + (s.peers === 1 ? ' peer' : ' peers') + ', ' + s.handshakes + pilotText(' seen in the last 3 minutes', " negociaciones en los últimos 3 minutos");
 }
 
 /** Settings → Provisioning's generic scripts. */

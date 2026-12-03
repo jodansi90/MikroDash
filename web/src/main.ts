@@ -1,5 +1,7 @@
 // Boot: the socket, the navigation, the chrome, and every page module.
 
+import { applyDocumentLanguage, uiText as pilotText } from './language';
+import { localizeNavigation, localizedPageTitle } from './language-pages';
 import { el } from './dom';
 import { installFetchGuard, verifySessionAfterFailure } from './fetch-guard';
 import { overlayOnStatus, overlayOnSwitch, routersOnly, selectOptionsHtml, wireRouterDropdown } from './router-dropdown';
@@ -20,7 +22,7 @@ import {
   applyCollectionConfig, applyCollectionStatus,
 } from './stale';
 import { STALE_CARDS } from './gen/stale-tables';
-import { PAGE_KEY_SET, pageTitle } from './gen/pages';
+import { PAGE_KEY_SET } from './gen/pages';
 import { initialPage, initRouting, sync, type NavMode } from './routing';
 import { rejoinDecision, type RejoinState } from './rejoin';
 import { initDnsPage } from './pages/dns';
@@ -138,7 +140,7 @@ function showPage(socket: Socket, name: string, mode: NavMode = 'push'): void {
   }
 
   const title = el('pageTitle');
-  if (title) title.textContent = pageTitle(name);
+  if (title) title.textContent = localizedPageTitle(name);
   const icon = el('pageTitleIcon');
   if (icon) {
     icon.innerHTML = '';
@@ -415,6 +417,8 @@ async function main(): Promise<void> {
   // open, a dead session then leaves the page sitting there with no login
   // screen. See fetch-guard.ts.
   installFetchGuard(() => { void refreshCaps(); });
+  applyDocumentLanguage();
+  localizeNavigation();
 
   // ── THE PAGE IS INVISIBLE UNTIL THIS RUNS ───────────────────────────────
   //
@@ -979,7 +983,7 @@ async function main(): Promise<void> {
   function paintOverlay(label: string): void {
     const ovl = el('rtrSwitchingOverlay');
     const lbl = el('rtrSwitchingLabel');
-    if (lbl && label) lbl.textContent = 'Switching to ' + label + '…';
+    if (lbl && label) lbl.textContent = pilotText('Switching to ', "Cambiar a ") + label + '…';
     if (ovl) ovl.classList.toggle('open', overlay.open);
   }
 

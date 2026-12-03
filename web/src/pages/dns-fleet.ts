@@ -22,6 +22,7 @@
 // are marked and left alone. Making "make them the same" a one-click action
 // means choosing which router is right, and nothing here knows that.
 
+import { uiText as pilotText } from '../language';
 import { mountPicker, type Picker } from '../device-picker';
 import { fmtTime } from '../timefmt';
 import { esc, el, lsGet, lsSet } from '../dom';
@@ -296,7 +297,7 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
       fleetPicker = mountPicker(host, {
         items: () => fleet.map((r) => ({ id: String(r.id), label: named(String(r.id)).label,
           host: String(r.host || ''), siteIds: (r as { siteIds?: string[] }).siteIds ?? [] })),
-        placeholder: 'Search routers to compare',
+        placeholder: pilotText('Search routers to compare', "Buscar routers para comparar"),
         emptyText: 'No routers picked. Search to add the routers to compare.',
         onChange: () => {
           picked = fleetPicker!.get().items;
@@ -347,14 +348,14 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
       return '<td class="dns-fleet-col">' +
         '<button class="sbtn sbtn-outline" data-dnscopy="' + esc(row.id) + '"' +
           ' data-dnsto="' + esc(r.id) + '"' + (busy ? ' disabled' : '') +
-          ' title="Copy this record to ' + esc(r.label) + '">copy &rarr;</button></td>';
+          pilotText(' title="Copy this record to ', " title=\"Copiar este registro a ") + esc(r.label) + '">copy &rarr;</button></td>';
     }
     const first = Object.values(row.on)[0]!;
     const odd = !same(e, first);
     return '<td class="dns-fleet-col">' +
       '<span class="dns-fleet-yes' + (odd ? ' is-odd' : '') + '" title="' +
         esc(e.address + (e.ttl ? ' · ttl ' + e.ttl : '') +
-          (e.addressList ? ' · list ' + e.addressList : '') +
+          (e.addressList ? pilotText(' · list ', " · lista ") + e.addressList : '') +
           (e.matchSubdomain ? ' · subdomains' : '') + (e.disabled ? ' · disabled' : '')) +
         '">' + (odd ? '≠' : '✓') + '</span></td>';
   }
@@ -450,7 +451,7 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
           // THE FIELD ERRORS TOO: `invalid` alone says a record was refused
           // without saying which property the descriptor would not take.
           const errs = (d.errors || []) as Array<{ field?: string; message?: string }>;
-          return { results: [], refused: 'the write was refused' + (d.code ? ': ' + d.code : '') +
+          return { results: [], refused: pilotText('the write was refused', "se rechazó la escritura") + (d.code ? ': ' + d.code : '') +
             (errs.length ? ' - ' + errs.map((e) => e.message || e.field).join('; ') : '') };
         }
         return { refused: '', results: (d && d.results) || [] };
@@ -534,7 +535,7 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
       if (!host) return;
       const also = mountPicker(host, {
         items: () => others(),
-        placeholder: 'Search the compared routers',
+        placeholder: pilotText('Search the compared routers', "Buscar los routers comparados"),
         emptyText: 'Only this router.',
         onChange: () => { alsoIDs = also.get().items; },
       });
@@ -562,8 +563,8 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
     const held = heldElsewhere(data, activeID, formRecord());
     const names = (ids: string[]): string => ids.map((id) => esc(named(id).label)).join(', ');
     box.innerHTML = [
-      held.same.length ? 'Already on ' + names(held.same) + '.' : '',
-      held.differ.length ? 'With another value on ' + names(held.differ) + '.' : '',
+      held.same.length ? pilotText('Already on ', "Ya existe en ") + names(held.same) + '.' : '',
+      held.differ.length ? pilotText('With another value on ', "Con otro valor en ") + names(held.differ) + '.' : '',
     ].filter(Boolean).join(' ');
     box.style.display = box.innerHTML ? '' : 'none';
   }
@@ -617,11 +618,11 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
     ask(true)
       .then(async (plans) => {
         const todo = plans.filter((p) => p.add + p.change + p.remove > 0);
-        if (!todo.length) { notice = 'every router already matches ' + named(refId).label; return; }
+        if (!todo.length) { notice = pilotText('every router already matches ', "Todos los routers ya coinciden con ") + named(refId).label; return; }
         const lines = plans.map((p) => p.label + ': ' + (p.code || 'add ' + p.add + ', change ' + p.change +
           (removeExtra ? ', remove ' + p.remove : '')));
-        if (!(await confirmAction({ title: 'Make these routers match?',
-          message: 'Make these routers match the reference?\n' + lines.join('\n'),
+        if (!(await confirmAction({ title: pilotText('Make these routers match?', "¿Sincronizar estos routers?"),
+          message: pilotText('Make these routers match the reference?\n', "¿Reemplazar la configuración correspondiente por la del router de referencia?\n") + lines.join('\n'),
           subject: named(refId).label, confirmLabel: 'Sync' }))) {
           notice = '';
           return;
@@ -632,7 +633,7 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
           : Promise.resolve(p.label + ': ' + (p.code || 'nothing to do'))))))
           .then((results) => { notice = results.join(' · '); });
       })
-      .catch((e: Error) => { notice = 'not synced: ' + e.message; })
+      .catch((e: Error) => { notice = pilotText('not synced: ', "No se pudo sincronizar: ") + e.message; })
       .then(() => { busy = ''; load(); });
   });
   onFeatures(syncTools);
@@ -648,9 +649,9 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
     // `rate-limited` is left out of the rest of the run, and the note counts.
     const work = rows.filter((r) => r.missing.length && r.source);
     if (!work.length || busy) return;
-    if (!(await confirmAction({ title: 'Copy the missing records?',
-      message: 'Copy ' + work.length + ' record' + (work.length === 1 ? '' : 's') +
-        ' to every router that is missing it?', confirmLabel: 'Copy' }))) return;
+    if (!(await confirmAction({ title: pilotText('Copy the missing records?', "¿Copiar los registros que faltan?"),
+      message: pilotText('Copy ', "¿Copiar ") + work.length + pilotText(' record', " registro") + (work.length === 1 ? '' : 's') +
+        pilotText(' to every router that is missing it?', " a todos los routers donde falten?"), confirmLabel: 'Copy' }))) return;
     if (busy) return;
     busy = 'all';
     notice = 'copying…';
@@ -676,7 +677,7 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
     };
     void next(0).then(() => {
       notice = added + ' copied' +
-        (left ? ' · ' + left + ' left on ' + [...limited].map((id) => named(id).label).join(', ') +
+        (left ? ' · ' + left + pilotText(' left on ', " pendientes en ") + [...limited].map((id) => named(id).label).join(', ') +
           ' (30 writes a minute per router): press Sync all missing again in a minute' : '') +
         (failed.length ? ' · ' + failed.length + ' refused: ' + failed.slice(0, 3).join(' · ') +
           (failed.length > 3 ? ' …' : '') : '');

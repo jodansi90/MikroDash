@@ -20,6 +20,7 @@
 // already on screen. Two readers of one payload can disagree; a publisher and a
 // subscriber cannot.
 
+import { uiText as pilotText } from '../language';
 import { el, esc } from '../dom';
 import type { Socket } from '../socket';
 
@@ -33,11 +34,11 @@ import type { UpdInfo } from './dashboard-system';
 export function upgradeErrorText(code: string | undefined, routerName: string): string {
   // The page sends the name of the router it was opened for; a mismatch is a
   // dialog left open across a router switch.
-  if (code === 'confirm-mismatch') return 'This dialog was opened for another router than ' + routerName + '. Close it and open it again.';
-  if (code === 'nothing-to-update') return 'This router is already on the newest version it knows about.';
-  if (code === 'denied') return 'You do not have permission to update this router.';
-  if (code === 'router-write-policy') return 'The RouterOS user MikroDash connects with lacks the write policy.';
-  return 'The router refused the upgrade.';
+  if (code === 'confirm-mismatch') return pilotText('This dialog was opened for another router than ', "Esta ventana se abrió para un router distinto de ") + routerName + '. Close it and open it again.';
+  if (code === 'nothing-to-update') return pilotText('This router is already on the newest version it knows about.', "El router ya tiene la última versión que conoce.");
+  if (code === 'denied') return pilotText('You do not have permission to update this router.', "No tienes permiso para actualizar este router.");
+  if (code === 'router-write-policy') return pilotText('The RouterOS user MikroDash connects with lacks the write policy.', "El usuario de RouterOS que usa MikroDash no tiene permiso de escritura.");
+  return pilotText('The router refused the upgrade.', "El router rechazó la actualización.");
 }
 
 /**
@@ -90,7 +91,7 @@ export function updView(state: 'idle' | 'issuing' | 'rebooting'): UpdView {
   if (state === 'idle') {
     return {
       goDisabled: false, goText: 'Update & Reboot', goIsHtml: false,
-      cancelText: 'Cancel',
+      cancelText: pilotText('Cancel', "Cancelar"),
       pendingText: '', pendingHidden: true,
     };
   }
@@ -109,9 +110,9 @@ export function updView(state: 'idle' | 'issuing' | 'rebooting'): UpdView {
     goIsHtml: true,
     // Once the command is out there is nothing left to confirm, and "Cancel"
     // would imply the upgrade could still be called off. It cannot.
-    cancelText: 'Close',
-    pendingText: 'The router is downloading the packages and restarting. It will be unreachable '
-      + 'for a minute or two, and MikroDash reconnects on its own. This closes when it is back.',
+    cancelText: pilotText('Close', "Cerrar"),
+    pendingText: pilotText('The router is downloading the packages and restarting. It will be unreachable ', "El router está descargando los paquetes y se reiniciará. Estará inaccesible ")
+      + pilotText('for a minute or two, and MikroDash reconnects on its own. This closes when it is back.', "durante uno o dos minutos. MikroDash se reconectará y cerrará esta ventana automáticamente."),
     pendingHidden: false,
   };
 }

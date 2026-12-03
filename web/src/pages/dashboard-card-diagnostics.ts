@@ -44,6 +44,7 @@
 // in separate stores - so under `web/test/` it returns `''` and the card renders
 // nothing. `esc` is a string replace and needs no DOM.
 
+import { uiText as pilotText } from '../language';
 import { el, esc, pill, renderSortHeader, sortRows } from '../dom';
 import type { SortState } from '../dom';
 import type { Diagnostics, MenuRate, SourceLoad } from '../gen/payloads';
@@ -114,8 +115,8 @@ function busiestBody(rows: MenuRate[]): string {
 function paintBusiest(): void {
   if (!el('dc-diagBusyHead')) return;
   renderSortHeader('dc-diagBusyHead', [
-    { key: 'menu', label: 'Menu' },
-    { key: 'source', label: 'Source' },
+    { key: 'menu', label: pilotText('Menu', "Menú") },
+    { key: 'source', label: pilotText('Source', "Origen") },
     { key: 'perMin', label: '/ min', cls: 'diag-num' },
   ], busySort, () => {
     const body = el('dc-diagBusyBody');
@@ -176,7 +177,7 @@ export function renderDiagnosticsCard(data: Diagnostics): void {
     html += '<table class="diag-table"><thead><tr id="dc-diagBusyHead"></tr></thead>' +
       '<tbody id="dc-diagBusyBody">' + busiestBody(lastBusy) + '</tbody></table>';
     if ((a.busiestMore || 0) > 0) {
-      html += row('+ ' + a.busiestMore + ' more', '', false,
+      html += row('+ ' + a.busiestMore + pilotText(' more', " más"), '', false,
         'The list is capped so the card stays a card. The counts above are complete.');
     }
   }
@@ -187,15 +188,15 @@ export function renderDiagnosticsCard(data: Diagnostics): void {
     html += heading('Menus subscribed', 'what the collectors want');
     html += reads.map((m) => {
       const title = m.streamed
-        ? 'The router pushes this table on an open channel; it is not re-asked.'
-        : 'Read on a schedule, once per cadence, however many collectors want it.';
+        ? pilotText('The router pushes this table on an open channel; it is not re-asked.', "El router envía las actualizaciones de esta tabla mediante un canal abierto.")
+        : pilotText('Read on a schedule, once per cadence, however many collectors want it.', "Se consulta una vez por intervalo, aunque la usen varios colectores.");
       return '<div class="diag-row" title="' + esc(title) + '"><span class="diag-name">' +
         esc(String(m.menu || '')) + '</span>' + deliveryPill(!!m.streamed) + '</div>';
     }).join('');
     // SAID, NOT SILENT. A truncated list that does not admit it is an instrument
     // reporting less than it measured.
     if ((a.more || 0) > 0) {
-      html += row('+ ' + a.more + ' more', '', false,
+      html += row('+ ' + a.more + pilotText(' more', " más"), '', false,
         'The list is capped so the card stays a card. The counts above are complete.');
     }
   }

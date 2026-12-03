@@ -2,6 +2,7 @@
 // markup out. connections.ts owns the wiring (tabs, socket, paging state);
 // nothing here touches the page, so all of it is testable without one.
 
+import { uiText as pilotText } from '../language';
 import { esc, fmtBytes, fmtMbps, iso2Flag, pill, protoPill, type SortCol } from '../dom';
 import type { PillTone } from '../palette';
 import type { ConnRow } from '../gen/payloads';
@@ -11,11 +12,11 @@ import { CC_NAMES, PORT_NAMES } from './connections-map';
 export const PAGE_SIZE = 100;
 
 export const CONN_COLS: SortCol[] = [
-  { key: 'who', label: 'Client' },
-  { key: 'dst', label: 'Destination' },
-  { key: 'svc', label: 'Service' },
+  { key: 'who', label: pilotText('Client', "Cliente") },
+  { key: 'dst', label: pilotText('Destination', "Destino") },
+  { key: 'svc', label: pilotText('Service', "Servicio") },
   { key: 'proto', label: 'Protocol' },
-  { key: 'state', label: 'State' },
+  { key: 'state', label: pilotText('State', "Estado") },
   { key: 'txr', label: '↑ TX', cls: 'conn-num' },
   { key: 'rxr', label: '↓ RX', cls: 'conn-num' },
 ];

@@ -43,6 +43,10 @@ const csvNeedsPrefix = "=+-@\t\r"
 // than the word "null" — the original's `v == null` covers both, and a
 // spreadsheet column reading "null" is worse than a blank one.
 func ToCSV(rows []map[string]any, columns []string) string {
+	return toCSV(rows, columns, columns, nil)
+}
+
+func toCSV(rows []map[string]any, columns, headings []string, translate func(string, map[string]any) any) string {
 	// `header + '\n' + body`, where body is the rows JOINED by newline — not a
 	// newline written before each row. The two differ for an EMPTY result: the
 	// original ends "a\n" and the per-row form ends "a". A trailing blank line
@@ -52,11 +56,15 @@ func ToCSV(rows []map[string]any, columns []string) string {
 	for _, r := range rows {
 		cells := make([]string, len(columns))
 		for i, c := range columns {
-			cells[i] = csvCell(r[c])
+			value := r[c]
+			if translate != nil {
+				value = translate(c, r)
+			}
+			cells[i] = csvCell(value)
 		}
 		lines = append(lines, strings.Join(cells, ","))
 	}
-	return strings.Join(columns, ",") + "\n" + strings.Join(lines, "\n")
+	return strings.Join(headings, ",") + "\n" + strings.Join(lines, "\n")
 }
 
 func csvCell(v any) string {

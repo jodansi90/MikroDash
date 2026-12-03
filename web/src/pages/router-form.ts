@@ -1,3 +1,4 @@
+import { uiText as pilotText } from '../language';
 import type { City } from './city-picker';
 // The Add/Edit Router dialog's pure halves.
 //
@@ -98,7 +99,7 @@ export function routerFormValues(
   return {
     // 'Device', not 'Router': #117 renamed the page and the dialog with it -
     // a fleet holds switches too.
-    title: r ? 'Edit Device' : 'Add Device',
+    title: r ? pilotText('Edit Device', "Editar dispositivo") : pilotText('Add Device', "Agregar dispositivo"),
     id: r ? (r.id || '') : '',
     label: r ? (r.label || '') : '',
     // #117: MEMBERSHIP, not one site. The singular `rtrModalSite` select is gone
@@ -116,7 +117,7 @@ export function routerFormValues(
     username: r ? (r.username || '') : 'admin',
     // An edit never shows the stored password and says so; an Add has nothing
     // to explain.
-    passPlaceholder: r ? 'leave blank to keep current' : '',
+    passPlaceholder: r ? pilotText('leave blank to keep current', "Déjalo vacío para conservar el valor actual") : '',
     usesLoginProfile: !!(r && r.loginProfileId),
     defaultIf: r ? (r.defaultIf || '') : 'ether1',
     pingTarget: r ? (r.pingTarget || '') : '1.1.1.1',
@@ -409,7 +410,7 @@ export function seedGeoPicker(
     return {
       mode: 'preview', value: g.auto,
       hint: '<span class="text-muted">Found automatically'
-        + (g.auto.ip ? ' from ' + esc(g.auto.ip) : '')
+        + (g.auto.ip ? pilotText(' from ', " a partir de la IP ") + esc(g.auto.ip) : '')
         + '. Pick a different town to override it.</span>',
     };
   }

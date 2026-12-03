@@ -17,6 +17,7 @@
 // be in flight. Each frame names its router; one that is not the open device is
 // dropped rather than drawn under the wrong name.
 
+import { uiText as pilotText } from '../language';
 import { el, renderSortHeader, sortRows, type SortState } from '../dom';
 import type { Socket } from '../socket';
 import type { Live } from '../gen/payloads';
@@ -59,7 +60,7 @@ type Tab = 'clients' | 'alerts';
 let tab: Tab = 'clients';
 const clientSort: SortState = { col: 'ipSort', dir: 'asc' };
 const CLIENT_COLS = [
-  { key: 'hostName', label: 'Hostname', style: '' },
+  { key: 'hostName', label: pilotText('Hostname', "Nombre de host"), style: '' },
   { key: 'ipSort', label: 'IP', style: '' },
   { key: 'mac', label: 'MAC', style: '' },
   { key: 'vlanId', label: 'VLAN', style: '' },

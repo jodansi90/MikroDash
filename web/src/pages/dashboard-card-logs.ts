@@ -19,46 +19,52 @@
 // `logs:new` requires a truthy `message`. An empty one would render a blank row
 // that scrolls the real lines out of view, fifty at a time.
 
-import { el } from '../dom';
-import { dcEsc } from './dashboard-cards-util';
+import { el, esc } from '../dom';
+import { language, type Language } from '../language';
+import { routerLogDisplay } from '../registros-routeros';
 import type { LogEntry } from '../gen/payloads';
 
 const DC_LOG_MAX = 50;
-let lines: LogEntry[] = [];
+let lines: string[] = [];
+
+function logLineHTML(e: LogEntry, selected: Language): string {
+  const sev = e.severity || 'info';
+  let cls = 'log-line log-' + sev;
+  if (e.topics) {
+    const t = e.topics.toLowerCase();
+    if (t.indexOf('dhcp') >= 0) cls += ' log-dhcp';
+    else if (t.indexOf('wireless') >= 0) cls += ' log-wireless';
+    else if (t.indexOf('firewall') >= 0) cls += ' log-firewall';
+    else if (t.indexOf('system') >= 0) cls += ' log-system';
+  }
+  const display = routerLogDisplay(e.topics, e.message, selected);
+  const title = display.message !== e.message || display.topics !== e.topics
+    ? ' title="' + esc('[' + e.topics + '] ' + e.message) + '"'
+    : '';
+  return '<span class="' + esc(cls) + '"' + title + '>' +
+    '<span class="log-time">' + esc(e.time || '') + '</span> ' +
+    (display.topics ? '<span class="log-topic">[' + esc(display.topics) + ']</span> ' : '') +
+    esc(display.message) + '</span>';
+}
 
 export function renderLogsCard(): void {
   const node = el('dc-logs');
   if (!node) return;
-  if (!lines.length) { node.innerHTML = ''; return; }
-  node.innerHTML = lines.map((e) => {
-    const sev = e.severity || 'info';
-    let cls = 'log-line log-' + sev;
-    if (e.topics) {
-      const t = e.topics.toLowerCase();
-      if (t.indexOf('dhcp') >= 0) cls += ' log-dhcp';
-      else if (t.indexOf('wireless') >= 0) cls += ' log-wireless';
-      else if (t.indexOf('firewall') >= 0) cls += ' log-firewall';
-      else if (t.indexOf('system') >= 0) cls += ' log-system';
-    }
-    return '<span class="' + cls + '">' +
-      '<span class="log-time">' + dcEsc(e.time || '') + '</span> ' +
-      (e.topics ? '<span class="log-topic">[' + dcEsc(e.topics) + ']</span> ' : '') +
-      dcEsc(e.message) +
-    '</span>';
-  }).join('');
+  node.innerHTML = lines.join('');
   // Pinned to the bottom on every render: this is a tail, and a tail that has to
   // be scrolled is not one.
   node.scrollTop = node.scrollHeight;
 }
 
 export function onLogsHistory(entries: LogEntry[]): void {
-  lines = entries.slice(-DC_LOG_MAX);
+  const selected = language();
+  lines = entries.slice(-DC_LOG_MAX).map((entry) => logLineHTML(entry, selected));
   renderLogsCard();
 }
 
 export function onLogsNew(entry: LogEntry | undefined): void {
   if (!entry || !entry.message) return;
-  lines.push(entry);
+  lines.push(logLineHTML(entry, language()));
   if (lines.length > DC_LOG_MAX) lines.shift();
   renderLogsCard();
 }

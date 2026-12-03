@@ -19,6 +19,7 @@
  * PORTED until all three views and the socket wiring land.
  */
 
+import { uiText as pilotText } from '../language';
 import { esc, el, SITE_UNASSIGNED } from '../dom';
 import type { Socket } from '../socket';
 /*
@@ -79,8 +80,8 @@ export function onOpenDevice(fn: (id: string) => void): void { openDevice = fn; 
 
 /** What an empty grid or list says. */
 function emptyText(q: string): string {
-  if (q) return 'No routers match that search.';
-  return haveRtrRows ? 'No routers configured.' : 'Waiting for the router list\u2026';
+  if (q) return pilotText('No routers match that search.', "Ningún dispositivo coincide con la búsqueda.");
+  return haveRtrRows ? pilotText('No routers configured.', "No hay dispositivos configurados.") : pilotText('Waiting for the router list\u2026', "Esperando la lista de dispositivos…");
 }
 
 /**
@@ -434,9 +435,9 @@ function renderRoutersList(rows: RouterStatsRow[]): void {
     // `rtl-offline` DIMS THE ROW, so an unchecked router must not carry it -
     // see the three states on the card badge.
     return '<tr class="rtl-row' + (st === 'offline' ? ' rtl-offline' : '') + '" data-device="' + esc(r.id)
-      + '" tabindex="0" role="button" aria-label="' + esc('Open overview of ' + r.label) + '">'
+      + '" tabindex="0" role="button" aria-label="' + esc(pilotText('Open overview of ', "Abrir resumen de ") + r.label) + '">'
       + '<td><span class="rtl-dot" style="background:' + (st === 'unknown' ? 'rgb(from var(--text-muted) r g b / 1)' : st === 'online' ? 'var(--accent-tx)' : 'var(--accent-err)') + '" title="'
-        + (st === 'unknown' ? 'Checking\u2026' : st === 'online' ? 'Online' : 'Offline') + '"></span></td>'
+        + (st === 'unknown' ? 'Checking\u2026' : st === 'online' ? pilotText('Online', "En línea") : pilotText('Offline', "Sin conexión")) + '"></span></td>'
       + '<td>' + esc(r.label) + (r.isActive ? ' <span class="pill pill-rx">active</span>' : '') + '</td>'
       + '<td class="text-muted">' + esc(r.host || '') + '</td>'
       + '<td>' + (r.boardName ? esc(r.boardName) : dash) + '</td>'
@@ -541,8 +542,8 @@ export function popHtml(r: RouterStatsRow): string {
   // Where the position came from, stated plainly and without alarm. The map
   // itself no longer distinguishes them.
   const from = g.source === 'manual' ? 'set here'
-    : g.source === 'site' ? 'from its site'
-    : (g.wanIp ? 'from ' + esc(g.wanIp) : 'from its WAN address');
+    : g.source === 'site' ? pilotText('from its site', "tomada de su sitio")
+    : (g.wanIp ? pilotText('from ', "estimada a partir de ") + esc(g.wanIp) : pilotText('from its WAN address', "estimada a partir de su dirección WAN"));
   const loc = esc(g.label || 'Unknown')
     + ' <span class="text-muted">(' + from + ')</span>';
   return '<div class="rmp-name"><span class="rtl-dot" style="background:' + dotColour(r)
@@ -604,7 +605,7 @@ export function renderTray(unlocated: RouterStatsRow[]): void {
         + (r.online ? 'var(--accent-ok)' : 'var(--accent-err)')
         + '"></span>' + esc(r.label) + '</span>').join('')
     + '<span class="rmt-label" style="flex-basis:100%;margin-top:.25rem">'
-    + 'Their WAN address is private or unroutable, so it cannot be geolocated. '
+    + pilotText('Their WAN address is private or unroutable, so it cannot be geolocated. ', "La dirección WAN es privada o no enrutable y no permite determinar la ubicación. ")
     + 'Set a town in the router\u2019s settings, or give its site one.</span>';
 }
 

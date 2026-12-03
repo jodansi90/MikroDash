@@ -29,6 +29,7 @@
 // running while its view is visible and the data is live. Under reduced motion
 // there are no particles and the ribbons change at once.
 
+import { uiText as pilotText } from '../language';
 import { el } from '../dom';
 import type { Socket } from '../socket';
 import type { WANPayload } from '../gen/payloads';
@@ -224,7 +225,7 @@ export function createWanFlow(socket: Socket, o: WanFlowOptions): WanFlow {
     });
     const empty = el(ids.empty);
     const why = !flow.rows.length ? o.noUplinks
-      : !ratesAvailable ? 'Waiting for interface rates. They come from the interface status collector.' : '';
+      : !ratesAvailable ? pilotText('Waiting for interface rates. They come from the interface status collector.', "Esperando las velocidades de interfaz. Provienen de la recopilación del estado de las interfaces.") : '';
     if (empty) { empty.textContent = why; empty.hidden = !why; }
     el(ids.card)?.classList.toggle('is-paused', !live());
   }

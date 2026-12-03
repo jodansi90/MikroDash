@@ -31,6 +31,7 @@
 // hiding it would need this module to decide which address is "the router",
 // which it cannot know.
 
+import { uiText as pilotText } from '../language';
 import { el, fmtBps, protoPill } from '../dom';
 import type { TorchResult } from '../gen/payloads';
 
@@ -74,7 +75,7 @@ export function renderTorchCards(r: TorchResult | null): void {
   // a bounded one averages over the whole watch, a continuous one over its last
   // few seconds. A bare rate with no window is two different numbers wearing one
   // label.
-  const over = r.continuous ? 'last ' + r.reports + ' s' : 'over ' + r.seconds + ' s';
+  const over = r.continuous ? pilotText('last ', "Últimos ") + r.reports + ' s' : 'over ' + r.seconds + ' s';
   setText('torchRxFoot', over);
   setText('torchTxFoot', over);
 
@@ -90,5 +91,5 @@ export function renderTorchCards(r: TorchResult | null): void {
   setText('torchFlowsFoot', r.omitted ? r.flows.length + ' shown' : '');
 
   setAddr('torchTalkerVal', r.topTalker || '-');
-  setText('torchTalkerFoot', r.topTalker ? fmtBps(r.topTalkerBps) + ' both ways' : '');
+  setText('torchTalkerFoot', r.topTalker ? fmtBps(r.topTalkerBps) + pilotText(' both ways', " en ambos sentidos") : '');
 }

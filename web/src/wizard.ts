@@ -19,6 +19,7 @@
 // Handled here rather than through `CLOSABLE_MODALS`, which is a frozen list
 // generated from the app this one replaced and cannot be extended.
 
+import { uiText as pilotText } from './language';
 import { esc } from './dom';
 
 export interface WizardStep {
@@ -127,7 +128,7 @@ export function openWizard(spec: WizardSpec): () => void {
       advance();
     }, (e: unknown) => {
       busy = false;
-      error = 'The request failed: ' + String(e);
+      error = pilotText('The request failed: ', "No se pudo completar la solicitud: ") + String(e);
       recheck();
     });
   });

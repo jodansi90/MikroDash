@@ -14,6 +14,7 @@
 // /vendor/chart.umd.min.js - the Go server proxies everything outside /next, so
 // it is the identical file rather than a second copy.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, resRow, sparkPoints, pill } from '../dom';
 import { paletteColour, paletteCss, onPaletteChange, type PaletteToken, type PillTone, monoFont } from '../palette';
 import { mountAdds, mountRows } from '../resource';
@@ -423,7 +424,7 @@ export function initRoutingPage(socket: Socket, isVisible: (page: string) => boo
   // The card is shared, so its title and its filter group belong to whichever
   // tab is showing.
   const RT_TAB_META: Record<string, { title: string; filters: string }> = {
-    routes: { title: 'Static & Dynamic Routes', filters: 'rtRoutesFilters' },
+    routes: { title: pilotText('Static & Dynamic Routes', "Rutas estáticas y dinámicas"), filters: 'rtRoutesFilters' },
     bgp: { title: 'BGP Peers', filters: 'rtPeersFilters' },
   };
   let rtTab = 'routes';

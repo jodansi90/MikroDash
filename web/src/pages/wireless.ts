@@ -12,6 +12,7 @@
 // comparison. Two copies would mean one network wearing two colours depending on
 // which page you were looking at.
 
+import { uiText as pilotText } from '../language';
 import { netFlowUpdate } from './dashboard-card-netflow';
 import { esc, el, bandBadge, standardBadge, bandRank, ssidColours, installWifiGlobals,
   renderSortHeader, lsGet, lsSet, pill, mutedDash, type SortState } from '../dom';
@@ -268,7 +269,7 @@ export function initWirelessPage(socket: Socket, isVisible: (page: string) => bo
     if (!btn) return;
     btn.classList.toggle('active', grouped);
     btn.setAttribute('aria-pressed', grouped ? 'true' : 'false');
-    btn.textContent = grouped ? 'Grouped by AP' : 'Flat list';
+    btn.textContent = grouped ? pilotText('Grouped by AP', "Agrupado por AP") : pilotText('Flat list', "Lista sin agrupar");
   }
 
   function persist(): void {
@@ -327,14 +328,14 @@ export function initWirelessPage(socket: Socket, isVisible: (page: string) => bo
     // The wl-col-* classes are passed through because the matching td carries
     // them.
     renderSortHeader('wlThead', [
-      { key: 'name', label: 'Device' },
-      { label: 'Interface', cls: 'wl-col-iface' },
+      { key: 'name', label: pilotText('Device', "Dispositivo") },
+      { label: pilotText('Interface', "Interfaz"), cls: 'wl-col-iface' },
       { key: 'band', label: 'Band' },
-      { key: 'standard', label: 'Standard' },
-      { key: 'security', label: 'Security' },
-      { key: 'signal', label: 'Signal', cls: 'text-end' },
+      { key: 'standard', label: pilotText('Standard', "Estándar") },
+      { key: 'security', label: pilotText('Security', "Seguridad") },
+      { key: 'signal', label: pilotText('Signal', "Señal"), cls: 'text-end' },
       { key: 'txRate', label: 'TX / RX' },
-      { key: 'uptime', label: 'Uptime', cls: 'wl-col-uptime' },
+      { key: 'uptime', label: pilotText('Uptime', "Tiempo conectado"), cls: 'wl-col-uptime' },
     ], sort, () => { syncSortBtns(); renderWireless(); });
 
     const rows = sortClients(clients, sort.col, sort.dir);
@@ -423,8 +424,8 @@ export function initWirelessPage(socket: Socket, isVisible: (page: string) => bo
       list.innerHTML = '<div class="wl-ssid-empty">' +
         (managed
           ? managed + ' radio' + (managed === 1 ? '' : 's') +
-            ' managed by CAPsMAN - SSIDs are set on the manager.'
-          : 'No SSIDs configured on this router.') +
+            pilotText(' managed by CAPsMAN - SSIDs are set on the manager.', " bajo CAPsMAN. Configura los SSID en el administrador.")
+          : pilotText('No SSIDs configured on this router.', "Este router no tiene SSID configurados.")) +
         '</div>';
       return;
     }

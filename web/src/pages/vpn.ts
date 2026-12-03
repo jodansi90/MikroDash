@@ -26,6 +26,7 @@
 // asymmetry belongs to the payload, not to this page, and the dedicated pages
 // are where a configuration count would be truthful.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, fmtBytes, pill } from '../dom';
 import type { Socket } from '../socket';
 import type { VPNPayload } from '../gen/payloads';
@@ -141,7 +142,7 @@ export function liveConnections(d: VPNPayload): LiveConn[] {
       name: t.name || t.interface || t.publicKey.slice(0, 12),
       tech: 'WireGuard',
       where: t.endpoint || t.interface || '',
-      age: t.lastHandshake ? 'handshake ' + t.lastHandshake : '',
+      age: t.lastHandshake ? pilotText('handshake ', "Última negociación: ") + t.lastHandshake : '',
       detail: '',
       rated: true,
       rxRate: t.rxRate || 0, txRate: t.txRate || 0, rx: t.rx || 0, tx: t.tx || 0,

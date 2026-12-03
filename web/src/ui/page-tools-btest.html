@@ -13,7 +13,7 @@
       <div class="card" id="toolsBtestCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Bandwidth Test</h3>
+            <h3 class="card-title mb-0"><!--es:Prueba%20de%20ancho%20de%20banda-->Bandwidth Test</h3>
           </div>
         </div>
         <div class="card-body">
@@ -25,13 +25,13 @@
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="btestUser">User</label>
+              <label class="sform-label" for="btestUser"><!--es:Usuario-->User</label>
               <input class="sform-input" id="btestUser" type="text" maxlength="64"
                 autocomplete="off" spellcheck="false">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="btestPassword">Password</label>
+              <label class="sform-label" for="btestPassword"><!--es:Contrase%C3%B1a-->Password</label>
               <input class="sform-input" id="btestPassword" type="password" autocomplete="new-password">
               <div class="ff-help"></div>
             </div>
@@ -51,7 +51,7 @@
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="btestDirection">Direction</label>
+              <label class="sform-label" for="btestDirection"><!--es:Direcci%C3%B3n-->Direction</label>
               <select class="sform-input" id="btestDirection">
                 <option selected>both</option><option>receive</option><option>transmit</option>
               </select>
@@ -64,7 +64,7 @@
                Transmit in the tx green. -->
           <div class="tool-cards" id="btestCards">
             <div class="tool-card tool-gauge tool-gauge-rx">
-              <div class="tool-card-label">Receive</div>
+              <div class="tool-card-label"><!--es:Recepci%C3%B3n-->Receive</div>
               <svg class="tool-gauge-dial" viewBox="0 0 120 70" aria-hidden="true">
                 <path class="tool-gauge-bg" d="M10,62 A50,50 0 0 1 110,62" pathLength="100"></path>
                 <path class="tool-gauge-arc" id="btestArcRx" d="M10,62 A50,50 0 0 1 110,62" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"></path>
@@ -72,10 +72,10 @@
                 <circle class="tool-gauge-hub" cx="60" cy="62" r="4"></circle>
               </svg>
               <div class="tool-card-value"><span id="btestValRx">-</span></div>
-              <div class="tool-gauge-foot"><span id="btestAvgRx"></span><span>of <span id="btestScaleRx">1 Mbps</span></span></div>
+              <div class="tool-gauge-foot"><span id="btestAvgRx"></span><span><!--es:de-->of <span id="btestScaleRx">1 Mbps</span></span></div>
             </div>
             <div class="tool-card tool-gauge tool-gauge-tx">
-              <div class="tool-card-label">Transmit</div>
+              <div class="tool-card-label"><!--es:Transmisi%C3%B3n-->Transmit</div>
               <svg class="tool-gauge-dial" viewBox="0 0 120 70" aria-hidden="true">
                 <path class="tool-gauge-bg" d="M10,62 A50,50 0 0 1 110,62" pathLength="100"></path>
                 <path class="tool-gauge-arc" id="btestArcTx" d="M10,62 A50,50 0 0 1 110,62" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"></path>
@@ -83,7 +83,7 @@
                 <circle class="tool-gauge-hub" cx="60" cy="62" r="4"></circle>
               </svg>
               <div class="tool-card-value"><span id="btestValTx">-</span></div>
-              <div class="tool-gauge-foot"><span id="btestAvgTx"></span><span>of <span id="btestScaleTx">1 Mbps</span></span></div>
+              <div class="tool-gauge-foot"><span id="btestAvgTx"></span><span><!--es:de-->of <span id="btestScaleTx">1 Mbps</span></span></div>
             </div>
             <div class="tool-card"><div class="tool-card-label">Lost packets</div>
               <div class="tool-card-value"><span id="btestLostVal">-</span></div></div>
@@ -94,7 +94,7 @@
           <div class="tool-panel">
             <div class="data-scroll">
               <table class="table table-vcenter mb-0">
-                <tbody id="btestRows"><tr><td colspan="2" class="empty-state">Not run yet</td></tr></tbody>
+                <tbody id="btestRows"><tr><td colspan="2" class="empty-state"><!--es:A%C3%BAn%20no%20se%20ha%20ejecutado-->Not run yet</td></tr></tbody>
               </table>
             </div>
           </div>

@@ -2,16 +2,16 @@
     <div class="container-fluid px-0" style="width:100%">
 
       <div class="wl-summary-row wl-summary-row-4">
-        <div class="wl-summary-card"><div class="wl-summary-title">Last backup</div><div class="fa-stat-val" id="bkSumLast">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Restore points</div><div class="fa-stat-val" id="bkSumStored">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Disk used</div><div class="fa-stat-val" id="bkSumBytes">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Schedule</div><div class="fa-stat-val" id="bkSumSchedule">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title"><!--es:%C3%9Altimo%20respaldo-->Last backup</div><div class="fa-stat-val" id="bkSumLast">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title"><!--es:Puntos%20de%20restauraci%C3%B3n-->Restore points</div><div class="fa-stat-val" id="bkSumStored">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title"><!--es:Espacio%20en%20disco%20utilizado-->Disk used</div><div class="fa-stat-val" id="bkSumBytes">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title"><!--es:Programaci%C3%B3n-->Schedule</div><div class="fa-stat-val" id="bkSumSchedule">-</div></div>
       </div>
 
       <div class="card" id="bkSettingsCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Backup Schedule</h3>
+            <h3 class="card-title mb-0"><!--es:Programaci%C3%B3n%20de%20copias%20de%20seguridad-->Backup Schedule</h3>
             <span id="bkRouterName" class="muted-note"></span>
           </div>
           <div class="hdr-actions" id="bkSettingsActions"></div>
@@ -23,14 +23,14 @@
                no limit - is the note under the row, as the stylesheet says. -->
           <div class="ff-inline">
             <div class="ff">
-              <label class="sform-label" for="bkEnabled">Automatic backups</label>
+              <label class="sform-label" for="bkEnabled"><!--es:Respaldos%20autom%C3%A1ticos-->Automatic backups</label>
               <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="bkEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
               <div class="ff-help"></div>
             </div>
             <div class="ff">
               <label class="sform-label" for="bkSchedule">Frequency</label>
               <select class="sform-input" id="bkSchedule">
-                <option value="hourly">Hourly</option>
+                <option value="hourly"><!--es:Cada%20hora-->Hourly</option>
                 <option value="daily">Daily</option>
                 <option value="weekly">Weekly</option>
                 <option value="monthly">Monthly</option>
@@ -38,17 +38,17 @@
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="bkTime">Backup time</label>
+              <label class="sform-label" for="bkTime"><!--es:Hora%20de%20la%20copia%20de%20seguridad-->Backup time</label>
               <input type="time" class="sform-input" id="bkTime">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="bkKeepCount">Restore points to keep</label>
+              <label class="sform-label" for="bkKeepCount"><!--es:Puntos%20de%20restauraci%C3%B3n%20que%20se%20conservar%C3%A1n-->Restore points to keep</label>
               <input type="number" min="0" max="1000" class="sform-input" id="bkKeepCount">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="bkKeepDays">Days to keep</label>
+              <label class="sform-label" for="bkKeepDays"><!--es:D%C3%ADas%20de%20retenci%C3%B3n-->Days to keep</label>
               <input type="number" min="0" max="3650" class="sform-input" id="bkKeepDays">
               <div class="ff-help"></div>
             </div>
@@ -59,7 +59,7 @@
             </div>
           </div>
           <div class="form-hint mt-2">
-            Backup time: <span id="bkTimeHint">any time</span>. 0 restore points or 0 days means no limit.
+            <!--es:Tiempo%20de%20respaldo%3A-->Backup time: <span id="bkTimeHint"><!--es:en%20cualquier%20momento-->any time</span>. 0 restore points or 0 days means no limit.
           </div>
           <!-- AMBER, AND ONE LINE. It names the consequence an operator is
                accepting by including credentials in the migration export - this
@@ -67,7 +67,7 @@
                explaining the feature, which the label already does. The colour is
                the app's own `--accent-warn`, as the open-access warning uses. -->
           <div class="form-hint" style="color:var(--accent-warn)">
-            &#9888; Include credentials stores this router&#8217;s passwords and keys on this server, encrypted at rest.
+            <!--es:%E2%9A%A0%20Incluir%20credenciales%20almacena%20este%20router%E2%80%99s%20contrase%C3%B1as%20y%20claves%20en%20este%20servidor%2C%20cifrado%20en%20reposo.-->&#9888; Include credentials stores this router&#8217;s passwords and keys on this server, encrypted at rest.
           </div>
           <div class="form-hint mt-3" id="bkExplain">
             A backup is stored only when the configuration actually changed, so a
@@ -83,7 +83,7 @@
       <div class="card" id="bkHistoryCard" style="margin-top:.85rem">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">History</h3>
+            <h3 class="card-title mb-0"><!--es:Historial-->History</h3>
             <span id="bkBadge" class="card-badge">0</span>
             <span id="bkNote" class="muted-note"></span>
           </div>
@@ -95,10 +95,10 @@
               <colgroup><col style="width:2.6rem"><col style="width:4.5rem"><col style="width:18%"><col style="width:13%"><col style="width:12%"><col style="width:13%"><col style="width:13%"><col style="width:21%"></colgroup>
               <thead><tr>
                 <th class="text-center tbl-pick">
-                  <input type="checkbox" class="bk-pick" id="bkPickAll" title="Select all restore points" aria-label="Select all restore points">
+                  <input type="checkbox" class="bk-pick" id="bkPickAll" title="Select all restore points" aria-label="Select all restore points" data-es-title="Seleccione todos los puntos de restauración" data-es-aria-label="Seleccione todos los puntos de restauración">
                 </th>
                 <th>ID</th>
-                <th>When</th><th>Result</th><th>Trigger</th><th>RouterOS</th><th>Size</th><th class="text-end">Actions</th>
+                <th><!--es:Cu%C3%A1ndo-->When</th><th>Result</th><th><!--es:Origen-->Trigger</th><th>RouterOS</th><th><!--es:Tama%C3%B1o-->Size</th><th class="text-end">Actions</th>
               </tr></thead>
               <tbody id="bkTable"></tbody>
             </table>

@@ -8,6 +8,7 @@
 // time they edited anything else about the router**. The picker is not the last
 // piece of the modal; it is a precondition for wiring it at all.
 
+import { uiText as pilotText } from '../language';
 import { esc } from '../dom';
 
 /** A town as `/api/cities` returns it. */
@@ -64,7 +65,7 @@ export function cityListHtml(
 ): string {
   if (!results.length) {
     return '<div class="cpick-empty">'
-      + (unavailable ? 'City search is unavailable on this install.' : 'No matching town.')
+      + (unavailable ? pilotText('City search is unavailable on this install.', "La búsqueda de ciudades no está disponible en esta instalación.") : pilotText('No matching town.', "No se encontró ninguna localidad."))
       + '</div>';
   }
   return results.map((p, i) =>

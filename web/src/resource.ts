@@ -16,7 +16,9 @@
 // for the same reason. The form's job is to be the shape of the row, not the
 // authority on it.
 
+import { uiText as pilotText } from './language';
 import { fieldHtml as ffField, toggleHtml } from './form';
+import { resourceText } from './localizacion-es';
 import { esc, el, modalTabs } from './dom';
 import type { Socket } from './socket';
 import type { HandEvents, ResSchema, ResSchemaField } from './events-hand';
@@ -168,7 +170,7 @@ export function checkedValue(value: unknown): boolean {
 function fieldHtml(f: SchemaField, value: unknown, choices?: string[]): string {
   const id = 'resf_' + f.name;
   const wrap = (control: string, full = false): string => ffField({
-    id, label: f.label, required: f.required, help: f.help, full,
+    id, label: resourceText(f.label) ?? f.label, required: f.required, help: resourceText(f.help), full,
     attrs: 'data-res-field="' + esc(f.name) + '"',
   }, control);
 
@@ -488,7 +490,7 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
     case 'route-cutoff-unknown':
       return {
         headline: cut,
-        why: 'MikroDash could not read where the router sees it connecting from, so it cannot tell ' +
+        why: pilotText('MikroDash could not read where the router sees it connecting from, so it cannot tell ', "MikroDash no pudo determinar desde qué dirección lo ve el router y no puede confirmar ") +
           'whether changing the route <code>' + esc(str(w.destination) || '?') + '</code> cuts its own connection.',
       };
     case 'rule-cutoff': {
@@ -500,7 +502,7 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
         headline: cut,
         why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') + '</code>, and this change ' +
           verb + ' a routing rule for <code>' + esc(str(w.destination) || '?') + '</code> that ' + where +
-          ' before the main table is consulted, which can send the router\'s replies somewhere they never arrive.',
+          pilotText(' before the main table is consulted, which can send the router\'s replies somewhere they never arrive.', " antes de consultar la tabla principal. Las respuestas del router podrían perderse."),
       };
     }
     case 'ipsec-cutoff': {
@@ -515,7 +517,7 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
     case 'ipsec-cutoff-unknown':
       return {
         headline: cut,
-        why: 'MikroDash could not read where the router sees it connecting from, so it cannot tell whether this ' +
+        why: pilotText('MikroDash could not read where the router sees it connecting from, so it cannot tell whether this ', "MikroDash no pudo determinar desde qué dirección lo ve el router y no puede confirmar si esta ") +
           'IPsec policy for <code>' + esc(str(w.destination) || '?') + '</code> carries its own connection.',
       };
     case 'ipsec-peer-cutoff': {
@@ -524,7 +526,7 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
         headline: cut,
         why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') + '</code>, inside a policy that ' +
           'encrypts through peer <code>' + esc(str(w.peer) || '?') + '</code>, and this change ' + verb +
-          ' that peer or its identity, which can drop the tunnel MikroDash arrives over.',
+          pilotText(' that peer or its identity, which can drop the tunnel MikroDash arrives over.', " ese par o su identidad. Esto podría interrumpir el túnel que usa MikroDash."),
       };
     }
     case 'ipsec-peer-cutoff-unknown':
@@ -539,13 +541,13 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
         headline: cut,
         why: 'MikroDash reaches this router at <code>' + esc(str(w.address) || '?') + '</code>, the address the DHCP ' +
           'client on <code>' + esc(str(w.interface) || '?') + '</code> holds, and this change ' + verb +
-          ' that client, which takes the address away.',
+          pilotText(' that client, which takes the address away.', " ese cliente, lo que retira la dirección."),
       };
     }
     case 'rule-cutoff-unknown':
       return {
         headline: cut,
-        why: 'MikroDash could not read where the router sees it connecting from, so it cannot tell whether ' +
+        why: pilotText('MikroDash could not read where the router sees it connecting from, so it cannot tell whether ', "MikroDash no pudo determinar desde qué dirección lo ve el router y no puede confirmar si ") +
           'this routing rule for <code>' + esc(str(w.destination) || '?') + '</code> reroutes its own connection.',
       };
     case 'address-cutoff': {
@@ -555,13 +557,13 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
         why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') +
           '</code>, on the subnet of <code>' + esc(str(w.prefix) || '?') + '</code>' +
           (str(w.interface) ? ' on <code>' + esc(str(w.interface)) + '</code>' : '') +
-          ', and this change ' + verb + ' that address.',
+          ', and this change ' + verb + pilotText(' that address.', " esa dirección."),
       };
     }
     case 'address-cutoff-unknown':
       return {
         headline: cut,
-        why: 'MikroDash could not read where the router sees it connecting from, so it cannot tell ' +
+        why: pilotText('MikroDash could not read where the router sees it connecting from, so it cannot tell ', "MikroDash no pudo determinar desde qué dirección lo ve el router y no puede confirmar ") +
           'whether changing the address <code>' + esc(str(w.prefix) || '?') + '</code> cuts its own connection.',
       };
     case 'list-cutoff': {
@@ -574,17 +576,17 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
         : v + ', which covers the address the router sees MikroDash at,';
       return {
         headline: cut,
-        why: 'This ' + (str(w.move) === 'joins' ? 'puts ' : 'takes ') + who + ' ' +
+        why: pilotText('This ', "Este cambio ") + (str(w.move) === 'joins' ? 'puts ' : 'takes ') + who + ' ' +
           (str(w.move) === 'joins' ? 'into' : 'out of') + ' the list <code>' + esc(str(w.list) || '?') +
           '</code>, and the input rule matching <code>' + esc(str(w.ruleMatch) || '?') + '</code> would then ' +
           (str(w.effect) === 'loses-accept' ? 'stop accepting' : 'drop') + ' its traffic.',
       };
     }
     case 'list-redefine': {
-      const verb = str(w.change) === 'delete' ? 'deletes' : str(w.change) === 'rename' ? 'renames' : 'changes what is in';
+      const verb = str(w.change) === 'delete' ? 'deletes' : str(w.change) === 'rename' ? 'renames' : pilotText('changes what is in', "modifica el contenido de");
       return {
         headline: cut,
-        why: 'This ' + verb + ' the list <code>' + esc(str(w.list) || '?') + '</code>, which the input rule matching <code>' +
+        why: pilotText('This ', "Este cambio ") + verb + ' the list <code>' + esc(str(w.list) || '?') + '</code>, which the input rule matching <code>' +
           esc(str(w.ruleMatch) || '?') + '</code> uses to decide on MikroDash\'s own traffic.',
       };
     }
@@ -595,7 +597,7 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
       const other = Array.isArray(w.unmodelled) ? w.unmodelled.filter((x): x is string => typeof x === 'string') : [];
       return {
         headline: cut,
-        why: 'This firewall rule could match MikroDash\'s own traffic to the router.' +
+        why: pilotText('This firewall rule could match MikroDash\'s own traffic to the router.', "Esta regla de cortafuegos podría coincidir con el tráfico de MikroDash hacia el router.") +
           (other.length ? ' It also matches on <code>' + other.map(esc).join('</code>, <code>') +
             '</code>, which this check cannot evaluate, so it may not apply to MikroDash at all.' : ''),
       };
@@ -633,7 +635,7 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
             ' lookups find nothing.';
       return {
         headline: 'Routing rules use this table.',
-        why: (n === 1 ? 'A routing rule looks' : n + ' routing rules look') + ' routes up in <code>' +
+        why: (n === 1 ? pilotText('A routing rule looks', "Una regla consulta") : n + ' routing rules look') + ' routes up in <code>' +
           esc(str(w.table) || '?') + '</code>. ' + what,
       };
     }
@@ -653,23 +655,23 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
  */
 export function guardRefusedText(rule: unknown): string {
   switch (rule) {
-    case 'protected-account': return 'That is the account MikroDash signs in with. Manage it in WinBox.';
-    case 'protected-group': return 'That is the group MikroDash signs in with. Manage it in WinBox.';
-    case 'protected-name-value': return 'That name belongs to the account MikroDash signs in with.';
-    case 'protected-group-value': return 'Users cannot be placed in, or edited while in, the group MikroDash signs in with.';
-    case 'self-unresolved': return 'MikroDash cannot identify its own account on this router, so changes are refused.';
-    case 'service-disable': return 'That is the API service MikroDash connects through. Disabling it would cut MikroDash off; change it in WinBox.';
-    case 'service-port': return 'That is the API service MikroDash connects through. Moving its port would cut MikroDash off; change it in WinBox.';
-    case 'service-vrf': return 'That is the API service MikroDash connects through. Moving it to another VRF would cut MikroDash off; change it in WinBox.';
-    case 'service-address': return 'That address list would not admit the address the router sees MikroDash connecting from.';
-    case 'code-requires-admin': return 'Changing or running RouterOS code is limited to global administrators, as raw commands are.';
-    case 'certificate-in-use': return 'That is the certificate the API service MikroDash connects through presents. Removing it would cut MikroDash off; change it in WinBox.';
-    case 'certificate-unknown': return 'MikroDash cannot read which certificate its API service presents, so removing certificates is refused.';
-    case 'service-address-unknown': return 'MikroDash cannot read where the router sees it connecting from, so it cannot show that address list would still admit it.';
-    case 'file-runs': return 'A file named *.auto.* runs on the router as it lands, so it is not created here.';
-    case 'file-installs': return 'A .npk package is installed at the next reboot. Use the Packages page for that.';
-    case 'file-path': return 'A file name may not start with / or climb out with ..';
-    default: return 'A safety rule refused this change.';
+    case 'protected-account': return pilotText('That is the account MikroDash signs in with. Manage it in WinBox.', "MikroDash usa esa cuenta para conectarse. Adminístrala en WinBox.");
+    case 'protected-group': return pilotText('That is the group MikroDash signs in with. Manage it in WinBox.', "MikroDash usa ese grupo para conectarse. Adminístralo en WinBox.");
+    case 'protected-name-value': return pilotText('That name belongs to the account MikroDash signs in with.', "Ese nombre pertenece a la cuenta con la que se conecta MikroDash.");
+    case 'protected-group-value': return pilotText('Users cannot be placed in, or edited while in, the group MikroDash signs in with.', "No se pueden agregar usuarios al grupo que usa MikroDash ni editar a sus miembros.");
+    case 'self-unresolved': return pilotText('MikroDash cannot identify its own account on this router, so changes are refused.', "MikroDash no puede identificar su propia cuenta en este router y rechaza el cambio.");
+    case 'service-disable': return pilotText('That is the API service MikroDash connects through. Disabling it would cut MikroDash off; change it in WinBox.', "MikroDash se conecta mediante ese servicio API. Desactivarlo cortaría la conexión. Haz el cambio en WinBox.");
+    case 'service-port': return pilotText('That is the API service MikroDash connects through. Moving its port would cut MikroDash off; change it in WinBox.', "MikroDash se conecta mediante ese servicio API. Cambiar su puerto cortaría la conexión. Haz el cambio en WinBox.");
+    case 'service-vrf': return pilotText('That is the API service MikroDash connects through. Moving it to another VRF would cut MikroDash off; change it in WinBox.', "MikroDash se conecta mediante ese servicio API. Moverlo a otra VRF cortaría la conexión. Haz el cambio en WinBox.");
+    case 'service-address': return pilotText('That address list would not admit the address the router sees MikroDash connecting from.', "Esa lista no admite la dirección desde la que el router ve conectarse a MikroDash.");
+    case 'code-requires-admin': return pilotText('Changing or running RouterOS code is limited to global administrators, as raw commands are.', "Solo los administradores globales pueden cambiar o ejecutar código y comandos directos de RouterOS.");
+    case 'certificate-in-use': return pilotText('That is the certificate the API service MikroDash connects through presents. Removing it would cut MikroDash off; change it in WinBox.', "El servicio API que usa MikroDash presenta ese certificado. Eliminarlo cortaría la conexión. Haz el cambio en WinBox.");
+    case 'certificate-unknown': return pilotText('MikroDash cannot read which certificate its API service presents, so removing certificates is refused.', "MikroDash no puede leer qué certificado presenta el servicio API y rechaza la eliminación de certificados.");
+    case 'service-address-unknown': return pilotText('MikroDash cannot read where the router sees it connecting from, so it cannot show that address list would still admit it.', "MikroDash no puede determinar desde qué dirección lo ve el router y no puede verificar si la lista seguiría admitiéndolo.");
+    case 'file-runs': return pilotText('A file named *.auto.* runs on the router as it lands, so it is not created here.', "Un archivo llamado *.auto.* se ejecuta en cuanto llega al router. Por eso no se crea desde aquí.");
+    case 'file-installs': return pilotText('A .npk package is installed at the next reboot. Use the Packages page for that.', "Un paquete .npk se instala en el siguiente reinicio. Usa la página Paquetes.");
+    case 'file-path': return pilotText('A file name may not start with / or climb out with ..', "El nombre del archivo no puede empezar por / ni salir de la carpeta con ..");
+    default: return pilotText('A safety rule refused this change.', "Una regla de seguridad rechazó el cambio.");
   }
 }
 

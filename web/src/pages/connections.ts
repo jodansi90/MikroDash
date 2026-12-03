@@ -16,6 +16,7 @@
 // to Germany" - a question the payload cannot answer without the cross-matrix
 // nobody sends. So selecting one clears the other, in both directions.
 
+import { uiText as pilotText } from '../language';
 import { el, iso2Flag, lsGet, lsSet, renderSortHeader, sortRows, type SortState } from '../dom';
 import type { Socket } from '../socket';
 import { CC_NAMES } from './connections-map';
@@ -143,7 +144,7 @@ export function initConnectionsPage(socket: Socket, isVisible: (page: string) =>
     }
 
     syncCountryList(target, list, sparks, selectedCC, ccRows);
-    if (list.length) setSub(list.length + ' countries active');
+    if (list.length) setSub(list.length + pilotText(' countries active', " países con actividad"));
   }
 
   function renderPorts(ports: ConnPort[]): void {
@@ -175,7 +176,7 @@ export function initConnectionsPage(socket: Socket, isVisible: (page: string) =>
       renderPorts(last.topPorts || []);
       sankey.setFiltered(false);
       sankey.update(srcs, (last.topDestinations || []).slice(0, 10));
-      setSub((last.topCountries || []).length + ' countries active');
+      setSub((last.topCountries || []).length + pilotText(' countries active', " países con actividad"));
       return;
     }
 
@@ -217,7 +218,7 @@ export function initConnectionsPage(socket: Socket, isVisible: (page: string) =>
       sankey.setFiltered(false);
       sankey.update((last.topSources || []).slice(0, 8),
         (last.topDestinations || []).slice(0, 10));
-      setSub((last.topCountries || []).length + ' countries active');
+      setSub((last.topCountries || []).length + pilotText(' countries active', " países con actividad"));
       return;
     }
 
@@ -446,7 +447,7 @@ export function initConnectionsPage(socket: Socket, isVisible: (page: string) =>
     const body = el('connListBody');
     const status = el('connListStatus');
     if (!listed) {
-      if (status) status.textContent = 'Waiting for the connection table…';
+      if (status) status.textContent = pilotText('Waiting for the connection table…', "Esperando la lista de conexiones…");
       return;
     }
     let rows = filterConns(listed.rows.map(sortable), query, filteredBySrc);

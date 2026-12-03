@@ -12,6 +12,7 @@
 // An administrator can pick rows and hand their networks and ports to the app
 // editor (apps-manage.ts), for a new app or one that exists.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, pill, protoPill, fmtBytes, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import { notice } from '../confirm';
 import type { AppsManage, PortRule, RulePrefill } from './apps-manage';
@@ -50,17 +51,17 @@ export function prefillFrom(rows: readonly UnnamedRow[]): RulePrefill & { skippe
 const rowKey = (r: UnnamedRow): string => r.client + '|' + r.dst + '|' + r.proto + '|' + r.port;
 
 const REASON: Record<string, [string, 'muted' | 'warn']> = {
-  'no-name': ['no DNS name', 'muted'],
-  'unknown-name': ['name not known', 'warn'],
+  'no-name': [pilotText('no DNS name', "Sin nombre DNS"), 'muted'],
+  'unknown-name': [pilotText('name not known', "Nombre desconocido"), 'warn'],
 };
 
 const COLS: SortCol[] = [
   { label: '' },
-  { key: 'clientLabel', label: 'Client' },
-  { key: 'dst', label: 'Destination' },
+  { key: 'clientLabel', label: pilotText('Client', "Cliente") },
+  { key: 'dst', label: pilotText('Destination', "Destino") },
   { key: 'portNum', label: 'Port', cls: 'text-end' },
-  { key: 'ownerLabel', label: 'Network owner' },
-  { key: 'reason', label: 'Why unnamed' },
+  { key: 'ownerLabel', label: pilotText('Network owner', "Propietario de la red") },
+  { key: 'reason', label: pilotText('Why unnamed', "¿Por qué sin nombre?") },
   { key: 'rxBytes', label: 'Rx', cls: 'text-end' },
   { key: 'txBytes', label: 'Tx', cls: 'text-end' },
 ];
@@ -99,7 +100,7 @@ export function initAppsUnnamed(o: {
     const rows = rowsShown();
     const edit = o.canEdit();
     body.innerHTML = !detail ? '<tr><td colspan="8" class="empty-state">Loading</td></tr>'
-      : !rows.length ? '<tr><td colspan="8" class="empty-state">' + (query ? 'Nothing matches' : 'No unnamed traffic in the last hour') + '</td></tr>'
+      : !rows.length ? '<tr><td colspan="8" class="empty-state">' + (query ? pilotText('Nothing matches', "No hay coincidencias") : pilotText('No unnamed traffic in the last hour', "Sin tráfico de aplicaciones desconocidas en la última hora")) + '</td></tr>'
         : sortRows(rows, sort.col, sort.dir).map((r) => {
           const why = REASON[r.reason] || [r.reason, 'muted'];
           return '<tr><td class="tbl-pick">' + (edit ? '<input type="checkbox" aria-label="Pick this row" data-pick="' +
@@ -162,8 +163,8 @@ export function initAppsUnnamed(o: {
     const rows = (detail?.rows || []).filter((r) => picked.has(rowKey(r)));
     const p = prefillFrom(rows);
     if (!p.asns.length && !p.ports.length) {
-      void notice('Nothing to name them by', 'None of the picked rows has a known network owner or a port other than 80 or 443, so there is nothing to name them by. ' +
-        'Add the app\'s domains in Manage apps instead.');
+      void notice('Nothing to name them by', pilotText('None of the picked rows has a known network owner or a port other than 80 or 443, so there is nothing to name them by. ', "Las filas seleccionadas no tienen un operador de red conocido ni un puerto diferente de 80 o 443 para identificar la aplicación. ") +
+        pilotText('Add the app\'s domains in Manage apps instead.', "Agrega los dominios de la aplicación en Gestionar aplicaciones."));
       return;
     }
     const target = (el('appsUnnamedTarget') as HTMLSelectElement | null)?.value || '';

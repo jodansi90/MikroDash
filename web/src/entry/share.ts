@@ -18,10 +18,12 @@
 // document is sent WITHOUT credentials, so a browser that is also signed in
 // to MikroDash lends this page nothing of that account.
 
+import { uiText as pilotText } from '../language';
 import { Socket } from '../socket';
 import { shareFetch } from '../share-fetch';
 import { el } from '../dom';
-import { pageTitle } from '../gen/pages';
+import { localizedPageTitle } from '../language-pages';
+import { applyDocumentLanguage } from '../language';
 import { DEFAULT_LAYOUT, type GridCard } from '../gen/grid-tables';
 import { applyCaps } from '../caps';
 import {
@@ -103,6 +105,7 @@ function layoutOf(raw: unknown): GridCard[] | null {
 }
 
 function boot(): void {
+  applyDocumentLanguage();
   const cfg = readConfig();
   if (!cfg) {
     notice(INVALID);
@@ -228,7 +231,7 @@ function boot(): void {
     current = name;
     document.querySelectorAll('.page-view').forEach((p) => p.classList.remove('active'));
     el('page-' + name)?.classList.add('active');
-    if (title) title.textContent = cfg.kind === 'card' ? cfg.label : pageTitle(name);
+    if (title) title.textContent = cfg.kind === 'card' ? cfg.label : localizedPageTitle(name);
     if (router) router.textContent = routerLabel;
     document.dispatchEvent(new CustomEvent('mikrodash:pagechange', { detail: name }));
     socket.emit('page:focus', name);
@@ -307,7 +310,7 @@ function boot(): void {
   const go = (i: number): void => {
     if (i < 0) {
       if (skipped().size >= slides.length) {
-        notice(skip.size >= slides.length ? INVALID : 'No routers in this slideshow are reachable.');
+        notice(skip.size >= slides.length ? INVALID : pilotText('No routers in this slideshow are reachable.', "Ningún router de esta presentación está disponible."));
         window.setTimeout(() => { offlineUntil.clear(); go(nextSlide(-1, slides, skip)); }, 30_000);
         return;
       }
@@ -344,7 +347,7 @@ function boot(): void {
   socket.on('router:status', (st) => {
     if (idx < 0 || st.connected || st.online) return;
     if (o.offline === 'notice') {
-      notice((slides[idx]?.router || 'This router') + ' is offline');
+      notice((slides[idx]?.router || 'This router') + pilotText(' is offline', " está sin conexión"));
       schedule(10_000);
     } else {
       offlineUntil.set(idx, Date.now() + 30_000);

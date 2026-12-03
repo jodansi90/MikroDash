@@ -15,6 +15,7 @@
  * nothing after it reads as a value that failed to load.
  */
 
+import { uiText as pilotText } from '../language';
 import { el, esc, pill } from '../dom';
 import type { PillTone } from '../palette';
 
@@ -106,7 +107,7 @@ function renderHead(d: AboutPayload): void {
     } else {
       up.hidden = false;
       up.className = 'about-update ' + (d.update?.current ? 'is-current' : 'is-behind');
-      up.textContent = d.update?.current ? 'Up to date' : 'v' + latest + ' available';
+      up.textContent = d.update?.current ? pilotText('Up to date', "Hasta la fecha") : 'v' + latest + ' available';
     }
   }
 

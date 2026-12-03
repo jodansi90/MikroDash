@@ -16,6 +16,7 @@
 // claiming the narrower "there are no devices", which would be a guess about a
 // router that was never asked.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, fmtMbps } from '../dom';
 import type { TalkersPayload } from '../gen/payloads';
 
@@ -25,7 +26,7 @@ export function renderTalkers(data: TalkersPayload): void {
   const devices = data.devices || [];
   if (!devices.length) {
     table.innerHTML = '<tr><td colspan="4" class="empty-state">' +
-      (data.available === false ? 'Kid Control is not available on this router' : 'No devices') +
+      (data.available === false ? pilotText('Kid Control is not available on this router', "Kid Control no está disponible en este router") : 'No devices') +
       '</td></tr>';
     return;
   }

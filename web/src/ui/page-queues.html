@@ -3,9 +3,9 @@
 
       <div class="wl-summary-row wl-summary-row-4">
         <div class="wl-summary-card"><div class="wl-summary-title">Simple Queues</div><div class="fa-stat-val" id="qSumSimple">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Tree Queues</div><div class="fa-stat-val" id="qSumTree">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title"><!--es:%C3%81rbol%20de%20colas-->Tree Queues</div><div class="fa-stat-val" id="qSumTree">-</div></div>
         <div class="wl-summary-card"><div class="wl-summary-title">Shaping Now</div><div class="fa-stat-val" id="qSumActive">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Total Shaped</div><div class="fa-stat-val" id="qSumBytes" style="font-size:1.1rem">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title"><!--es:Tr%C3%A1fico%20total%20en%20colas-->Total Shaped</div><div class="fa-stat-val" id="qSumBytes" style="font-size:1.1rem">-</div></div>
       </div>
 
       <!-- FastTrack swallows the traffic simple queues are meant to shape, so a
@@ -15,9 +15,9 @@
       <div id="qNoticeCard" style="display:none;margin-bottom:.85rem"><div class="q-ftbanner q-ft-unknown" id="qNotice"></div></div>
 
       <div class="card" id="queuesCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div class="stale-overlay"><!--es:%E2%97%8F%20Sin%20datos%20recientes-->&#9679; stale</div>
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <div class="stab-bar brtab-bar" id="qTabBar" role="tablist" aria-label="Queue tables">
+          <div class="stab-bar brtab-bar" id="qTabBar" role="tablist" aria-label="Queue tables" data-es-aria-label="Tipos de cola">
             <button class="stab active" data-qtab="simple" role="tab" aria-selected="true"
                     aria-controls="qtab-simple" id="qTabBtn-simple">Simple
               <span id="qSimpleBadge" class="card-badge">0</span></button>
@@ -43,7 +43,7 @@
                           <col style="width:22%"><col style="width:26%"></colgroup>
                 <thead><tr id="qSimpleThead"></tr></thead>
                 <tbody id="qSimpleTable" data-res-rows="simpleQueue">
-                  <tr><td colspan="6" class="empty-state">Waiting for queue data&hellip;</td></tr>
+                  <tr><td colspan="6" class="empty-state"><!--es:Esperando%20datos%20de%20colas%E2%80%A6-->Waiting for queue data&hellip;</td></tr>
                 </tbody>
               </table>
             </div>
@@ -56,7 +56,7 @@
                           <col style="width:18%"><col style="width:20%"></colgroup>
                 <thead><tr id="qTreeThead"></tr></thead>
                 <tbody id="qTreeTable" data-res-rows="queueTree">
-                  <tr><td colspan="6" class="empty-state">Waiting for queue data&hellip;</td></tr>
+                  <tr><td colspan="6" class="empty-state"><!--es:Esperando%20datos%20de%20colas%E2%80%A6-->Waiting for queue data&hellip;</td></tr>
                 </tbody>
               </table>
             </div>

@@ -15,6 +15,7 @@
 // the choosing (internal/diag/sniffer.go) so the page and a future reader of the
 // payload cannot disagree about it.
 
+import { uiText as pilotText } from '../language';
 import { el, fmtBytes, protoPill } from '../dom';
 import type { SnifferResult } from '../gen/payloads';
 
@@ -57,5 +58,5 @@ export function renderSnifferCards(r: SnifferResult | null): void {
   setPill('snifferProtoVal', r.topProtocol ? protoPill(r.topProtocol) : '-');
   setText('snifferProtoFoot', r.topProtocol ? r.topProtocolShare + '% of bytes' : '');
   setAddr('snifferTalkerVal', r.topTalker || '-');
-  setText('snifferTalkerFoot', r.topTalker ? fmtBytes(r.topTalkerBytes) + ' both ways' : '');
+  setText('snifferTalkerFoot', r.topTalker ? fmtBytes(r.topTalkerBytes) + pilotText(' both ways', " en ambos sentidos") : '');
 }

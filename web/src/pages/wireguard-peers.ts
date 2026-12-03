@@ -31,6 +31,7 @@
 // peer count itself while it is shown, and `render` in area.ts takes the badge
 // back on the way to a table tab.
 
+import { uiText as pilotText } from '../language';
 import { copyText, el, esc, fmtBytes, pill, renderSortHeader, resRow, sortRows } from '../dom';
 import type { SortState } from '../dom';
 import type { Socket } from '../socket';
@@ -116,12 +117,12 @@ export function overlappingPeers(rows: readonly Tunnel[]): Set<string> {
 
 const COLS = [
   { key: 'name', label: 'Peer' },
-  { key: 'interface', label: 'Interface' },
-  { key: 'state', label: 'Status' },
-  { key: 'lastHandshake', label: 'Handshake' },
+  { key: 'interface', label: pilotText('Interface', "Interfaz") },
+  { key: 'state', label: pilotText('Status', "Estado") },
+  { key: 'lastHandshake', label: pilotText('Handshake', "Última negociación") },
   { key: 'allowedIp', label: 'Allowed Addresses' },
   { key: 'endpoint', label: 'Endpoint' },
-  { key: 'keepalive', label: 'Keepalive' },
+  { key: 'keepalive', label: pilotText('Keepalive', "Intervalo de mantenimiento") },
   { key: '', label: 'Rx / Tx', style: 'text-align:right' },
   // NOT SORTABLE, and not a field: the Config button. A viewer who may not
   // reveal a configuration still sees it - the server refuses and audits the
@@ -174,10 +175,10 @@ export function initWireguardPeers(socket: Socket): void {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         note.textContent = (body && body.error) ? String(body.error)
-          : 'The router did not return a configuration.';
+          : pilotText('The router did not return a configuration.', "El router no devolvió una configuración.");
         return;
       }
-      if (title) title.textContent = 'Client configuration - ' + String(body.peer || '');
+      if (title) title.textContent = pilotText('Client configuration - ', "Configuración del cliente - ") + String(body.peer || '');
       // THE CONFIG IS TEXT, so it goes in as text. `textContent`, never
       // `innerHTML`: it is the operator's own router data and it is not markup.
       pre.textContent = String(body.config || '');
@@ -189,7 +190,7 @@ export function initWireguardPeers(socket: Socket): void {
       const dl = el<HTMLAnchorElement>('wgConfDownload');
       if (dl) dl.href = '/api/wireguard/peer-config' + q + '&download=1';
     } catch {
-      note.textContent = 'Could not reach this server.';
+      note.textContent = pilotText('Could not reach this server.', "No se pudo conectar con el servidor.");
     }
   }
 
@@ -261,7 +262,7 @@ export function initWireguardPeers(socket: Socket): void {
         '<div class="apps-modal-card" style="width:min(720px,94vw)">' +
           '<h3 class="card-title" id="wgConfTitle">Client configuration</h3>' +
           '<p style="font-size:.78rem;color:var(--accent-err);margin:.3rem 0 .6rem">' +
-            'This contains the client\'s private key. Anyone who has it can join your network.' +
+            pilotText('This contains the client\'s private key. Anyone who has it can join your network.', "Esto contiene la llave privada del cliente. Cualquier persona que la tenga puede unirse a su red.") +
           '</p>' +
           '<div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start">' +
             '<div id="wgConfQR" style="width:min(240px,60vw)"></div>' +

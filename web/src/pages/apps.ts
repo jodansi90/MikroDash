@@ -39,6 +39,7 @@
 //   - A Manage apps button for a global administrator, opening a dialog of
 //     their own apps and their additions to built-in ones (apps-manage.ts).
 
+import { uiText as pilotText } from '../language';
 import type { Socket } from '../socket';
 import type { AppUsage, AppUsagePayload, AppDevice } from '../gen/payloads';
 import { esc, el, pill, fmtBytes, sparkPoints, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
@@ -171,8 +172,8 @@ const SPAN: Record<AppsPeriod, string> = { day: 'in the last 24 hours', week: 'i
  *  an hour has been measured, the minutes that have. Pure. */
 export function hourSpan(p: AppUsagePayload): string {
   const mins = Math.floor(Math.max(0, p.to - p.from) / 60000);
-  if (mins >= 59) return 'in the last hour';
-  return mins < 2 ? 'in the last minute' : 'in the last ' + mins + ' minutes';
+  if (mins >= 59) return pilotText('in the last hour', "en la última hora");
+  return mins < 2 ? pilotText('in the last minute', "en el último minuto") : pilotText('in the last ', "en los últimos ") + mins + ' minutes';
 }
 
 /** The last hour as a view. Pure. */
@@ -279,7 +280,7 @@ export function historyBars(h: AppHistory, period: AppsPeriod): string {
 }
 
 const CAT_COLS: SortCol[] = [
-  { key: 'label', label: 'Category' },
+  { key: 'label', label: pilotText('Category', "Categoría") },
   { key: 'count', label: 'Apps', cls: 'text-end' },
   { key: 'rx', label: 'Rx', cls: 'text-end' },
   { key: 'tx', label: 'Tx', cls: 'text-end' },
@@ -289,7 +290,7 @@ const CAT_COLS: SortCol[] = [
 
 const COLS: SortCol[] = [
   { key: 'name', label: 'App' },
-  { key: 'category', label: 'Category' },
+  { key: 'category', label: pilotText('Category', "Categoría") },
   { key: 'devices', label: 'Devices', cls: 'text-end' },
   { key: 'rx', label: 'Rx', cls: 'text-end' },
   { key: 'tx', label: 'Tx', cls: 'text-end' },
@@ -437,13 +438,13 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
       paintRing(svg, arcs, ringSlices(cats.map((c) => ({ id: 'cat:' + c.id, color: toneColour(c.tone), total: c.total })),
         v.unnamed), total);
       const n = cats.length;
-      setText('appsRingLabel', n ? n + (n === 1 ? ' category' : ' categories') : 'all traffic');
+      setText('appsRingLabel', n ? n + (n === 1 ? pilotText(' category', " categoría") : pilotText(' categories', " categorías")) : pilotText('all traffic', "Todo el tráfico"));
       orbit.innerHTML = '';
       return;
     }
     paintRing(svg, arcs, ringSlices(v.apps, v.unnamed), total);
     const n = v.apps.length;
-    setText('appsRingLabel', n ? n + (n === 1 ? ' app ' : ' apps ') + (v.hour ? 'this hour' : 'recorded') : 'all traffic');
+    setText('appsRingLabel', n ? n + (n === 1 ? ' app ' : ' apps ') + (v.hour ? pilotText('this hour', "en la última hora") : 'recorded') : pilotText('all traffic', "Todo el tráfico"));
 
     // The logos of the busiest apps, sitting on the ring at the middle of their
     // arc. Percentages, so the orbit scales with the ring.
@@ -476,13 +477,13 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
           '<span class="au-tile-who">' + esc(c.apps.slice(0, 3).map((a) => a.name).join(', ')) + '</span>' +
           '<span class="au-share" aria-hidden="true"><span style="width:' + Math.min(100, c.share).toFixed(1) + '%"></span></span>' +
         '</button>').join('')
-        : '<div class="au-empty">' + (v.hour ? 'No app traffic in the last hour yet.' : 'Nothing recorded ' + esc(v.span) + ' yet.') + '</div>';
+        : '<div class="au-empty">' + (v.hour ? pilotText('No app traffic in the last hour yet.', "Aún no hay tráfico de aplicaciones en la última hora.") : pilotText('Nothing recorded ', "Aún no hay datos registrados ") + esc(v.span) + ' yet.') + '</div>';
       return;
     }
     const list = v.apps.slice(0, TILES);
     if (!list.length) {
-      wrap.innerHTML = '<div class="au-empty">' + (v.hour ? 'No app traffic in the last hour yet. Apps appear here as devices use them.'
-        : 'Nothing recorded ' + esc(v.span) + ' yet.') + '</div>';
+      wrap.innerHTML = '<div class="au-empty">' + (v.hour ? pilotText('No app traffic in the last hour yet. Apps appear here as devices use them.', "Aún no hay tráfico en la última hora. Las aplicaciones aparecen aquí cuando los dispositivos las usan.")
+        : pilotText('Nothing recorded ', "Aún no hay datos registrados ") + esc(v.span) + ' yet.') + '</div>';
       return;
     }
     wrap.innerHTML = list.map((a) => {
@@ -490,7 +491,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
         ? '<svg class="au-tile-spark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true">' +
           '<polyline points="' + sparkPoints(a.spark, 120, 28, 2) + '"/></svg>' : '';
       const who = !v.hour ? a.share.toFixed(0) + '% of recorded'
-        : esc(a.devices + (a.devices === 1 ? ' device' : ' devices')) + (a.top ? ', mostly ' + esc(a.top) : '');
+        : esc(a.devices + (a.devices === 1 ? pilotText(' device', " dispositivo") : ' devices')) + (a.top ? ', mostly ' + esc(a.top) : '');
       return '<button type="button" class="au-tile" data-app="' + esc(a.id) + '" style="--app:' + esc(a.color) + '">' +
         '<span class="au-tile-head">' + badge(a, 'lg') +
           '<span class="au-tile-id"><span class="au-tile-name">' + esc(a.name) + '</span>' + catPill(a.category) + '</span></span>' +
@@ -529,7 +530,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
         .filter((c) => !q || c.label.toLowerCase().includes(q) || c.apps.some((a) => a.name.toLowerCase().includes(q)))
         .map((c) => ({ ...c, count: c.apps.length }));
       if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="6" class="empty-state">' + (q ? 'No category matches' : v.hour ? 'Waiting for traffic' : 'Nothing recorded yet') + '</td></tr>';
+        body.innerHTML = '<tr><td colspan="6" class="empty-state">' + (q ? pilotText('No category matches', "Ninguna categoría coincide") : v.hour ? pilotText('Waiting for traffic', "Esperando tráfico") : pilotText('Nothing recorded yet', "Todavía sin registros")) + '</td></tr>';
         return;
       }
       body.innerHTML = sortRows(rows, catSort.col, catSort.dir).map((c) => {
@@ -550,7 +551,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
     const rows = v.apps.filter((a) => !q || a.name.toLowerCase().includes(q) || catLabel(a.category).toLowerCase().includes(q));
     if (!rows.length) {
       body.innerHTML = '<tr><td colspan="7" class="empty-state">' +
-        (q ? 'No app matches' : v.hour ? 'Waiting for traffic' : 'Nothing recorded yet') + '</td></tr>';
+        (q ? pilotText('No app matches', "Ninguna aplicación coincide") : v.hour ? pilotText('Waiting for traffic', "Esperando tráfico") : pilotText('Nothing recorded yet', "Todavía sin registros")) + '</td></tr>';
       return;
     }
     body.innerHTML = sortRows(rows, sort.col, sort.dir).map((a) => appRow(a, v, false)).join('');
@@ -576,8 +577,8 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
       if (!p.dnsAt) {
         parts.push('Reading the router\'s DNS cache. Until it arrives, apps are named by port and network owner only.');
       } else if (!p.dnsNames) {
-        parts.push('The router\'s DNS cache is empty, so apps are named by port and network owner only. ' +
-          'Devices on this network are not using the router for DNS, or use their own encrypted DNS.');
+        parts.push(pilotText('The router\'s DNS cache is empty, so apps are named by port and network owner only. ', "La caché DNS del router está vacía, así que las aplicaciones solo se identifican por puerto y propietario de la red. ") +
+          pilotText('Devices on this network are not using the router for DNS, or use their own encrypted DNS.', "Los dispositivos de esta red usan otro servidor DNS o su propio DNS cifrado."));
       }
     } else if (client) {
       parts.push('Reading this client\'s last hour.');
@@ -717,7 +718,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
       .then((h) => { if (tab === want && routerId === rid) { stored = h; render(); } })
       .catch((e: Error) => {
         const n = el('appsNote');
-        if (n && tab === want) { n.textContent = 'The stored usage could not be read: ' + e.message; n.hidden = false; }
+        if (n && tab === want) { n.textContent = pilotText('The stored usage could not be read: ', "No se pudo leer el uso registrado. ") + e.message; n.hidden = false; }
       });
   }
 

@@ -16,6 +16,7 @@
 // file places them, runs the score's count-up and the ring's sweep, and owns
 // the tabs, the severity filter and the table's sort.
 
+import { uiText as pilotText } from '../language';
 import { el, esc, renderSortHeader, sortRows, type SortState } from '../dom';
 import type { Socket } from '../socket';
 import type { Report } from '../gen/payloads';
@@ -61,7 +62,7 @@ export function initSecurityScanPage(socket: Socket, isVisible: (page: string) =
     el('secScanProgress')?.classList.toggle('is-on', on);
     const fill = el('secScanProgressBar');
     if (fill) fill.style.width = (on && total ? Math.round((done / total) * 100) : 0) + '%';
-    if (on) setText('secScanStatus', total ? 'Scanning… ' + done + ' of ' + total + ' settings read' : 'Scanning…');
+    if (on) setText('secScanStatus', total ? 'Scanning… ' + done + ' of ' + total + pilotText(' settings read', " parámetros leídos") : 'Scanning…');
   }
 
   function run(): void {
@@ -76,7 +77,7 @@ export function initSecurityScanPage(socket: Socket, isVisible: (page: string) =
     renderSortHeader('secFindingsHead', [
       { key: 'severity', label: 'Severity' },
       { key: 'title', label: 'Finding' },
-      { key: 'category', label: 'Category' },
+      { key: 'category', label: pilotText('Category', "Categoría") },
       { label: 'Fix' },
       { label: '' },
     ], sort, drawFindings);

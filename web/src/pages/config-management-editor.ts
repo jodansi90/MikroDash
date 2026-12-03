@@ -2,6 +2,7 @@
 // declarations follow them, and the editor's markup. config-management.ts
 // wires them to the page.
 
+import { uiText as pilotText } from '../language';
 import { esc } from '../dom';
 import { fieldHtml, toggleHtml } from '../form';
 import { highlight } from './config-management-cards';
@@ -92,13 +93,13 @@ export function varRow(d: VarDef, types: string[], unused: boolean): string {
   return '<div class="cfg-var-row ff-grid' + (unused ? ' is-unused' : '') + '" data-var="' + esc(d.name) + '">' +
     '<div class="cfg-var-name"><span class="cfg-var">{{' + esc(d.name) + '}}</span>' +
     (unused ? '<span class="cfg-meta">not used</span>' : '') + '</div>' +
-    fieldHtml({ id: id('type'), label: 'Type' }, '<select class="sform-input" id="' + esc(id('type')) +
+    fieldHtml({ id: id('type'), label: pilotText('Type', "Tipo") }, '<select class="sform-input" id="' + esc(id('type')) +
       '" data-var-field="type">' + types.map(opt).join('') + '</select>') +
     fieldHtml({ id: id('label'), label: 'Label' }, '<input class="sform-input" id="' + esc(id('label')) +
       '" data-var-field="label" value="' + esc(d.label ?? '') + '">') +
-    fieldHtml({ id: id('default'), label: 'Default' }, '<input class="sform-input" id="' + esc(id('default')) +
+    fieldHtml({ id: id('default'), label: pilotText('Default', "Valor predeterminado") }, '<input class="sform-input" id="' + esc(id('default')) +
       '" data-var-field="default" value="' + esc(secret ? '' : d.default ?? '') + '"' +
-      (secret ? ' disabled title="A secret has no default: it would be stored with the template"' : '') + '>') +
+      (secret ? pilotText(' disabled title="A secret has no default: it would be stored with the template"', " disabled title=\"El secreto no admite valor predeterminado, ya que se almacenaría con la plantilla\"") : '') + '>') +
     (d.type === 'enum' ? fieldHtml({ id: id('options'), label: 'Options' }, '<input class="sform-input" id="' +
       esc(id('options')) + '" data-var-field="options" placeholder="Comma separated" value="' +
       esc((d.options ?? []).join(',')) + '">') : '') +
@@ -123,15 +124,15 @@ export function captureForm(routers: { id: string; label: string }[], menus: str
     '<div class="ff-inline">' +
     fieldHtml({ id: 'cfgCapRouter', label: 'Router' }, '<select class="sform-input" id="cfgCapRouter">' +
       routers.map((r) => '<option value="' + esc(r.id) + '">' + esc(r.label) + '</option>').join('') + '</select>') +
-    fieldHtml({ id: 'cfgCapKind', label: 'What' }, '<select class="sform-input" id="cfgCapKind">' +
+    fieldHtml({ id: 'cfgCapKind', label: pilotText('What', "Qué capturar") }, '<select class="sform-input" id="cfgCapKind">' +
       '<option value="fragment">One menu (for additions)</option>' +
       '<option value="full-export">The whole router (for full replacement)</option></select>') +
     // The wrapper's id is what config-management.ts hides for a whole-router
     // capture: the whole field goes, never just its box.
-    fieldHtml({ id: 'cfgCapMenu', label: 'Menu', attrs: 'id="cfgCapMenuWrap"' }, '<select class="sform-input" id="cfgCapMenu">' +
+    fieldHtml({ id: 'cfgCapMenu', label: pilotText('Menu', "Menú"), attrs: 'id="cfgCapMenuWrap"' }, '<select class="sform-input" id="cfgCapMenu">' +
       menus.map((m) => '<option value="' + esc(m) + '"' + (m === '/ip/firewall/filter' ? ' selected' : '') + '>' +
         esc(m) + '</option>').join('') + '</select>') +
-    fieldHtml({ id: 'cfgCapName', label: 'Name' }, '<input class="sform-input" id="cfgCapName" placeholder="e.g. Branch firewall">') +
+    fieldHtml({ id: 'cfgCapName', label: pilotText('Name', "Nombre") }, '<input class="sform-input" id="cfgCapName" placeholder="e.g. Branch firewall">') +
     '<button class="sbtn sbtn-primary" type="button" id="cfgCapGo">Capture</button></div>' +
     '<p class="cfg-meta">A menu is captured without its secrets. The whole router is captured with them, for a faithful ' +
     'replacement, and stored encrypted.</p></div>';

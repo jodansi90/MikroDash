@@ -22,12 +22,13 @@
                happens, because a flex line wraps before it shrinks and without
                it the group would rather break than give up input width. -->
           <div class="d-flex align-items-center gap-2 flex-nowrap">
-            <select id="logSeverity" class="sform-input sform-sm" style="max-width:110px" aria-label="Log severity filter">
-              <option value="">All levels</option><option value="error">Error</option><option value="warning">Warning</option><option value="info">Info</option><option value="debug">Debug</option>
+            <select id="logSeverity" class="sform-input sform-sm" style="max-width:110px" aria-label="Log severity filter" data-es-aria-label="Filtro de gravedad del registro">
+              <option value=""><!--es:Todos%20los%20niveles-->All levels</option><option value="error">Error</option><option value="warning">Warning</option><option value="info"><!--es:Informaci%C3%B3n-->Info</option><option value="debug"><!--es:Depuraci%C3%B3n-->Debug</option>
             </select>
-            <input id="logSearch" class="sform-input sform-sm" placeholder="Search&#8230;" style="max-width:200px;min-width:0"/>
+            <input id="logSearch" class="sform-input sform-sm" placeholder="Search&#8230;" style="max-width:200px;min-width:0" data-es-placeholder="Buscar..."/>
             <button id="toggleScroll" class="sbtn sbtn-outline is-sm" style="flex:0 0 auto">Pause</button>
-            <button id="clearLogs" class="sbtn sbtn-outline is-sm" style="flex:0 0 auto">Clear</button>
+            <button id="logOriginal" class="sbtn sbtn-outline" type="button" aria-pressed="false"><!--es:Mostrar%20original-->Show original</button>
+        <button id="clearLogs" class="sbtn sbtn-outline is-sm" style="flex:0 0 auto">Clear</button>
           </div>
         </div>
         <div class="card-body" style="padding:.75rem"><div id="logs"></div></div>

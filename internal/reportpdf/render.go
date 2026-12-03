@@ -160,6 +160,9 @@ func Render(c Canvas, title string, columns []string, rows []map[string]any, met
 		if ts == 0 {
 			return "—"
 		}
+		if meta != nil && meta.Spanish {
+			return reports.SpanishStamp(int64(ts), tz)
+		}
 		if s := reports.TsFmt(int64(ts), tz); s != "" {
 			return s
 		}
@@ -241,6 +244,9 @@ func Render(c Canvas, title string, columns []string, rows []map[string]any, met
 			const ch, yAxisW, xAxisH = 110.0, 38.0, 16.0
 			cLeft, cRight := L+yAxisW, pw-R
 			cW := cRight - cLeft
+			if meta.Spanish && cd.YLabel != "" {
+				y += 10
+			}
 			cTop, cBot := y, y+ch
 
 			// Compute y-range across all lines
@@ -295,7 +301,11 @@ func Render(c Canvas, title string, columns []string, rows []map[string]any, met
 				c.Text(lbl, L, gy-4, optBox(yAxisW-4, "right"))
 			}
 			if cd.YLabel != "" {
-				c.Text(cd.YLabel, L, y+ch/2-4, optBox(yAxisW-4, "right"))
+				if meta.Spanish {
+					c.Text(cd.YLabel, cLeft, cTop-12, optBox(cW, ""))
+				} else {
+					c.Text(cd.YLabel, L, y+ch/2-4, optBox(yAxisW-4, "right"))
+				}
 			}
 
 			// X axis time labels (5 ticks) — format adapts to span; respects displayTimezone
@@ -305,10 +315,13 @@ func Render(c Canvas, title string, columns []string, rows []map[string]any, met
 			if spanMs > 12*hour && spanMs <= 3*day {
 				labelW = 54
 			}
+			if meta.Spanish && spanMs <= 3*day {
+				labelW += 23
+			}
 			for ti := 0; ti <= 4; ti++ {
 				ts := xMin + (xRange/4)*float64(ti)
 				tx := toX(ts)
-				lbl := pdfTick(ts, spanMs, tz)
+				lbl := pdfTickLabel(ts, spanMs, tz, meta.Spanish)
 				c.Text(lbl, tx-labelW/2, cBot+3, optBox(labelW, "center"))
 			}
 			c.FillColor("#000000")
@@ -354,49 +367,140 @@ func Render(c Canvas, title string, columns []string, rows []map[string]any, met
 	}
 
 	// ── Table ─────────────────────────────────────────────────────────────
-	colW := math.Floor(inner / float64(len(columns)))
-	drawTableHeader := func(yh float64) {
-		c.Rect(L, yh, inner, 14)
-		c.Fill("#f1f5f9")
-		c.Font("Helvetica-Bold")
-		c.FontSize(8)
-		c.FillColor("#0f172a")
-		for i, col := range columns {
-			c.Text(col, L+float64(i)*colW+3, yh+3, optBox(colW-4, ""))
-		}
-		c.FillColor("#000000")
+	widths := make([]float64, len(columns))
+	for i := range widths {
+		widths[i] = math.Floor(inner / float64(len(columns)))
 	}
-	drawTableHeader(y)
-	y += 14
+	localized := meta != nil && meta.Spanish
+	if localized && len(columns) == 6 && columns[0] == "Activación" {
+		for i, share := range []float64{.20, .16, .12, .20, .20, .12} {
+			widths[i] = inner * share
+		}
+	}
+	rowCells := func(values []string) ([][]string, float64) {
+		cells := make([][]string, len(values))
+		lineCount := 1
+		for i, value := range values {
+			cells[i] = []string{value}
+			if localized {
+				cells[i] = wrapCell(c, value, widths[i]-7)
+			}
+			lineCount = max(lineCount, len(cells[i]))
+		}
+		return cells, float64(lineCount-1) * 9
+	}
+	drawCells := func(cells [][]string, y float64) {
+		x := L
+		for i, lines := range cells {
+			for j, line := range lines {
+				c.Text(line, x+3, y+9*float64(j), optBox(widths[i]-4, ""))
+			}
+			x += widths[i]
+		}
+	}
+	drawTableHeader := func(y float64) float64 {
+		if localized {
+			c.Font("Helvetica-Bold")
+			c.FontSize(8)
+		}
+		cells, extra := rowCells(columns)
+		c.Rect(L, y, inner, 14+extra)
+		c.Fill("#f1f5f9")
+		if !localized {
+			c.Font("Helvetica-Bold")
+			c.FontSize(8)
+		}
+		c.FillColor("#0f172a")
+		drawCells(cells, y+3)
+		c.FillColor("#000000")
+		return y + 14 + extra
+	}
+	y = drawTableHeader(y)
 
 	c.Font("Helvetica")
 	c.FontSize(7.5)
+	if localized && len(rows) == 0 {
+		c.FillColor("#334155")
+		c.Text("No hay datos para este período.", L+3, y+3, optBox(inner-6, ""))
+	}
 	rowIdx := 0
 	for _, row := range rows {
-		if y > c.PageHeight()-50 {
+		values := make([]string, len(columns))
+		for i, col := range columns {
+			values[i] = jsString(row[col])
+		}
+		if localized && values[0] != "" && strings.HasPrefix(values[0], "Se muestran ") {
+			c.FillColor("#334155")
+			for _, line := range wrapCell(c, values[0], inner-7) {
+				if y > c.PageHeight()-50 {
+					c.AddPage()
+					y = 40
+				}
+				c.Text(line, L+3, y+2, optBox(inner-4, ""))
+				y += 12
+			}
+			continue
+		}
+		cells, extra := rowCells(values)
+		if y+extra > c.PageHeight()-50 {
 			c.AddPage()
-			y = 40
-			drawTableHeader(y)
+			y = drawTableHeader(40)
 			c.Font("Helvetica")
 			c.FontSize(7.5)
-			y += 14
 			rowIdx = 0
 		}
 		if rowIdx%2 == 1 {
-			c.Rect(L, y, inner, 12)
+			c.Rect(L, y, inner, 12+extra)
 			c.Fill("#f8fafc")
 			c.Stroke()
 		}
 		c.FillColor("#334155")
-		for i, col := range columns {
-			c.Text(jsString(row[col]), L+float64(i)*colW+3, y+2, optBox(colW-4, ""))
-		}
+		drawCells(cells, y+2)
 		c.FillColor("#000000")
-		y += 12
+		y += 12 + extra
 		rowIdx++
 	}
 
 	c.End()
+}
+
+// wrapCell moves the last word to the next line when possible. Bound the
+// height so an unusually long provider diagnostic leaves room for the next row.
+func wrapCell(c Canvas, text string, width float64) []string {
+	text = strings.Join(strings.Fields(text), " ")
+	const maxLines = 50
+	lines := make([]string, 0, 1)
+	for len(lines) < maxLines-1 && c.WidthOfString(text) > width {
+		end, space := 0, 0
+		for i := range text {
+			if c.WidthOfString(text[:i]) > width {
+				break
+			}
+			end = i
+			if i > 0 && text[i] == ' ' {
+				space = i
+			}
+		}
+		if space > 0 {
+			end = space
+		}
+		if end == 0 {
+			return append(lines, text)
+		}
+		lines = append(lines, text[:end])
+		text = strings.TrimLeft(text[end:], " ")
+	}
+	if c.WidthOfString(text) > width {
+		end := 0
+		for i := range text {
+			if c.WidthOfString(text[:i]+"…") > width {
+				break
+			}
+			end = i
+		}
+		text = text[:end] + "…"
+	}
+	return append(lines, text)
 }
 
 // orDefault is `line.color || '#38bdf8'`, which the live side writes TWICE --
@@ -471,6 +575,10 @@ func toFixed1(x float64) string { return reports.ToFixed(x, 1) }
 // ../MikroDash/ToDo.md §3 and reproduced here exactly, because a port that
 // tidied it up would render a date the live app does not.
 func pdfTick(ts, spanMs float64, tz string) string {
+	return pdfTickLabel(ts, spanMs, tz, false)
+}
+
+func pdfTickLabel(ts, spanMs float64, tz string, spanish bool) string {
 	const hour, day = 3600000.0, 86400000.0
 	t := time.UnixMilli(int64(ts)).UTC()
 	if tz != "" {
@@ -496,11 +604,15 @@ func pdfTick(ts, spanMs float64, tz string) string {
 	// assembles the label from `Intl.formatToParts` rather than letting a locale
 	// lay it out. Go never needed the locale, so following the fix means simply
 	// deleting the second set of formats: only the LOCATION differs now.
+	clock := t.Format("15:04")
+	if spanish {
+		clock = reports.SpanishClock(t, false)
+	}
 	switch {
 	case spanMs <= 12*hour:
-		return t.Format("15:04")
+		return clock
 	case spanMs <= 3*day:
-		return t.Format("01-02 15:04")
+		return t.Format("01-02") + " " + clock
 	default:
 		return t.Format("01-02")
 	}

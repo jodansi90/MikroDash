@@ -23,6 +23,7 @@
 // nav keeps its native select deliberately - the OS picker is the better control
 // on touch.
 
+import { uiText as pilotText } from './language';
 import { esc, el, lsGet, lsSet, SITE_UNASSIGNED } from './dom';
 
 export interface DropdownRouter {
@@ -290,7 +291,7 @@ export function dropdownHtml(
   for (const g of groups) {
     if (heads) {
       html += '<div class="rtr-dd-head">'
-        + '<span>' + esc(g.site ? g.site.name : 'No site') + '</span>'
+        + '<span>' + esc(g.site ? g.site.name : pilotText('No site', "Sin sitio")) + '</span>'
         + '<span class="rtr-dd-head-n">' + g.rows.length + '</span>'
         + '</div>';
     }

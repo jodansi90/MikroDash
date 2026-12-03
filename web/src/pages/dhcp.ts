@@ -11,6 +11,7 @@
 // The acceptance criterion is that it renders identically, not that it renders
 // correctly.
 
+import { uiText as pilotText } from '../language';
 import { netFlowUpdate } from './dashboard-card-netflow';
 import { esc, el, resRow, pill } from '../dom';
 import { paletteCss } from '../palette';
@@ -120,7 +121,7 @@ export function initDhcpPage(socket: Socket, isVisible: (page: string) => boolea
 
     if (!filtered.length) {
       table.innerHTML = '<tr><td colspan="4" class="empty-state">No leases' +
-        ((leaseFilter || leaseServerFilter) ? ' matching filter' : '') + '…</td></tr>';
+        ((leaseFilter || leaseServerFilter) ? pilotText(' matching filter', " que coincidan con los filtros") : '') + '…</td></tr>';
       return;
     }
     table.innerHTML = sortLeases(filtered).map((l) => {

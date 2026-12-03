@@ -7,7 +7,7 @@
       <div class="card" id="cfgCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Config Management</h3>
+            <h3 class="card-title mb-0"><!--es:Gesti%C3%B3n%20de%20configuraci%C3%B3n-->Config Management</h3>
             <span id="cfgBadge" class="card-badge active-blue" title="Templates">0</span>
             <span id="cfgTabs" class="stab-bar rttab-bar" role="tablist">
               <button class="stab active" type="button" role="tab" aria-selected="true" data-cfgtab="library">Library</button>
@@ -19,8 +19,8 @@
             </span>
           </div>
           <div class="hdr-actions d-flex align-items-center gap-2" id="cfgActions">
-            <button class="sbtn sbtn-outline is-sm" type="button" id="cfgNew">New template</button>
-            <button class="sbtn sbtn-primary is-sm" type="button" id="cfgCapture">Capture from a router</button>
+            <button class="sbtn sbtn-outline is-sm" type="button" id="cfgNew"><!--es:Nueva%20plantilla-->New template</button>
+            <button class="sbtn sbtn-primary is-sm" type="button" id="cfgCapture"><!--es:Captura%20de%20un%20router-->Capture from a router</button>
           </div>
         </div>
         <div class="card-body" id="cfgBody">
@@ -33,12 +33,12 @@
                   checked line by line, dry-run on the router, and backed up before it is applied.</p>
               </div>
               <div class="cfg-hero-controls">
-                <div class="cfg-segs" id="cfgCats" role="group" aria-label="Category"></div>
+                <div class="cfg-segs" id="cfgCats" role="group" aria-label="Category" data-es-aria-label="Categoría"></div>
                 <input class="sform-input sform-sm cfg-search" id="cfgSearch" type="search"
                   placeholder="Search templates" aria-label="Search templates">
               </div>
             </section>
-            <div id="cfgLibrary"><div class="cfg-empty">Loading the library…</div></div>
+            <div id="cfgLibrary"><div class="cfg-empty"><!--es:Cargando%20la%20biblioteca...-->Loading the library…</div></div>
           </div>
           <div class="cfg-panel" id="cfgPanel-editor" hidden>
             <div class="cfg-ed-empty" id="cfgEdEmpty">
@@ -46,16 +46,16 @@
               <p class="cfg-hero-sub">Write one in RouterOS's own export syntax, customise a canned one from the
                 Library, or capture a menu or a whole router as it is configured today.</p>
               <div class="cfg-tpl-actions">
-                <button class="sbtn sbtn-primary" type="button" id="cfgEdNew">New template</button>
-                <button class="sbtn sbtn-outline" type="button" id="cfgEdCapture">Capture from a router</button>
+                <button class="sbtn sbtn-primary" type="button" id="cfgEdNew"><!--es:Nueva%20plantilla-->New template</button>
+                <button class="sbtn sbtn-outline" type="button" id="cfgEdCapture"><!--es:Captura%20de%20un%20router-->Capture from a router</button>
               </div>
               <div id="cfgCaptureBox" hidden></div>
             </div>
             <div class="cfg-ed" id="cfgEd" hidden>
               <div class="cfg-ed-main">
                 <div class="cfg-ed-head">
-                  <input class="sform-input cfg-ed-name" id="cfgEdName" placeholder="Template name" maxlength="80" aria-label="Template name">
-                  <input class="sform-input" id="cfgEdDesc" placeholder="What it does, in a sentence" maxlength="500" aria-label="Description">
+                  <input class="sform-input cfg-ed-name" id="cfgEdName" placeholder="Template name" maxlength="80" aria-label="Template name" data-es-placeholder="Nombre de la plantilla" data-es-aria-label="Nombre de la plantilla">
+                  <input class="sform-input" id="cfgEdDesc" placeholder="What it does, in a sentence" maxlength="500" aria-label="Description" data-es-placeholder="Lo que hace, en una oración" data-es-aria-label="Descripción">
                   <div class="cfg-meta" id="cfgEdMeta"></div>
                 </div>
                 <div class="cfg-ed-code">
@@ -69,12 +69,12 @@
                 <div class="cfg-ed-status" id="cfgEdStatus"></div>
               </div>
               <aside class="cfg-ed-side">
-                <section><h5 class="cfg-drawer-h">Settings</h5><div id="cfgEdVars"></div><div id="cfgEdServerVars"></div></section>
+                <section><h5 class="cfg-drawer-h"><!--es:Configuraci%C3%B3n-->Settings</h5><div id="cfgEdVars"></div><div id="cfgEdServerVars"></div></section>
                 <section><h5 class="cfg-drawer-h">Checks</h5><div id="cfgEdChecks"></div></section>
                 <div class="cfg-ed-acts">
-                  <button class="sbtn sbtn-danger" type="button" id="cfgEdDelete">Delete</button>
-                  <button class="sbtn sbtn-outline" type="button" id="cfgEdClose">Close</button>
-                  <button class="sbtn sbtn-primary" type="button" id="cfgEdSave">Save</button>
+                  <button class="sbtn sbtn-danger" type="button" id="cfgEdDelete"><!--es:Eliminar-->Delete</button>
+                  <button class="sbtn sbtn-outline" type="button" id="cfgEdClose"><!--es:Cerrar-->Close</button>
+                  <button class="sbtn sbtn-primary" type="button" id="cfgEdSave"><!--es:Guardar-->Save</button>
                 </div>
               </aside>
             </div>
@@ -89,7 +89,7 @@
               <section class="cfg-step"><div class="cfg-step-n">2</div><div class="cfg-step-body">
                 <h5 class="cfg-step-title">Routers</h5><div id="cfgDepRouters"></div></div></section>
               <section class="cfg-step"><div class="cfg-step-n">3</div><div class="cfg-step-body">
-                <h5 class="cfg-step-title">Settings</h5>
+                <h5 class="cfg-step-title"><!--es:Configuraci%C3%B3n-->Settings</h5>
                 <p class="cfg-meta">Each setting starts at the template's default, ready to deploy as it is; change
                   any of them first if they do not fit this network.</p>
                 <div id="cfgDepValues"></div>
@@ -107,7 +107,7 @@
                 <p class="cfg-meta">Each router gets a restore point first, the syntax is checked on the router, and
                   MikroDash logs in afresh afterwards to prove it still can.</p>
                 <div class="cfg-dep-go">
-                  <input class="sform-input" id="cfgDepConfirm" autocomplete="off" aria-label="Confirm">
+                  <input class="sform-input" id="cfgDepConfirm" autocomplete="off" aria-label="Confirm" data-es-aria-label="Confirmación">
                   <button class="sbtn sbtn-primary" type="button" id="cfgDepStart">Deploy</button>
                 </div>
                 <div class="cfg-meta cfg-dep-why" id="cfgDepWhy"></div></div></section>
@@ -119,7 +119,7 @@
               <button class="sbtn sbtn-outline is-sm" type="button" id="cfgHistRefresh">Refresh</button></div>
             <div class="cfg-scroll"><table class="table cfg-hist">
               <thead><tr id="cfgHistHead"></tr></thead><tbody id="cfgHistBody"></tbody></table></div>
-            <div class="cfg-empty" id="cfgHistEmpty" hidden>No deploys yet. Deploy a template and it is recorded here.</div>
+            <div class="cfg-empty" id="cfgHistEmpty" hidden><!--es:No%20se%20implementa%20todav%C3%ADa.%20Despliegue%20una%20plantilla%20y%20se%20graba%20aqu%C3%AD.-->No deploys yet. Deploy a template and it is recorded here.</div>
           </div>
           <div class="cfg-panel" id="cfgPanel-drift" hidden>
             <div class="cfg-hist-bar"><span class="cfg-meta">What each router held in a template's menus when its last
@@ -144,7 +144,7 @@
               <button class="sbtn sbtn-primary is-sm" type="button" id="cpNew">New profile</button></div>
             <div class="cfg-scroll"><table class="table cfg-hist">
               <thead><tr>
-                <th>Name</th><th>RouterOS user</th><th>Permissions</th><th>Devices</th><th>State</th><th></th>
+                <th><!--es:Nombre-->Name</th><th><!--es:Usuario%20de%20RouterOS-->RouterOS user</th><th>Permissions</th><th>Devices</th><th><!--es:Estado-->State</th><th></th>
               </tr></thead><tbody id="cpBody"></tbody></table></div>
             <div class="cfg-empty" id="cpEmpty" hidden>No credential profiles yet. One defines an account - a name, a
               password and a permission level - and every router you link it to gets that account.</div>
@@ -160,7 +160,7 @@
           <h4 class="cfg-drawer-title" id="cfgDrawerTitle"></h4>
           <div class="cfg-drawer-meta" id="cfgDrawerMeta"></div>
         </div>
-        <button class="sbtn sbtn-outline is-sm" type="button" id="cfgDrawerClose" aria-label="Close">✕</button>
+        <button class="sbtn sbtn-outline is-sm" type="button" id="cfgDrawerClose" aria-label="Close" data-es-aria-label="Cerrar">✕</button>
       </header>
       <div class="cfg-drawer-body" id="cfgDrawerBody"></div>
     </aside>

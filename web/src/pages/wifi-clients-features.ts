@@ -9,6 +9,7 @@
 //
 // Both are about the router being viewed, so both follow the router switch.
 
+import { uiText as pilotText } from '../language';
 import type { Socket } from '../socket';
 import type { WirelessClient } from '../gen/payloads';
 import { esc, el, pill, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
@@ -30,8 +31,8 @@ const AP_COLOURS: PaletteToken[] = ['--accent-rx', '--accent-tx', '--accent-alt'
 /** A gap longer than this between two samples is the client being away. */
 const AWAY_MS = 3 * 60_000;
 
-const FIXED_NOTE = 'Seen only through a static or DHCP-made ARP entry, which the router never probes, ' +
-  'so whether it is here cannot be told and no alert is raised.';
+const FIXED_NOTE = pilotText('Seen only through a static or DHCP-made ARP entry, which the router never probes, ', "Se detectó solo mediante una entrada ARP estática o creada por DHCP. ") +
+  pilotText('so whether it is here cannot be told and no alert is raised.', "El router no comprueba esa entrada, por lo que no puede confirmar si el dispositivo está presente ni generar alertas.");
 
 const COLS_W: SortCol[] = [
   { key: 'label', label: 'Label' },
@@ -60,9 +61,9 @@ export function historyEvents(samples: Sample[]): Array<{ ts: number; text: stri
       out.push({ ts: s.ts, text: 'on ' + where });
     } else if (s.ts - prev.ts > AWAY_MS) {
       out.push({ ts: prev.ts, text: 'gone for ' + Math.round((s.ts - prev.ts) / 60_000) + ' min' });
-      out.push({ ts: s.ts, text: 'back on ' + where });
+      out.push({ ts: s.ts, text: pilotText('back on ', "Se reconectó a ") + where });
     } else if (where !== (prev.ap || prev.iface)) {
-      out.push({ ts: s.ts, text: 'moved to ' + where });
+      out.push({ ts: s.ts, text: pilotText('moved to ', "Cambió a ") + where });
     }
     prev = s;
   }
@@ -120,7 +121,7 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
     const rc = el('wlRecCard');
     if (rc) rc.style.display = featureOn('wifiHistoryEnabled') && routerId ? '' : 'none';
     const tg = el('wlRecToggle');
-    if (tg) tg.textContent = recording ? 'Stop recording' : 'Record this router';
+    if (tg) tg.textContent = recording ? pilotText('Stop recording', "Detener el registro") : pilotText('Record this router', "Registrar este router");
     const hc = el('wlHistCard');
     if (hc && (!featureOn('wifiHistoryEnabled') || !histMac)) hc.style.display = 'none';
   }
@@ -137,7 +138,7 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
     call<{ recording: boolean }>('/api/wifi/history/record', { method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ routerId, on }) })
       .then((d) => { recording = d.recording; const n = el('wlRecNote'); if (n) n.textContent = ''; syncCards(); })
-      .catch((e: Error) => { const n = el('wlRecNote'); if (n) n.textContent = 'not saved: ' + e.message; });
+      .catch((e: Error) => { const n = el('wlRecNote'); if (n) n.textContent = pilotText('not saved: ', "No se pudo guardar: ") + e.message; });
   }
 
   function renderWatch(): void {
@@ -156,7 +157,7 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
       '<tr><td>' + esc(w.label || '-') + '</td><td class="mono">' + esc(w.mac) + '</td>' +
       '<td>' + (w.fixed ? '<span title="' + esc(FIXED_NOTE) + '">' : '<span>') +
         pill(w.state, w.state === 'here' ? 'ok' : w.state === 'gone' ? 'err' : 'muted') + '</span>' +
-        (w.state === 'gone' && w.lastSeen ? ' last seen ' + esc(fmtTime(w.lastSeen)) : '') + '</td>' +
+        (w.state === 'gone' && w.lastSeen ? pilotText(' last seen ', " · última vez: ") + esc(fmtTime(w.lastSeen)) : '') + '</td>' +
       '<td>' + w.graceMinutes + ' min</td>' +
       '<td class="text-end"><button class="sbtn sbtn-danger is-sm" type="button" data-unwatch="' + esc(w.mac) +
         '">Remove</button></td></tr>').join('')
@@ -175,7 +176,7 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
     call('/api/watch', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ routerId, mac, label, graceMinutes: grace }) })
       .then(loadWatch)
-      .catch((e: Error) => { const n = el('wlWatchNote'); if (n) n.textContent = 'not saved: ' + e.message; });
+      .catch((e: Error) => { const n = el('wlWatchNote'); if (n) n.textContent = pilotText('not saved: ', "No se pudo guardar: ") + e.message; });
   }
 
   function unwatch(mac: string): void {
@@ -189,7 +190,7 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
     if (!card || !body || !histMac || !routerId) return;
     card.style.display = '';
     const title = el('wlHistTitle');
-    if (title) title.textContent = 'History: ' + histLabel;
+    if (title) title.textContent = pilotText('History: ', "Historial: ") + histLabel;
     body.innerHTML = '<span class="empty-state">reading…</span>';
     call<{ samples: Sample[]; from: number; to: number }>('/api/wifi/history?routerId=' + encodeURIComponent(routerId) +
       '&mac=' + encodeURIComponent(histMac) + '&hours=' + histHours)
@@ -272,7 +273,7 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
       const on = watchedMacs().has((c.mac || '').toUpperCase());
       return ' <button class="icon-btn" type="button" data-watch="' + esc(c.mac) +
         '" data-label="' + esc(c.comment || c.name || '') + '" aria-pressed="' + on + '" title="' +
-        (on ? 'Stop watching' : 'Watch: alert when it is gone') + '">' + (on ? '★' : '☆') + '</button>';
+        (on ? pilotText('Stop watching', "Dejar de vigilar") : pilotText('Watch: alert when it is gone', "Vigilar y alertar si deja de estar presente")) + '">' + (on ? '★' : '☆') + '</button>';
     },
     nameAttrs(c) {
       if (!featureOn('wifiHistoryEnabled')) return '';

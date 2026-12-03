@@ -9,6 +9,7 @@
 // exists outside the browser that asked: the server keeps only its hash. The
 // result box says so, and nothing here stores it.
 
+import { uiText as pilotText } from '../language';
 import { el, esc, sortRows, renderSortHeader, copyText, type SortState } from '../dom';
 import { fmtTs } from '../timefmt';
 import { confirmAction, notice, showCopyable } from '../confirm';
@@ -70,7 +71,7 @@ export function subjectOf(l: ShareLinkView, o: ShareOptionsResp | null): string 
   }
   const router = labelOf(o?.routers, l.routerId);
   if (l.kind === 'card') return labelOf(o?.cards, l.options.card || '') + ' on ' + router;
-  if (l.kind === 'feed') return (l.options.values || []).length + ' values from ' + router;
+  if (l.kind === 'feed') return (l.options.values || []).length + pilotText(' values from ', " valores de ") + router;
   // A Devices link with a view lists every device; one made before views
   // existed still shows its one router until it is saved again.
   if (l.page === 'devices' && l.options.devicesView) return 'Devices (every device, ' + l.options.devicesView + ')';
@@ -103,10 +104,10 @@ function render(): void {
   const tb = el('shareTbody');
   if (!tb) return;
   const cols = [
-    { key: 'label', label: 'Label' }, { key: 'kind', label: 'Kind' }, { key: 'subject', label: 'Shows' },
-    { key: 'status', label: 'Status' }, { key: 'expiresAt', label: 'Expires' },
-    { key: 'addresses', label: 'Addresses' }, { key: 'createdBy', label: 'Created by' },
-    { key: 'createdAt', label: 'Created' }, { key: 'lastUsedAt', label: 'Last used' },
+    { key: 'label', label: 'Label' }, { key: 'kind', label: pilotText('Kind', "Tipo") }, { key: 'subject', label: pilotText('Shows', "Muestra") },
+    { key: 'status', label: pilotText('Status', "Estado") }, { key: 'expiresAt', label: 'Expires' },
+    { key: 'addresses', label: 'Addresses' }, { key: 'createdBy', label: pilotText('Created by', "Creado por") },
+    { key: 'createdAt', label: 'Created' }, { key: 'lastUsedAt', label: pilotText('Last used', "Último uso") },
     { key: 'viewers', label: 'Viewers' }, { key: '', label: '' },
   ];
   renderSortHeader('shareThead', cols, sort, render);
@@ -120,7 +121,7 @@ function render(): void {
   if (count) count.textContent = String(active);
   const never = links.filter((l) => l.status === 'active' && l.neverExpires).length;
   const note = el('shareNeverNote');
-  if (note) note.textContent = never ? never + (never === 1 ? ' never expires' : ' never expire') : '';
+  if (note) note.textContent = never ? never + (never === 1 ? pilotText(' never expires', " enlace sin vencimiento") : ' never expire') : '';
   if (rows.length === 0) {
     tb.innerHTML = '<tr><td class="tbl-empty" colspan="11">No shared links yet.</td></tr>';
     return;
@@ -189,7 +190,7 @@ function syncLayoutRow(): void {
   const dv = el('sh_devicesViewRow');
   if (dv) dv.style.display = kind === 'page' && page === 'devices' ? '' : 'none';
   const help = el('sh_routerHelp');
-  if (help) help.textContent = kind === 'page' && page === 'devices' ? 'The page lists every device.' : '';
+  if (help) help.textContent = kind === 'page' && page === 'devices' ? pilotText('The page lists every device.', "La página lista cada dispositivo.") : '';
 }
 
 function slideRowHtml(s: SlideRow): string {
@@ -279,10 +280,10 @@ function openForm(link: ShareLinkView | null): void {
   const result = el('sh_result');
   if (result) result.hidden = true;
   const save = el('sh_save') as HTMLButtonElement | null;
-  if (save) { save.hidden = false; save.textContent = link ? 'Save changes' : 'Create link'; }
+  if (save) { save.hidden = false; save.textContent = link ? pilotText('Save changes', "Guardar cambios") : pilotText('Create link', "Crear enlace"); }
   setCloseLabel(false);
   const t = el('sh_title');
-  if (t) t.textContent = link ? 'Edit shared link' : 'New shared link';
+  if (t) t.textContent = link ? pilotText('Edit shared link', "Editar el enlace compartido") : pilotText('New shared link', "Nuevo enlace compartido");
   fillSelect('sh_page', opts.pages, 'Choose a page');
   fillSelect('sh_router', opts.routers, 'Choose a router');
   fillSelect('sh_card', opts.cards, 'Choose a card');
@@ -330,7 +331,7 @@ function openForm(link: ShareLinkView | null): void {
   set('sh_base', opts.base);
   const addrHelp = el('sh_addrsHelp');
   if (addrHelp) {
-    addrHelp.textContent = 'Addresses or ranges, comma separated. Empty allows any. Your address as MikroDash sees it: ' +
+    addrHelp.textContent = pilotText('Addresses or ranges, comma separated. Empty allows any. Your address as MikroDash sees it: ', "Separa las direcciones o rangos por comas. Si dejas el campo vacío, se permite cualquier dirección. MikroDash detecta tu dirección como ") +
       (opts.yourAddress || 'unknown') + '.';
   }
   const tbody = el('sh_slides');
@@ -407,8 +408,8 @@ async function save(): Promise<void> {
   if ((!editing && (body.expiry as { choice: string })?.choice === 'never') || extending) {
     const never = (body.expiry as { choice: string }).choice === 'never';
     const yes = await confirmAction(never
-      ? { title: 'Never expire?', message: 'This link will never expire. It keeps working until it is revoked.', confirmLabel: 'Continue' }
-      : { title: 'Change the expiry?', message: 'This changes when the link expires.', confirmLabel: 'Continue' });
+      ? { title: pilotText('Never expire?', "¿Crear un enlace sin vencimiento?"), message: pilotText('This link will never expire. It keeps working until it is revoked.', "Este enlace no caduca y seguirá funcionando hasta que se revoque."), confirmLabel: 'Continue' }
+      : { title: pilotText('Change the expiry?', "¿Cambiar el vencimiento?"), message: pilotText('This changes when the link expires.', "Se cambiará la fecha de vencimiento del enlace."), confirmLabel: 'Continue' });
     if (!yes) return;
   }
   const url = editing ? '/api/share-links/' + encodeURIComponent(editing.id) : '/api/share-links';
@@ -424,7 +425,7 @@ async function save(): Promise<void> {
       return;
     }
   } catch {
-    showError('The link could not be saved.');
+    showError(pilotText('The link could not be saved.', "No se pudo guardar el enlace."));
     return;
   }
   if (!editing && d.url) {
@@ -446,7 +447,7 @@ async function save(): Promise<void> {
 function setCloseLabel(done: boolean): void {
   const b = el('sh_cancel');
   if (!b) return;
-  b.textContent = done ? 'Done' : 'Cancel';
+  b.textContent = done ? 'Done' : pilotText('Cancel', "Cancelar");
   b.classList.toggle('sbtn-primary', done);
   b.classList.toggle('sbtn-outline', !done);
 }
@@ -472,9 +473,9 @@ async function copyAgain(id: string): Promise<void> {
 async function act(id: string, how: 'revoke' | 'delete'): Promise<void> {
   const l = links.find((x) => x.id === id);
   const yes = await confirmAction(how === 'revoke'
-    ? { title: 'Revoke the link?', message: 'Anyone viewing it is cut off at once, and it cannot be turned back on.',
+    ? { title: pilotText('Revoke the link?', "¿Revocar el enlace?"), message: pilotText('Anyone viewing it is cut off at once, and it cannot be turned back on.', "El acceso se interrumpe de inmediato y el enlace no se puede volver a activar."),
       subject: l?.label || id, confirmLabel: 'Revoke', danger: true }
-    : { title: 'Delete the link?', message: 'Its row goes; the audit trail keeps what it did.',
+    : { title: pilotText('Delete the link?', "¿Eliminar el enlace?"), message: pilotText('Its row goes; the audit trail keeps what it did.', "Se eliminará el enlace. El registro de auditoría conserva constancia de su actividad."),
       subject: l?.label || id, confirmLabel: 'Delete', danger: true });
   if (!yes) return;
   await fetch('/api/share-links/' + encodeURIComponent(id) + (how === 'revoke' ? '/revoke' : ''), {
@@ -531,7 +532,7 @@ export function initSharesTab(): void {
     const btn = el('sh_copy');
     copyText(el('sh_url')?.textContent || '', (ok) => {
       if (!btn) return;
-      btn.textContent = ok ? 'Copied' : 'Select and copy';
+      btn.textContent = ok ? 'Copied' : pilotText('Select and copy', "Selecciona y copia");
       window.setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
     });
   });

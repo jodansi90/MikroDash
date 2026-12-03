@@ -2,6 +2,7 @@
 // manager's, and an Upgrade button on the ones behind
 // (internal/server/capversions_api.go).
 
+import { uiText as pilotText } from '../language';
 import type { Socket } from '../socket';
 import type { Cap } from '../gen/payloads';
 import { esc, el, pill } from '../dom';
@@ -53,8 +54,8 @@ export function initCapVersions(socket: Socket, rerender: () => void): CapVersio
   }
 
   async function upgrade(identity: string, legacy: boolean): Promise<void> {
-    if (!(await confirmAction({ title: 'Upgrade the CAP?',
-      message: 'Upgrade this CAP from the manager? The CAP reboots and its clients drop.',
+    if (!(await confirmAction({ title: pilotText('Upgrade the CAP?', "¿Actualizar el CAP?"),
+      message: pilotText('Upgrade this CAP from the manager? The CAP reboots and its clients drop.', "¿Actualizar el CAP desde el gestor? El CAP se reiniciará y sus clientes se desconectarán."),
       subject: identity, confirmLabel: 'Upgrade', danger: true }))) return;
     note[identity] = 'asking…';
     rerender();
@@ -87,7 +88,7 @@ export function initCapVersions(socket: Socket, rerender: () => void): CapVersio
       if (!featureOn('capVersionsEnabled') || !manager || !c.version) return '';
       const n = note[c.identity];
       if (compareVersions(c.version, manager) >= 0) return n ? ' <span class="muted-note">' + esc(n) + '</span>' : '';
-      return ' ' + pill('behind ' + manager, 'warn') +
+      return ' ' + pill(pilotText('behind ', "Versión del administrador: ") + manager, 'warn') +
         (n ? ' <span class="muted-note">' + esc(n) + '</span>'
           : ' <button class="sbtn sbtn-outline is-sm" type="button" data-capupgrade="' + esc(c.identity) +
             '" data-legacy="' + (c.legacy ? '1' : '0') + '">Upgrade</button>');

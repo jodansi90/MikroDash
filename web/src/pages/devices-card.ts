@@ -20,6 +20,7 @@
 // IS rather than what it is doing, all of it on the stats row or the overview,
 // so the rail renders before the modal's live stream says anything.
 
+import { uiText as pilotText } from '../language';
 import { esc, pill } from '../dom';
 import { fmtTs } from '../timefmt';
 import type { RouterStatsRow } from '../gen/payloads';
@@ -76,18 +77,18 @@ export function backupHtml(o: DeviceOverview | undefined, now: number): string {
       + 'Backup ' + ago(b.lastAt, now) + '</span>';
   }
   const good = b.lastSuccessAt != null
-    ? 'Last good backup ' + fmtTs(b.lastSuccessAt, false)
-    : 'No successful backup yet';
+    ? pilotText('Last good backup ', "Última copia correcta ") + fmtTs(b.lastSuccessAt, false)
+    : pilotText('No successful backup yet', "Aún no hay copias correctas");
   return '<span class="dv-backup dv-backup-bad" title="' + esc(good) + '">'
     + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>'
-    + 'Backup failed ' + ago(b.lastAt, now) + '</span>';
+    + pilotText('Backup failed ', "Falló la copia ") + ago(b.lastAt, now) + '</span>';
 }
 
 /** "Update" beside the version, only when the check said so. Null is "not checked". */
 export function updatePill(r: RouterStatsRow): string {
   if (r.updateAvailable !== true) return '';
   const to = r.latestVersion ? ' to ' + r.latestVersion : '';
-  return '<span class="dv-update pill pill-alt" title="' + esc('RouterOS update available' + to) + '">'
+  return '<span class="dv-update pill pill-alt" title="' + esc(pilotText('RouterOS update available', "Actualización de RouterOS disponible") + to) + '">'
     + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Update</span>';
 }
 
@@ -159,7 +160,7 @@ export function deviceCardHtml(
     : '<div class="col-md-6 col-xl-4 col-xxl-3">')
     + '<div class="card h-100 dv-card dv-' + st + (compact ? ' dv-compact' : '')
     + '" role="button" tabindex="0" data-device="' + esc(r.id) + '" aria-label="'
-    + esc('Open overview of ' + r.label + ', ' + STATE_TEXT[st]) + '">'
+    + esc(pilotText('Open overview of ', "Abrir resumen de ") + r.label + ', ' + STATE_TEXT[st]) + '">'
     + '<div class="dv-head">'
     + '<span class="dv-dot" aria-hidden="true"></span>'
     + '<div class="dv-id"><div class="dv-name"><strong>' + esc(r.label) + '</strong>'

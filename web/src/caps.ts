@@ -25,6 +25,7 @@
 // governed here forever; adding a capability means adding an attribute, not
 // editing this file.
 
+import { uiText as pilotText } from './language';
 import { PAGE_NAV_MAP } from './gen/view-presets.js';
 import type { NavMode } from './routing';
 import { ALL_NAV_PAGES } from './gen/page-keys.js';
@@ -267,7 +268,7 @@ export function applyCaps(c: Caps | null | undefined): void {
     const allowed = !!cur[e.getAttribute('data-cap') || ''];
     if (e.hasAttribute('data-cap-disable')) {
       (e as HTMLButtonElement).disabled = !allowed;
-      if (!allowed) e.title = 'You do not have permission for this';
+      if (!allowed) e.title = pilotText('You do not have permission for this', "No tienes permiso para esto");
     } else {
       e.style.display = allowed ? '' : 'none';
     }
@@ -282,7 +283,7 @@ export function applyCaps(c: Caps | null | undefined): void {
   const saveSett = document.getElementById('settingsSaveBtn') as HTMLButtonElement | null;
   if (saveSett) {
     saveSett.disabled = !cur.manageSettings;
-    if (!cur.manageSettings) saveSett.title = 'Administrator access required';
+    if (!cur.manageSettings) saveSett.title = pilotText('Administrator access required', "Acceso del administrador necesario");
   }
   const settingsNav = document.getElementById('settingsNavItem');
   // Operators still have a reason to open Settings - their own preferences and

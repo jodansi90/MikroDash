@@ -15,13 +15,14 @@
 // (security-scan-cards.ts, tools-ping-cards.ts), so the card and the page can
 // never disagree on what a score means.
 
+import { uiText as pilotText } from '../language';
 import type { Socket } from '../socket';
 import type { SecScorePayload } from '../gen/payloads';
 import { el, esc } from '../dom';
 import { scoreGrade } from './tools-ping-cards';
 import { GRADE_WORD, RING_C, ago } from './security-scan-cards';
 
-const SEVS = [['critical', 'Critical'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] as const;
+const SEVS = [['critical', pilotText('Critical', "Crítica")], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] as const;
 
 const REFUSED: Record<string, string> = {
   denied: 'You may not scan this router.',
@@ -49,7 +50,7 @@ function setText(id: string, v: string): void {
 
 /** The label beside the ring: the grade and the issues, as the page words it. */
 export function secScoreLabel(d: SecScorePayload): string {
-  if (!d.has) return d.running ? 'Scanning…' : 'Not scanned yet';
+  if (!d.has) return d.running ? 'Scanning…' : pilotText('Not scanned yet', "Aún sin analizar");
   return GRADE_WORD[scoreGrade(d.score)] + ' · ' + (d.issues === 1 ? '1 issue' : d.issues + ' issues');
 }
 

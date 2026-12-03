@@ -4,54 +4,54 @@
       <!-- Toolbar -->
       <div class="rpt-bar">
         <select id="rptRouter" class="sform-input sform-sm" style="width:auto" title="Router"></select>
-        <select id="rptPreset" class="sform-input sform-sm" style="width:auto" title="Quick date range">
+        <select id="rptPreset" class="sform-input sform-sm" style="width:auto" title="Quick date range" data-es-title="Rango de fecha rápida">
           <optgroup label="Relative">
-            <option value="last1h">Last 1 Hour</option>
-            <option value="last3h">Last 3 Hours</option>
-            <option value="last6h">Last 6 Hours</option>
-            <option value="last12h">Last 12 Hours</option>
-            <option value="last24h">Last 24 Hours</option>
-            <option value="last2d">Last 2 Days</option>
-            <option value="last7d" selected>Last 7 Days</option>
-            <option value="last30d">Last 30 Days</option>
-            <option value="last90d">Last 90 Days</option>
-            <option value="last6mo">Last 6 Months</option>
-            <option value="last1y">Last 1 Year</option>
+            <option value="last1h"><!--es:%C3%9Altima%20hora-->Last 1 Hour</option>
+            <option value="last3h"><!--es:%C3%9Altimas%203%20horas-->Last 3 Hours</option>
+            <option value="last6h"><!--es:%C3%9Altimas%206%20horas-->Last 6 Hours</option>
+            <option value="last12h"><!--es:%C3%9Altimas%2012%20horas-->Last 12 Hours</option>
+            <option value="last24h"><!--es:%C3%9Altimas%2024%20horas-->Last 24 Hours</option>
+            <option value="last2d"><!--es:%C3%9Altimos%202%20d%C3%ADas-->Last 2 Days</option>
+            <option value="last7d" selected><!--es:%C3%9Altimos%207%20d%C3%ADas-->Last 7 Days</option>
+            <option value="last30d"><!--es:Los%20%C3%BAltimos%2030%20d%C3%ADas-->Last 30 Days</option>
+            <option value="last90d"><!--es:Los%20%C3%BAltimos%2090%20d%C3%ADas-->Last 90 Days</option>
+            <option value="last6mo"><!--es:Los%20%C3%BAltimos%206%20meses-->Last 6 Months</option>
+            <option value="last1y"><!--es:%C3%9Altimo%20a%C3%B1o-->Last 1 Year</option>
           </optgroup>
           <optgroup label="Specific Days">
             <option value="dayBeforeYesterday">Day Before Yesterday</option>
-            <option value="thisDayLastWeek">This Day Last Week</option>
+            <option value="thisDayLastWeek"><!--es:Este%20d%C3%ADa%20de%20la%20semana%20pasada-->This Day Last Week</option>
           </optgroup>
           <optgroup label="Previous Periods">
             <option value="prevWeek">Previous Week</option>
-            <option value="prevMonth">Previous Month</option>
-            <option value="prevYear">Previous Year</option>
+            <option value="prevMonth"><!--es:Mes%20anterior-->Previous Month</option>
+            <option value="prevYear"><!--es:A%C3%B1o%20anterior-->Previous Year</option>
           </optgroup>
           <optgroup label="Current Periods">
             <option value="today">Today</option>
-            <option value="thisWeek">This Week</option>
-            <option value="thisMonth">This Month</option>
-            <option value="thisYear">This Year</option>
+            <option value="thisWeek"><!--es:Esta%20semana-->This Week</option>
+            <option value="thisMonth"><!--es:Este%20mes-->This Month</option>
+            <option value="thisYear"><!--es:Este%20a%C3%B1o-->This Year</option>
           </optgroup>
           <optgroup label="So Far">
-            <option value="todaySoFar">Today So Far</option>
-            <option value="thisWeekSoFar">This Week So Far</option>
-            <option value="thisMonthSoFar">This Month So Far</option>
-            <option value="thisYearSoFar">This Year So Far</option>
+            <option value="todaySoFar"><!--es:Lo%20que%20va%20del%20d%C3%ADa-->Today So Far</option>
+            <option value="thisWeekSoFar"><!--es:Lo%20que%20va%20de%20la%20semana-->This Week So Far</option>
+            <option value="thisMonthSoFar"><!--es:Lo%20que%20va%20del%20mes-->This Month So Far</option>
+            <option value="thisYearSoFar"><!--es:Lo%20que%20va%20del%20a%C3%B1o-->This Year So Far</option>
           </optgroup>
         </select>
-        <input type="datetime-local" id="rptFrom" class="sform-input sform-sm" style="width:auto" title="From date/time"/>
+        <input type="datetime-local" id="rptFrom" class="sform-input sform-sm" style="width:auto" title="From date/time" data-es-title="Desde la fecha/hora"/>
         <span style="color:var(--text-muted);font-size:.75rem;flex-shrink:0">to</span>
-        <input type="datetime-local" id="rptTo" class="sform-input sform-sm" style="width:auto" title="To date/time"/>
-        <span style="color:var(--text-muted);font-size:.75rem;flex-shrink:0">Group by</span>
-        <select id="rptAggregate" class="sform-input sform-sm" style="width:auto" title="Aggregation period">
-          <option value="">Default</option>
-          <option value="hour">Hour</option>
-          <option value="day">Day</option>
+        <input type="datetime-local" id="rptTo" class="sform-input sform-sm" style="width:auto" title="To date/time" data-es-title="Hasta la fecha/hora"/>
+        <span style="color:var(--text-muted);font-size:.75rem;flex-shrink:0"><!--es:Agrupar%20por-->Group by</span>
+        <select id="rptAggregate" class="sform-input sform-sm" style="width:auto" title="Aggregation period" data-es-title="Período de agregación">
+          <option value=""><!--es:Predeterminado-->Default</option>
+          <option value="hour"><!--es:Hora-->Hour</option>
+          <option value="day"><!--es:D%C3%ADa-->Day</option>
           <option value="week">Week</option>
-          <option value="month">Month</option>
+          <option value="month"><!--es:Mes-->Month</option>
         </select>
-        <button class="sbtn sbtn-primary is-sm" id="rptLoadBtn">Load</button>
+        <button class="sbtn sbtn-primary is-sm" id="rptLoadBtn"><!--es:Cargar-->Load</button>
         <span id="rptSpinner" style="display:none;font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted)">Loading…</span>
       </div>
 
@@ -69,17 +69,17 @@
       <div id="rtab-ping" class="rtab-panel active">
         <div class="rpt-stat-row" id="rptPingStats"></div>
         <div class="rpt-chart-wrap">
-          <div class="rpt-chart-title">RTT Trend (ms)</div>
+          <div class="rpt-chart-title"><!--es:Evoluci%C3%B3n%20del%20RTT%20%28ms%29-->RTT Trend (ms)</div>
           <canvas id="rptPingChart" style="width:100%;height:140px"></canvas>
         </div>
         <div class="rpt-export-row">
-          <a id="rptPingCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none">Export CSV</a>
-          <a id="rptPingPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none">Export PDF</a>
+          <a id="rptPingCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none"><!--es:Exportar%20CSV-->Export CSV</a>
+          <a id="rptPingPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none"><!--es:Exportar%20PDF-->Export PDF</a>
         </div>
         <div class="bw-table-wrap">
           <table class="bw-table">
-            <thead><tr id="rptPingThead"><th>Time</th><th>Target</th><th style="text-align:right">RTT (ms)</th><th style="text-align:right">Loss %</th></tr></thead>
-            <tbody id="rptPingTbody"><tr><td colspan="4" class="tbl-empty">Select a router and date range, then click Load.</td></tr></tbody>
+            <thead><tr id="rptPingThead"><th><!--es:Hora-->Time</th><th><!--es:Destino-->Target</th><th style="text-align:right">RTT (ms)</th><th style="text-align:right"><!--es:P%C3%A9rdida%20%25-->Loss %</th></tr></thead>
+            <tbody id="rptPingTbody"><tr><td colspan="4" class="tbl-empty"><!--es:Selecciona%20un%20router%20y%20un%20intervalo%20de%20fechas.%20Luego%20pulsa%20Cargar.-->Select a router and date range, then click Load.</td></tr></tbody>
           </table>
           <div class="rpt-pager" id="rptPingPager" style="display:none">
             <span class="rpt-pager-info" id="rptPingPageInfo"></span>
@@ -97,21 +97,21 @@
           <canvas id="rptTrafficChart" style="width:100%;height:140px"></canvas>
         </div>
         <div class="rpt-iface-row">
-          <span class="rpt-iface-label">Interface:</span>
-          <select id="rptTrafficIface" class="sform-input sform-sm" style="width:auto" aria-label="Interface"></select>
+          <span class="rpt-iface-label"><!--es:Interfaz%3A-->Interface:</span>
+          <select id="rptTrafficIface" class="sform-input sform-sm" style="width:auto" aria-label="Interface" data-es-aria-label="Interfaz"></select>
           <label class="stoggle stoggle-bare tb-switch">
-            <span class="stoggle-label">Show link capacity</span>
+            <span class="stoggle-label"><!--es:Mostrar%20la%20capacidad%20de%20enlace-->Show link capacity</span>
             <span class="stoggle-switch"><input type="checkbox" id="rptShowCapacity"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span>
           </label>
         </div>
         <div class="rpt-export-row">
-          <a id="rptTrafficCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none">Export CSV</a>
-          <a id="rptTrafficPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none">Export PDF</a>
+          <a id="rptTrafficCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none"><!--es:Exportar%20CSV-->Export CSV</a>
+          <a id="rptTrafficPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none"><!--es:Exportar%20PDF-->Export PDF</a>
         </div>
         <div class="bw-table-wrap">
           <table class="bw-table">
-            <thead><tr id="rptTrafficThead"><th>Time</th><th>Interface</th><th style="text-align:right">RX (Mbps)</th><th style="text-align:right">TX (Mbps)</th></tr></thead>
-            <tbody id="rptTrafficTbody"><tr><td colspan="4" class="tbl-empty">Select a router and date range, then click Load.</td></tr></tbody>
+            <thead><tr id="rptTrafficThead"><th><!--es:Hora-->Time</th><th><!--es:Interfaz-->Interface</th><th style="text-align:right">RX (Mbps)</th><th style="text-align:right">TX (Mbps)</th></tr></thead>
+            <tbody id="rptTrafficTbody"><tr><td colspan="4" class="tbl-empty"><!--es:Selecciona%20un%20router%20y%20un%20intervalo%20de%20fechas.%20Luego%20pulsa%20Cargar.-->Select a router and date range, then click Load.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -121,21 +121,21 @@
         <div class="rpt-stat-row" id="rptBwStats"></div>
         <div id="rptBwTruncHint" style="display:none;font-size:.7rem;color:var(--text-muted);margin:-.4rem 0 .6rem"></div>
         <div class="rpt-chart-wrap">
-          <div class="rpt-chart-title" id="rptBwChartTitle">Download / Upload (MB/min)</div>
+          <div class="rpt-chart-title" id="rptBwChartTitle"><!--es:Descarga%20%2F%20subida%20%28MB%2Fmin%29-->Download / Upload (MB/min)</div>
           <canvas id="rptBandwidthChart" style="width:100%;height:140px"></canvas>
         </div>
         <div class="rpt-iface-row">
-          <span class="rpt-iface-label">Interface:</span>
-          <select id="rptBwIface" class="sform-input sform-sm" style="width:auto" aria-label="Interface"></select>
+          <span class="rpt-iface-label"><!--es:Interfaz%3A-->Interface:</span>
+          <select id="rptBwIface" class="sform-input sform-sm" style="width:auto" aria-label="Interface" data-es-aria-label="Interfaz"></select>
         </div>
         <div class="rpt-export-row">
-          <a id="rptBwCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none">Export CSV</a>
-          <a id="rptBwPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none">Export PDF</a>
+          <a id="rptBwCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none"><!--es:Exportar%20CSV-->Export CSV</a>
+          <a id="rptBwPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none"><!--es:Exportar%20PDF-->Export PDF</a>
         </div>
         <div class="bw-table-wrap">
           <table class="bw-table">
-            <thead><tr id="rptBwThead"><th>Time</th><th>Interface</th><th style="text-align:right">Download (MB)</th><th style="text-align:right">Upload (MB)</th></tr></thead>
-            <tbody id="rptBwTbody"><tr><td colspan="4" class="tbl-empty">Select a router and date range, then click Load.</td></tr></tbody>
+            <thead><tr id="rptBwThead"><th><!--es:Hora-->Time</th><th><!--es:Interfaz-->Interface</th><th style="text-align:right"><!--es:Descarga%20%28MB%29-->Download (MB)</th><th style="text-align:right"><!--es:Subida%20%28MB%29-->Upload (MB)</th></tr></thead>
+            <tbody id="rptBwTbody"><tr><td colspan="4" class="tbl-empty"><!--es:Selecciona%20un%20router%20y%20un%20intervalo%20de%20fechas.%20Luego%20pulsa%20Cargar.-->Select a router and date range, then click Load.</td></tr></tbody>
           </table>
         </div>
         <div class="rpt-pager" id="rptBwPager" style="display:none">
@@ -149,16 +149,16 @@
       <div id="rtab-alerts" class="rtab-panel">
         <div class="rpt-stat-row" id="rptAlertStats"></div>
         <div class="rpt-export-row">
-          <a id="rptAlertCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none">Export CSV</a>
-          <a id="rptAlertPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none">Export PDF</a>
+          <a id="rptAlertCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none"><!--es:Exportar%20CSV-->Export CSV</a>
+          <a id="rptAlertPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none"><!--es:Exportar%20PDF-->Export PDF</a>
         </div>
         <div class="bw-table-wrap">
           <table class="bw-table">
             <!-- Six columns, matching what _applyAlertSort renders. The static
                  markup declared five, so the header and the empty-state colspan
                  disagreed with the rendered table until the first Load. -->
-            <thead><tr id="rptAlertThead"><th>Fired At</th><th>Type</th><th>Subject</th><th>Detail</th><th>Resolved At</th><th>Acknowledged</th><th style="text-align:right">Down Time</th></tr></thead>
-            <tbody id="rptAlertTbody"><tr><td colspan="7" class="tbl-empty">Select a router and date range, then click Load.</td></tr></tbody>
+            <thead><tr id="rptAlertThead"><th><!--es:Hora%20de%20activaci%C3%B3n-->Fired At</th><th><!--es:Tipo-->Type</th><th><!--es:Asunto-->Subject</th><th><!--es:Detalle-->Detail</th><th><!--es:Hora%20de%20resoluci%C3%B3n-->Resolved At</th><th>Acknowledged</th><th style="text-align:right"><!--es:Duraci%C3%B3n%20de%20la%20interrupci%C3%B3n-->Down Time</th></tr></thead>
+            <tbody id="rptAlertTbody"><tr><td colspan="7" class="tbl-empty"><!--es:Selecciona%20un%20router%20y%20un%20intervalo%20de%20fechas.%20Luego%20pulsa%20Cargar.-->Select a router and date range, then click Load.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -167,13 +167,13 @@
       <div id="rtab-connectivity" class="rtab-panel">
         <div class="rpt-stat-row" id="rptConnStats"></div>
         <div class="rpt-export-row">
-          <a id="rptConnCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none">Export CSV</a>
-          <a id="rptConnPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none">Export PDF</a>
+          <a id="rptConnCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none"><!--es:Exportar%20CSV-->Export CSV</a>
+          <a id="rptConnPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none"><!--es:Exportar%20PDF-->Export PDF</a>
         </div>
         <div class="bw-table-wrap">
           <table class="bw-table">
-            <thead><tr id="rptConnThead"><th>Time</th><th>Status</th></tr></thead>
-            <tbody id="rptConnTbody"><tr><td colspan="2" class="tbl-empty">Select a router and date range, then click Load.</td></tr></tbody>
+            <thead><tr id="rptConnThead"><th><!--es:Hora-->Time</th><th><!--es:Estado-->Status</th></tr></thead>
+            <tbody id="rptConnTbody"><tr><td colspan="2" class="tbl-empty"><!--es:Selecciona%20un%20router%20y%20un%20intervalo%20de%20fechas.%20Luego%20pulsa%20Cargar.-->Select a router and date range, then click Load.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -191,11 +191,11 @@
         <div class="bw-table-wrap">
           <table class="bw-table">
             <thead><tr>
-              <th>Name</th><th>Frequency</th><th>Sections</th><th>Channel</th>
-              <th>Last run</th><th class="text-end">Actions</th>
+              <th><!--es:Nombre-->Name</th><th>Frequency</th><th>Sections</th><th>Channel</th>
+              <th><!--es:%C3%9Altima%20ejecuci%C3%B3n-->Last run</th><th class="text-end">Actions</th>
             </tr></thead>
             <tbody id="rptSchedTbody">
-              <tr><td colspan="6" class="tbl-empty">Select a router to see its scheduled reports.</td></tr>
+              <tr><td colspan="6" class="tbl-empty"><!--es:Seleccione%20un%20router%20para%20ver%20sus%20informes%20programados.-->Select a router to see its scheduled reports.</td></tr>
             </tbody>
           </table>
         </div>

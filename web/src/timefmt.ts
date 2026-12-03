@@ -1,3 +1,5 @@
+import { language, type Language } from './language';
+
 // EVERY DATE AND TIME THE APP SHOWS, IN THE INSTALL'S DISPLAY TIMEZONE.
 //
 // `displayTimezone` (Settings) names the zone; empty means the browser's own.
@@ -40,7 +42,7 @@ function parts(ts: Stamp, tz: string): Parts {
 export function fmtTs(ts: Stamp, seconds = true, tz = getDisplayTimezone()): string {
   if (!ts) return '-';
   const x = parts(ts, tz);
-  return x.Y + '-' + x.M + '-' + x.D + ' ' + x.h + ':' + x.m + (seconds ? ':' + x.s : '');
+  return x.Y + '-' + x.M + '-' + x.D + ' ' + fmtWallTime(Number(x.h), x.m, seconds ? x.s : '');
 }
 
 /** The date alone: `YYYY-MM-DD`. */
@@ -53,11 +55,18 @@ export function fmtDate(ts: Stamp, tz = getDisplayTimezone()): string {
 /** The time alone: `HH:MM:SS`, or `HH:MM`. */
 export function fmtTime(ts: Stamp, seconds = true, tz = getDisplayTimezone()): string {
   const x = parts(ts, tz);
-  return x.h + ':' + x.m + (seconds ? ':' + x.s : '');
+  return fmtWallTime(Number(x.h), x.m, seconds ? x.s : '');
 }
 
 /** `MM-DD`, for a chart axis spanning days. */
 export function fmtMonthDay(ts: Stamp, tz = getDisplayTimezone()): string {
   const x = parts(ts, tz);
   return x.M + '-' + x.D;
+}
+
+/** Format an already-local wall clock, without applying another timezone. */
+export function fmtWallTime(hour: number, minutes = '00', seconds = '', selected: Language = language()): string {
+  const remainder = ':' + minutes + (seconds ? ':' + seconds : '');
+  if (selected === 'en') return String(hour).padStart(2, '0') + remainder;
+  return (hour % 12 || 12) + remainder + (hour < 12 ? ' a. m.' : ' p. m.');
 }

@@ -58,6 +58,7 @@
 // would be a wrong answer that looks right. So a switch forgets the pending run
 // and clears what is shown, and a result nobody is waiting for is dropped.
 
+import { uiText as pilotText } from '../language';
 import type { Socket } from '../socket';
 import { esc, el, fmtBps, fmtBytes, fmtMbps, pill, protoPill, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import type { PingResult, TracerouteResult, TorchResult, BtestResult, SnifferResult } from '../gen/payloads';
@@ -69,8 +70,8 @@ import { createTraceMap, type TraceMap } from './tools-trace-map';
 
 /** What the page says when the DEVICE refuses the sniffer, which is not a
  *  permission and cannot be granted from here. */
-const DEVICE_REFUSES = 'This device does not allow the packet sniffer: it is switched off in ' +
-  'device-mode, which can only be changed at the device itself.';
+const DEVICE_REFUSES = pilotText('This device does not allow the packet sniffer: it is switched off in ', "Este equipo no permite la captura de paquetes porque está desactivada en ") +
+  pilotText('device-mode, which can only be changed at the device itself.', "device-mode. Este ajuste solo se puede cambiar en el propio equipo.");
 
 const NEEDS_WRITE = 'Needs write access to this page.';
 
@@ -186,13 +187,13 @@ const TOOLS: Tool[] = [
 // decides anything by being first - so it sorts like every other table.
 const SNIFF_COLS: SortCol[] = [
   { key: 'num', label: '#' },
-  { key: 'time', label: 'Time' },
-  { key: 'interface', label: 'Interface' },
+  { key: 'time', label: pilotText('Time', "Hora") },
+  { key: 'interface', label: pilotText('Interface', "Interfaz") },
   { key: 'direction', label: 'Dir' },
-  { key: 'source', label: 'Source' },
-  { key: 'dest', label: 'Destination' },
+  { key: 'source', label: pilotText('Source', "Origen") },
+  { key: 'dest', label: pilotText('Destination', "Destino") },
   { key: 'protocol', label: 'Protocol' },
-  { key: 'size', label: 'Size' },
+  { key: 'size', label: pilotText('Size', "Tamaño") },
 ];
 const sniffSort: SortState = { col: 'num', dir: 'desc' };
 let sniffRows: SnifferResult | null = null;
@@ -263,7 +264,7 @@ function renderPing(r: PingResult): void {
   const summary = el('pingSummary');
   if (summary) {
     summary.textContent = r.sent + ' sent, ' + r.received + ' received, ' + r.lossPct + '% loss' +
-      (r.avgMs == null ? '' : ' · min ' + ms(r.minMs) + ', avg ' + ms(r.avgMs) + ', max ' + ms(r.maxMs)) +
+      (r.avgMs == null ? '' : pilotText(' · min ', " · mín. ") + ms(r.minMs) + ', avg ' + ms(r.avgMs) + ', max ' + ms(r.maxMs)) +
       // A continuous run carries its latest replies; the totals are the run's.
       (r.replies.length < r.sent ? ' · showing the latest ' + r.replies.length : '');
   }
@@ -311,9 +312,9 @@ function renderTorch(r: TorchResult): void {
   renderTorchCards(r);
   const summary = el('torchSummary');
   if (summary) {
-    summary.textContent = (r.continuous ? 'Watching ' + r.interface + ' · the last ' + r.reports + ' s'
+    summary.textContent = (r.continuous ? 'Watching ' + r.interface + pilotText(' · the last ', " · últimos ") + r.reports + ' s'
       : 'Watched ' + r.interface + ' for ' + r.seconds + ' s') + ' · average rx ' + bps(r.totalRxBps) +
-      ', tx ' + bps(r.totalTxBps) + (r.omitted ? ' · ' + r.omitted + ' quieter flows not shown' : '');
+      ', tx ' + bps(r.totalTxBps) + (r.omitted ? ' · ' + r.omitted + pilotText(' quieter flows not shown', " flujos de menor volumen omitidos") : '');
   }
   const rows = el('torchRows');
   if (!rows) return;
@@ -397,7 +398,7 @@ function renderSniffer(r: SnifferResult): void {
     // the frame carries the latest few hundred rows, and the router's own memory
     // buffer has already dropped the oldest - so it says which rows these are
     // rather than claiming to know why the rest are missing.
-    summary.textContent = (r.running ? 'Capturing' : 'Capture stopped') + ' \u00b7 ' +
+    summary.textContent = (r.running ? pilotText('Capturing', "Captura en curso") : 'Capture stopped') + ' \u00b7 ' +
       r.totalPackets + (r.totalPackets === 1 ? ' packet' : ' packets') + ' seen' +
       (r.packets.length < r.totalPackets ? ' \u00b7 showing the latest ' + r.packets.length : '');
   }
@@ -539,7 +540,7 @@ export function initToolsPage(socket: Socket, isVisible: (page: string) => boole
     clearing = true;
     setExportEnabled();
     const status = el('snifferExportStatus');
-    if (status) status.textContent = 'Clearing the capture on the router…';
+    if (status) status.textContent = pilotText('Clearing the capture on the router…', "Limpiando la captura en el router...");
     socket.emit('tools:sniffer-clear', {});
   });
   socket.on('tools:sniffer-cleared', (d) => {
@@ -581,8 +582,8 @@ export function initToolsPage(socket: Socket, isVisible: (page: string) => boole
       if (fill && total > 0) fill.style.width = Math.min(100, Math.round((got / total) * 100)) + '%';
       if (status) {
         status.textContent = total > 0
-          ? 'Downloading the capture… ' + fmtBytes(got) + ' of ' + fmtBytes(total)
-          : 'Preparing the capture…';
+          ? pilotText('Downloading the capture… ', "Descargando la captura… ") + fmtBytes(got) + ' of ' + fmtBytes(total)
+          : pilotText('Preparing the capture…', "Preparando la captura...");
       }
     };
     const clearProgress = (): void => {

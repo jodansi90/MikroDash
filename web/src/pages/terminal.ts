@@ -1,3 +1,4 @@
+import { uiText as pilotText } from '../language';
 import type { Socket } from '../socket';
 import { el } from '../dom';
 import type { TermCompletePayload, TermCompletion, TermEntry, TermOutputPayload,
@@ -112,7 +113,7 @@ export function initTerminalPage(socket: Socket, isVisible: (page: string) => bo
     if (e.truncated) {
       const t = document.createElement('div');
       t.className = 'term-trim';
-      t.textContent = 'Output was longer than this page keeps and was cut short.';
+      t.textContent = pilotText('Output was longer than this page keeps and was cut short.', "La salida fue más larga de lo que esta página guarda y fue cortada.");
       wrap.appendChild(t);
     }
     if (e.code) {

@@ -18,6 +18,7 @@
  * symptom is a device row naming a site the form says it is not in.
  */
 
+import { uiText as pilotText } from '../language';
 import { el } from '../dom';
 import { confirmAction } from '../confirm';
 import { mountCityPicker, type City, type CityPickerState } from './city-picker';
@@ -158,12 +159,12 @@ function showForm(site: SiteRecord | null): void {
   if (!memberPicker) {
     memberPicker = mountPicker(box, {
       items: () => siteMemberItems(fleetOf(), editingSite, sitesById),
-      placeholder: 'Search devices by name or address',
+      placeholder: pilotText('Search devices by name or address', "Busca por nombre o dirección"),
       emptyText: 'No devices in this site yet. Search to add some.',
     });
   }
   memberPicker.set({ items: siteMembersOf(fleetOf(), site) });
-  if (title) title.textContent = site ? 'Edit Site' : 'Add Site';
+  if (title) title.textContent = site ? pilotText('Edit Site', "Editar el sitio") : pilotText('Add Site', "Agregar sitio");
   wrap.classList.add('open');
   nameEl.focus();
 }
@@ -233,7 +234,7 @@ async function save(): Promise<void> {
 }
 
 async function remove(id: string, name: string, count: number): Promise<void> {
-  if (!(await confirmAction({ title: 'Delete the site?', message: siteDeletePrompt(name, count).replace(/\s*\n+\s*/g, ' '),
+  if (!(await confirmAction({ title: pilotText('Delete the site?', "¿Eliminar el sitio?"), message: siteDeletePrompt(name, count).replace(/\s*\n+\s*/g, ' '),
     confirmLabel: 'Delete', danger: true }))) return;
   try {
     await fetch('/api/sites/' + encodeURIComponent(id), {

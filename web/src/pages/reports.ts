@@ -1,3 +1,4 @@
+import { language } from '../language';
 // Reports - the range controls, the tab bar, and the formatters every tab shares.
 //
 // ── THIS IS THE FIRST PAGE WITH AN HTTP API RATHER THAN A SOCKET ────────────
@@ -339,6 +340,7 @@ export function exportUrl(
     '&format=' + fmt;
   if (agg) q += '&aggregate=' + encodeURIComponent(agg);
   if (extra) q += '&' + extra;
+  if (language() === 'es') q += '&lang=es';
   return API + type + '/export?' + q;
 }
 

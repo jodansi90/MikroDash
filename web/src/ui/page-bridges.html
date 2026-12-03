@@ -5,11 +5,11 @@
         <div class="wl-summary-card"><div class="wl-summary-title">Bridges</div><div class="fa-stat-val" id="brSumCount">-</div></div>
         <div class="wl-summary-card"><div class="wl-summary-title">Ports</div><div class="fa-stat-val" id="brSumPorts">-</div></div>
         <div class="wl-summary-card"><div class="wl-summary-title">Learned Hosts</div><div class="fa-stat-val" id="brSumHosts">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Spanning Tree</div><div class="fa-stat-val" id="brSumStp">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title"><!--es:%C3%81rbol%20de%20expansi%C3%B3n-->Spanning Tree</div><div class="fa-stat-val" id="brSumStp">-</div></div>
       </div>
 
       <div class="card" id="bridgesCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div class="stale-overlay"><!--es:%E2%97%8F%20Sin%20datos%20recientes-->&#9679; stale</div>
         <div class="card-header d-flex align-items-center gap-2">
           <h3 class="card-title mb-0">Bridges</h3>
           <span id="bridgesBadge" class="card-badge">0</span>
@@ -22,7 +22,7 @@
                         <col style="width:15%"><col style="width:8%"><col style="width:8%"><col style="width:24%"></colgroup>
               <thead><tr id="bridgesThead"></tr></thead>
               <tbody id="bridgesTable" data-res-rows="bridge">
-                <tr><td colspan="8" class="empty-state">Waiting for bridge data&hellip;</td></tr>
+                <tr><td colspan="8" class="empty-state"><!--es:Esperando%20datos%20de%20puente%E2%80%A6-->Waiting for bridge data&hellip;</td></tr>
               </tbody>
             </table>
           </div>
@@ -34,7 +34,7 @@
            view and hides with it. -->
       <div class="card" id="bridgesTablesCard" style="margin-top:.85rem">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <div class="stab-bar brtab-bar" id="brTabBar" role="tablist" aria-label="Bridge tables">
+          <div class="stab-bar brtab-bar" id="brTabBar" role="tablist" aria-label="Bridge tables" data-es-aria-label="Tablas de puentes">
             <button class="stab active" data-brtab="ports" role="tab" aria-selected="true"
                     aria-controls="brtab-ports" id="brTabBtn-ports">Ports
               <span id="bridgesPortBadge" class="card-badge">0</span></button>
@@ -62,7 +62,7 @@
                           <col style="width:10%"><col style="width:14%"><col style="width:14%"></colgroup>
                 <thead><tr id="bridgesPortThead"></tr></thead>
                 <tbody id="bridgesPortTable" data-res-rows="bridgePort">
-                  <tr><td colspan="7" class="empty-state">Waiting for port data&hellip;</td></tr>
+                  <tr><td colspan="7" class="empty-state"><!--es:Esperando%20datos%20del%20puerto%E2%80%A6-->Waiting for port data&hellip;</td></tr>
                 </tbody>
               </table>
             </div>
@@ -74,7 +74,7 @@
                 <colgroup><col style="width:26%"><col style="width:24%"><col style="width:16%"><col style="width:12%"><col style="width:22%"></colgroup>
                 <thead><tr id="bridgesHostThead"></tr></thead>
                 <tbody id="bridgesHostTable">
-                  <tr><td colspan="5" class="empty-state">Waiting for host data&hellip;</td></tr>
+                  <tr><td colspan="5" class="empty-state"><!--es:Esperando%20datos%20de%20los%20equipos%E2%80%A6-->Waiting for host data&hellip;</td></tr>
                 </tbody>
               </table>
             </div>

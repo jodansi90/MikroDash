@@ -26,6 +26,7 @@
 // unchanged. The router's own opinion is still shown on each row, so a declared
 // uplink RouterOS does not call `internet` is visible as exactly that.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, renderSortHeader, type SortCol, type SortState, mutedDash } from '../dom';
 import { confirmAction } from '../confirm';
 import type { Socket } from '../socket';
@@ -34,8 +35,8 @@ import { fmtMb } from './wan-flow-layout';
 import { createWanFlow } from './wan-flow';
 
 const COLS: SortCol[] = [
-  { key: '', label: 'Uplink' }, { key: '', label: 'Address' }, { key: '', label: 'Gateway' },
-  { key: '', label: 'Route' }, { key: '', label: 'Lease' }, { key: '', label: 'Rate' },
+  { key: '', label: pilotText('Uplink', "Enlace") }, { key: '', label: pilotText('Address', "Dirección") }, { key: '', label: pilotText('Gateway', "Puerta de enlace") },
+  { key: '', label: pilotText('Route', "Ruta") }, { key: '', label: pilotText('Lease', "Concesión DHCP") }, { key: '', label: pilotText('Rate', "Velocidad") },
   { key: '', label: '' },
 ];
 
@@ -131,8 +132,8 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     if (picker) picker.style.display = (canWrite && srcMode === 'manual') ? '' : 'none';
     const note = el('wanPickerNote');
     if (note) {
-      note.textContent = srcDirty ? 'not applied yet'
-        : srcNames.length + ' selected';
+      note.textContent = srcDirty ? pilotText('not applied yet', "aún no se ha aplicado")
+        : srcNames.length + pilotText(' selected', " en la selección");
     }
     const apply = el('wanPickerApply');
     // A pending selection promotes Apply to the primary action (variants swapped,
@@ -173,21 +174,21 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
       .then(() => {
         srcDirty = false;
         setStatus(srcMode === 'manual'
-          ? 'Using the uplinks you declared'
-          : 'Back to the router\'s own detection');
+          ? pilotText('Using the uplinks you declared', "Se usan los enlaces que seleccionaste")
+          : pilotText('Back to the router\'s own detection', "Se usa la detección automática del router"));
         syncSource();
       })
-      .catch(() => setStatus('Could not save the uplink list'));
+      .catch(() => setStatus(pilotText('Could not save the uplink list', "No se pudo guardar la lista de enlaces")));
   }
 
   function emptyState(): string {
     if (!data) return 'Waiting for WAN data&hellip;';
-    if (data.denied) return 'This router\'s MikroDash account cannot read the internet-detection state.';
+    if (data.denied) return pilotText('This router\'s MikroDash account cannot read the internet-detection state.', "La cuenta de MikroDash no tiene permiso para consultar la detección de Internet.");
     if (data.uplinkSource === 'manual') {
-      return 'No interfaces are declared as uplinks. Tick the ones that carry the internet.';
+      return pilotText('No interfaces are declared as uplinks. Tick the ones that carry the internet.', "Selecciona las interfaces que conectan a Internet.");
     }
-    if (!data.detectionEnabled) return 'Internet detection is not enabled on this router.';
-    return 'No uplink currently reports an internet connection.';
+    if (!data.detectionEnabled) return pilotText('Internet detection is not enabled on this router.', "La detección de Internet está desactivada en este router.");
+    return pilotText('No uplink currently reports an internet connection.', "Ningún enlace informa una conexión a Internet.");
   }
 
   // The actions cell, reproducing the live markup attribute for attribute.
@@ -217,12 +218,12 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
         '<td>' + esc(w.name) +
         (w.manual
           ? '<span class="pill pill-warn" style="margin-left:.35rem"' +
-            ' title="You declared this an uplink. RouterOS ' +
-            (w.state === 'internet' ? 'agrees.' : 'does NOT report it as an internet link.') +
+            pilotText(' title="You declared this an uplink. RouterOS ', " title=\"Este enlace se seleccionó manualmente. RouterOS ") +
+            (w.state === 'internet' ? pilotText('agrees.', "también lo detecta como enlace de Internet.") : pilotText('does NOT report it as an internet link.', "no lo detecta como enlace de Internet.")) +
             '">declared</span>' : '') +
-        '<div class="muted-note">' + esc(w.isTunnel ? 'tunnel · ' + w.type : w.type || 'interface') +
-        (age ? ' · up ' + esc(age) : '') +
-        (w.manual && w.state !== 'internet' ? ' · router does not agree' : '') + '</div></td>' +
+        '<div class="muted-note">' + esc(w.isTunnel ? pilotText('tunnel · ', "túnel · ") + w.type : w.type || 'interface') +
+        (age ? pilotText(' · up ', " · en servicio desde hace ") + esc(age) : '') +
+        (w.manual && w.state !== 'internet' ? pilotText(' · router does not agree', " · sin detección automática") : '') + '</div></td>' +
         '<td>' + (w.address ? esc(w.address) : mutedDash()) +
         (w.isPublic === true ? '<div class="muted-note" style="color:var(--accent-rx)">public</div>'
           : w.isPublic === false ? '<div class="muted-note">private</div>' : '') + '</td>' +
@@ -242,7 +243,7 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     const note = el('wanActionNote');
     // Never clears a message it did not write - see setStatus.
     if (note && !note.dataset.status) {
-      note.textContent = caps.permitted ? '' : 'read-only - you do not have write access to this router';
+      note.textContent = caps.permitted ? '' : pilotText('read-only - you do not have write access to this router', "sólo lectura - no tiene acceso a este router");
     }
     renderNotice();
     renderSummary();
@@ -313,10 +314,10 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     // to dismiss both with one habit.
     const release = verb === 'release';
     if (!(await confirmAction({
-      title: release ? 'Release the DHCP lease?' : 'Renew the DHCP lease?',
+      title: release ? pilotText('Release the DHCP lease?', "¿Liberar la concesión DHCP?") : pilotText('Renew the DHCP lease?', "¿Renovar la concesión DHCP?"),
       message: release
-        ? 'The uplink goes down until the client rebinds - usually seconds, but it is a real outage.'
-        : 'The uplink blips briefly while the lease is renewed.',
+        ? pilotText('The uplink goes down until the client rebinds - usually seconds, but it is a real outage.', "El enlace se interrumpirá hasta que el cliente obtenga otra concesión. Por lo general dura unos segundos.")
+        : pilotText('The uplink blips briefly while the lease is renewed.', "El enlace puede interrumpirse brevemente mientras se renueva la concesión."),
       subject: name, confirmLabel: release ? 'Release' : 'Renew', danger: release,
     }))) return;
     send(verb, id, name);
@@ -354,7 +355,7 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     busy = '';
     // "Requested", not "renewed": the lease settles over the next second or two
     // and the next tick is what reports the outcome.
-    setStatus((d && d.action === 'release' ? 'Released the lease on ' : 'Requested a renewal on ') +
+    setStatus((d && d.action === 'release' ? pilotText('Released the lease on ', "Se liberó la concesión de ") : pilotText('Requested a renewal on ', "Se solicitó la renovación de ")) +
       ((d && d.name) || ''));
   });
 
@@ -393,8 +394,8 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
             : '<p>This router has more than one active default route, so which uplink carries this ' +
               'session cannot be determined - <strong>' + esc(w.wan || '') + ' may be the one.</strong></p>') +
           '<p>' + (((el<HTMLInputElement>('wanWarnVerb')?.value) || '') === 'release'
-            ? 'Releasing the lease takes the uplink down until the client rebinds.'
-            : 'Renewing blips the uplink briefly.') +
+            ? pilotText('Releasing the lease takes the uplink down until the client rebinds.', "El enlace se interrumpirá hasta obtener otra concesión DHCP.")
+            : pilotText('Renewing blips the uplink briefly.', "La renovación puede interrumpir el enlace unos segundos.")) +
           ' The dashboard will lose this router until it comes back. It should return on its own.</p>' +
           (code === 'stale-warning'
             ? '<p><em>The situation changed since you confirmed, so please confirm again.</em></p>' : '');

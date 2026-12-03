@@ -27,15 +27,26 @@
  */
 
 import { loadBranding } from '../branding';
+import { applyDocumentLanguage, message, uiText } from '../language';
+import type { Message } from '../language-messages';
 
 const byId = (id: string): HTMLElement | null => document.getElementById(id);
+
+const API_ERROR_MESSAGES: Readonly<Record<string, Message>> = {
+  'Missing credentials': 'credentialsRequired',
+  'Invalid username or password': 'credentialsInvalid',
+  'user store unavailable': 'userStoreUnavailable',
+  'Setup already complete': 'setupComplete',
+  "Wrong setup code. It is in MikroDash's log.": 'setupCodeInvalid',
+  'Invalid username': 'usernameInvalid',
+  'Password too short': 'passwordTooShort',
+};
 
 function showError(elId: string, msg: string): void {
   const el = byId(elId);
   if (!el) return;
-  // textContent, not innerHTML. `d.error` comes from the server and is shown
-  // verbatim; the live file does the same, and this is the reason.
-  el.textContent = msg;
+  // Keep provider messages as text, and localize only the exact errors owned by MikroDash.
+  el.textContent = Object.prototype.hasOwnProperty.call(API_ERROR_MESSAGES, msg) ? message(API_ERROR_MESSAGES[msg]!) : msg;
   el.classList.add('visible');
 }
 
@@ -138,7 +149,7 @@ function renderSSO(): void {
       const list = Array.isArray(d.providers) ? d.providers : [];
       if (!list.length) return;
       const next = new URLSearchParams(window.location.search).get('next') || '';
-      host.innerHTML = '<div class="sso-sep">or</div>';
+      host.innerHTML = '<div class="sso-sep">' + uiText('or', 'o') + '</div>';
       list.forEach((p) => {
         if (!p || typeof p.id !== 'string' || typeof p.name !== 'string') return;
         const btn = document.createElement('button');
@@ -153,7 +164,7 @@ function renderSSO(): void {
         // textContent, never innerHTML: the name is operator-supplied and this
         // page renders it before anybody has signed in.
         const label = document.createElement('span');
-        label.textContent = 'Sign in with ' + p.name;
+        label.textContent = message('signInWith') + ' ' + p.name;
         btn.appendChild(label);
         btn.addEventListener('click', () => {
           window.location.href = '/api/auth/sso/' + encodeURIComponent(p.id)
@@ -181,20 +192,21 @@ function showSSOError(): void {
   const code = q.get('err');
   if (!code) return;
   const said: Record<string, string> = {
-    denied: 'Your identity provider did not let you in, or you have no role here.',
-    expired: 'That sign-in took too long, or was already used. Please try again.',
-    config: 'This provider is not configured in a way that can work yet.',
-    provider: 'The identity provider could not be reached.',
-    token: 'The identity provider\'s answer could not be trusted.',
+    denied: message('ssoDenied'),
+    expired: message('ssoExpired'),
+    config: message('ssoConfig'),
+    provider: message('ssoProvider'),
+    token: message('ssoToken'),
   };
   const ref = q.get('ref');
-  showError('loginError', (said[code] || 'Sign in failed.')
-    + (ref ? ' (reference ' + ref + ')' : ''));
+  showError('loginError', (said[code] || message('signInFailed'))
+    + (ref ? ' (' + message('reference') + ' ' + ref + ')' : ''));
 }
 
 function main(): void {
+  applyDocumentLanguage();
   // The install's own name and icon, before anybody signs in (issue #131).
-  void loadBranding(' - Sign In');
+  void loadBranding(' - ' + message('signIn'));
   const loginView = byId('loginView');
   const firstRunView = byId('firstRunView');
   const loadingView = byId('loadingView');
@@ -242,13 +254,13 @@ function main(): void {
     const username = (byId('loginUser') as HTMLInputElement | null)?.value.trim() || '';
     const password = (byId('loginPass') as HTMLInputElement | null)?.value || '';
     if (!username || !password) {
-      showError('loginError', 'Please enter username and password.');
+      showError('loginError', message('credentialsRequired'));
       return;
     }
     const btn = byId('loginBtn') as HTMLButtonElement | null;
     if (btn) {
       btn.disabled = true;
-      btn.textContent = 'Signing in…';
+      btn.textContent = message('signingIn');
     }
     void fetch('/api/auth/login', {
       method: 'POST',
@@ -262,17 +274,17 @@ function main(): void {
         } else {
           if (btn) {
             btn.disabled = false;
-            btn.textContent = 'Sign In';
+            btn.textContent = message('signIn');
           }
-          showError('loginError', d.error || 'Sign in failed.');
+          showError('loginError', d.error || message('signInFailed'));
         }
       })
       .catch(() => {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Sign In';
+          btn.textContent = message('signIn');
         }
-        showError('loginError', 'Network error. Please try again.');
+        showError('loginError', message('networkError'));
       });
   }
 
@@ -294,20 +306,20 @@ function main(): void {
     const username = (byId('setupUser') as HTMLInputElement | null)?.value.trim() || '';
     const password = (byId('setupPass') as HTMLInputElement | null)?.value || '';
     const confirm = (byId('setupPass2') as HTMLInputElement | null)?.value || '';
-    if (!setupCode) { showError('setupError', 'Enter the setup code from MikroDash\'s log.'); return; }
-    if (!username) { showError('setupError', 'Username is required.'); return; }
+    if (!setupCode) { showError('setupError', message('setupCodeRequired')); return; }
+    if (!username) { showError('setupError', message('usernameRequired')); return; }
     // FOUR, not eight. Reproduced rather than improved: the server enforces its
     // own rule and this is only the early message, so raising it here would
     // reject a password the install would have accepted.
     if (password.length < 4) {
-      showError('setupError', 'Password must be at least 4 characters.');
+      showError('setupError', message('passwordMinLength'));
       return;
     }
-    if (password !== confirm) { showError('setupError', 'Passwords do not match.'); return; }
+    if (password !== confirm) { showError('setupError', message('passwordMismatch')); return; }
     const btn = byId('setupBtn') as HTMLButtonElement | null;
     if (btn) {
       btn.disabled = true;
-      btn.textContent = 'Creating account…';
+      btn.textContent = message('creatingAccount');
     }
     void fetch('/api/users/setup', {
       method: 'POST',
@@ -329,17 +341,17 @@ function main(): void {
         } else {
           if (btn) {
             btn.disabled = false;
-            btn.textContent = 'Create Account';
+            btn.textContent = message('createAccount');
           }
-          showError('setupError', d.error || 'Setup failed.');
+          showError('setupError', d.error || message('createAccountFailed'));
         }
       })
       .catch(() => {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Create Account';
+          btn.textContent = message('createAccount');
         }
-        showError('setupError', 'Network error. Please try again.');
+        showError('setupError', message('networkError'));
       });
   }
 

@@ -35,6 +35,7 @@
  * fetching and the listener registration.
  */
 
+import { uiText as pilotText } from '../language';
 import { fmtDate } from '../timefmt';
 import { el, esc, fmtBytes } from '../dom';
 import { confirmAction } from '../confirm';
@@ -148,10 +149,10 @@ export function summaryHtml(
   const parts = opts.types
     .filter((t) => byType[t])
     .map((t) => TYPE_LABELS[t] + ' <b>' + (byType[t] as number).toLocaleString() + '</b>');
-  const where = opts.routerId ? routerName(opts.routerId, known) : 'all routers';
+  const where = opts.routerId ? routerName(opts.routerId, known) : pilotText('all routers', "todos los routers");
   const when = opts.olderThanDays
-    ? 'older than ' + opts.olderThanDays + ' day' + (opts.olderThanDays === 1 ? '' : 's')
-    : 'of any age';
+    ? pilotText('older than ', "con más de ") + opts.olderThanDays + ' day' + (opts.olderThanDays === 1 ? '' : 's')
+    : pilotText('of any age', "de cualquier antigüedad");
   return (
     'Will delete <b>' +
     j.total.toLocaleString() +
@@ -238,7 +239,7 @@ function setBusy(on: boolean, which?: string, msg?: string): void {
   n.prevBtn!.disabled = on;
   n.delBtn!.disabled = on || pendingCount === 0;
   n.prevBtn!.textContent = on && which === 'preview' ? 'Checking…' : previewLabel;
-  n.delBtn!.textContent = on && which === 'delete' ? 'Deleting…' : deleteLabel;
+  n.delBtn!.textContent = on && which === 'delete' ? pilotText('Deleting…', "Eliminar...") : deleteLabel;
   if (on) {
     n.result!.className = 'dbc-result busy';
     n.result!.innerHTML = '<span class="dbc-spin"></span>' + esc(msg || '');
@@ -342,7 +343,7 @@ export function initDbCleanup(): void {
         say('', '');
         const html = summaryHtml(j, opts, known);
         if (html === null) {
-          nodes().summary!.innerHTML = 'Nothing matches that selection.';
+          nodes().summary!.innerHTML = pilotText('Nothing matches that selection.', "Nada coincide con esa selección.");
           return;
         }
         pendingCount = j.total || 0;
@@ -358,14 +359,14 @@ export function initDbCleanup(): void {
   n.delBtn.addEventListener('click', async () => {
     const opts = currentOpts();
     if (!opts.types.length) return;
-    if (!(await confirmAction({ title: 'Delete the data?', message: 'Delete this data permanently? This cannot be undone.',
+    if (!(await confirmAction({ title: pilotText('Delete the data?', "¿Eliminar los datos?"), message: pilotText('Delete this data permanently? This cannot be undone.', "¿Eliminar estos datos de forma permanente? Esta acción es irreversible."),
       confirmLabel: 'Delete', danger: true }))) return;
     const count = pendingCount;
     pendingCount = 0; // the preview is spent either way
     setBusy(
       true,
       'delete',
-      'Deleting ' + count.toLocaleString() + ' rows and compacting the database…',
+      'Deleting ' + count.toLocaleString() + pilotText(' rows and compacting the database…', " filas y compactando la base de datos…"),
     );
     post({ routerId: opts.routerId, types: opts.types, olderThanDays: opts.olderThanDays })
       .then((j) => {

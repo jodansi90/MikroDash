@@ -6,6 +6,7 @@
 // A sync the server would refuse unattended - the list came back empty, or under
 // half its last size - is offered here only after the preview has said so.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, pill, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import { confirmAction } from '../confirm';
 import { featureOn, onFeatures } from '../caps';
@@ -38,13 +39,13 @@ interface Preview { domains: number; lastCount: number; refused: string; routers
 interface RouterRef { id: string; label: string; host: string; disabled?: boolean }
 
 const COLS_L: SortCol[] = [
-  { key: 'name', label: 'Name' },
-  { key: 'sourceUrl', label: 'Source' },
-  { key: 'addressList', label: 'Address list' },
+  { key: 'name', label: pilotText('Name', "Nombre") },
+  { key: 'sourceUrl', label: pilotText('Source', "Origen") },
+  { key: 'addressList', label: pilotText('Address list', "Lista de direcciones") },
   { key: 'forwardTo', label: 'Forward to' },
   { key: 'routers', label: 'Routers' },
   { key: 'intervalHours', label: 'Every' },
-  { key: 'lastSyncAt', label: 'Last sync' },
+  { key: 'lastSyncAt', label: pilotText('Last sync', "Última sincronización") },
   { label: '' },
 ];
 
@@ -130,16 +131,16 @@ export function initDnsLists(): void {
       fieldHtml({ id, label, help }, '<input type="text" class="sform-input" id="' + id + '" value="' + esc(value) +
         '" placeholder="' + esc(placeholder) + '" autocomplete="off">');
     f.innerHTML = '<div class="ff-grid">' +
-      text('dnsListName', 'Name', l ? l.name : '', 'vpn-sites') +
-      text('dnsListUrl', 'Source URL', l ? l.sourceUrl : '', 'https://example.com/domains.txt',
-        'Fetched at every sync from a public address. Hosts, adblock and one-a-line lists are read.') +
-      fieldHtml({ id: 'dnsListDomains', label: 'Domains, one a line', full: true,
-        help: 'Added to what the source holds.' },
+      text('dnsListName', pilotText('Name', "Nombre"), l ? l.name : '', 'vpn-sites') +
+      text('dnsListUrl', pilotText('Source URL', "URL de origen"), l ? l.sourceUrl : '', 'https://example.com/domains.txt',
+        pilotText('Fetched at every sync from a public address. Hosts, adblock and one-a-line lists are read.', "Se descarga desde una dirección pública en cada sincronización. Admite listas en formato hosts, Adblock y listas con un dominio por línea.")) +
+      fieldHtml({ id: 'dnsListDomains', label: pilotText('Domains, one a line', "Dominios, uno por línea"), full: true,
+        help: pilotText('Added to what the source holds.', "Estos dominios se suman a los de la fuente.") },
       '<textarea class="sform-input ff-code" id="dnsListDomains" rows="4" spellcheck="false">' +
         esc(l ? l.domains : '') + '</textarea>') +
-      text('dnsListAddr', 'Address list', l ? l.addressList : '', 'to_vpn_FWD') +
-      text('dnsListFwd', 'Forward to', l ? l.forwardTo : '', 'empty: the resolver\'s own servers') +
-      fieldHtml({ id: 'dnsListEvery', label: 'Sync every (hours)', help: '0 syncs only when you press Sync.' },
+      text('dnsListAddr', pilotText('Address list', "Lista de direcciones"), l ? l.addressList : '', 'to_vpn_FWD') +
+      text('dnsListFwd', 'Forward to', l ? l.forwardTo : '', pilotText('empty: the resolver\'s own servers', "vacío: usa los servidores del router")) +
+      fieldHtml({ id: 'dnsListEvery', label: pilotText('Sync every (hours)', "Sincronizar cada (horas)"), help: pilotText('0 syncs only when you press Sync.', "Con 0, se sincroniza solo al pulsar Sincronizar.") },
         '<input type="number" class="sform-input" id="dnsListEvery" min="0" max="168" value="' +
         (l ? l.intervalHours : 0) + '">') +
       fieldHtml({ id: 'dnsListSub', label: 'Match subdomains' }, toggleHtml('dnsListSub', l ? l.matchSubdomain : true)) +
@@ -153,7 +154,7 @@ export function initDnsLists(): void {
     const host = f.querySelector<HTMLElement>('[data-dnslist-routers]');
     picker = host ? mountPicker(host, {
       items: () => routers.map((r) => ({ id: String(r.id), label: r.label || r.host || r.id, host: r.host })),
-      placeholder: 'Search routers', emptyText: 'No router picked: the list syncs nowhere.',
+      placeholder: pilotText('Search routers', "Buscar routers"), emptyText: 'No router picked: the list syncs nowhere.',
     }) : null;
     picker?.set({ items: l ? l.routerIds : [] });
     el('dnsListSave')?.addEventListener('click', save);
@@ -176,11 +177,11 @@ export function initDnsLists(): void {
       .then((d) => {
         const f = el('dnsListForm');
         if (f) { f.style.display = 'none'; f.innerHTML = ''; }
-        note(!d.dropped ? 'saved' : d.purging ? 'saved; removing its entries from the ' + d.dropped + ' router(s) taken off'
-          : 'saved; its entries on the ' + d.dropped + ' router(s) taken off are removed by the next sync');
+        note(!d.dropped ? 'saved' : d.purging ? pilotText('saved; removing its entries from the ', "Lista guardada. Quitando sus registros de los routers desvinculados ( ") + d.dropped + ' router(s) taken off'
+          : pilotText('saved; its entries on the ', "Lista guardada. La próxima sincronización quitará sus registros de los routers desvinculados ( ") + d.dropped + ' router(s) taken off are removed by the next sync');
         load();
       })
-      .catch((e: Error) => note('not saved: ' + e.message));
+      .catch((e: Error) => note(pilotText('not saved: ', "No se pudo guardar: ") + e.message));
   }
 
   function sync(l: DnsList, force: boolean): void {
@@ -200,17 +201,17 @@ export function initDnsLists(): void {
     switch (b.getAttribute('data-dnslist')) {
       case 'edit': openEditor(l); break;
       case 'delete': {
-        if (!(await confirmAction({ title: 'Forget the list?', message: 'This DNS list is forgotten.',
+        if (!(await confirmAction({ title: pilotText('Forget the list?', "¿Quitar la lista?"), message: pilotText('This DNS list is forgotten.', "Se quitará la lista DNS de MikroDash."),
           subject: l.name, confirmLabel: 'Forget', danger: true }))) return;
         // Two questions, because the answers are not the same size: forgetting a
         // list is one row, taking its entries off the routers is a job per router.
-        const entries = await confirmAction({ title: 'Also remove its entries?',
-          message: 'Also remove the entries this list made from its routers? ' +
-            'Remove entries removes them first, and forgets the list once every router has. ' +
-            'Cancel leaves them where they are.',
+        const entries = await confirmAction({ title: pilotText('Also remove its entries?', "¿Quitar también sus registros?"),
+          message: pilotText('Also remove the entries this list made from its routers? ', "¿Quitar también de los routers los registros que creó la lista? ") +
+            pilotText('Remove entries removes them first, and forgets the list once every router has. ', "«Quitar registros» elimina primero los registros de los routers y después quita la lista de MikroDash. ") +
+            pilotText('Cancel leaves them where they are.', "«Cancelar» deja los registros en los routers."),
           subject: l.name, confirmLabel: 'Remove entries', danger: true });
         call('/api/dns/lists?id=' + id + (entries ? '&entries=1' : ''), { method: 'DELETE' })
-          .then(() => { if (entries) note('removing the entries of ' + l.name + ' first'); load(); })
+          .then(() => { if (entries) note(pilotText('removing the entries of ', "Se solicitó quitar los registros de ") + l.name + pilotText(' first', " antes de eliminar la lista")); load(); })
           .catch((e: Error) => note(e.message));
         break;
       }
@@ -222,7 +223,7 @@ export function initDnsLists(): void {
           .then(async (d) => {
             const plan = d.routers.map((p) => p.label + (p.error ? ' ' + p.error
               : ' +' + p.add + ' ~' + p.change + ' -' + p.remove +
-                (p.skipped ? ' (' + p.skipped + ' held by other entries)' : ''))).join(' · ');
+                (p.skipped ? ' (' + p.skipped + pilotText(' held by other entries)', " reservados por otros registros)") : ''))).join(' · ');
             note(l.name + ': ' + d.domains + ' domains · ' + plan);
             if (!andSync) return;
             if (d.domains === 0) { note(l.name + ': ' + d.refused); return; }
@@ -231,7 +232,7 @@ export function initDnsLists(): void {
               subject: l.name, confirmLabel: 'Sync anyway', danger: true }))) return;
             sync(l, d.refused !== '');
           })
-          .catch((e: Error) => note('preview failed: ' + e.message));
+          .catch((e: Error) => note(pilotText('preview failed: ', "Error al obtener la vista previa: ") + e.message));
         break;
       }
     }

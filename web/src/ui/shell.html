@@ -1,10 +1,10 @@
-<div id="reconnectBanner">&#9889; Reconnecting&#8230;</div>
+<div id="reconnectBanner"><!--es:%E2%9A%A1%20Reconexi%C3%B3n%E2%80%A6-->&#9889; Reconnecting&#8230;</div>
 <div id="rosBanner">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
   <span id="rosBannerText">RouterOS not connected</span>
 </div>
 
-<button id="burgerBtn" aria-label="Open menu">
+<button id="burgerBtn" aria-label="Open menu" data-es-aria-label="Abrir menú">
   <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
 </button>
 <div id="navOverlay"></div>
@@ -14,7 +14,7 @@
     <img src="/logo.png" alt="MikroDash" />
     <div id="navRouterWrap">
       <span class="rtr-status-dot" id="navRtrStatusDot"></span>
-      <select id="navRouterSelect" class="sform-input sform-sm" title="Switch router"></select>
+      <select id="navRouterSelect" class="sform-input sform-sm" title="Switch router" data-es-title="Cambiar de router"></select>
     </div>
   </div>
   <div class="nav-items">
@@ -48,7 +48,7 @@
         </a>
         <a class="nav-item" data-page="network-topology" data-cat="network" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><line x1="10.2" y1="10.4" x2="5.5" y2="6.4"/><line x1="13.8" y1="10.4" x2="18.5" y2="6.4"/><line x1="10.2" y1="13.6" x2="5.5" y2="17.6"/><line x1="13.8" y1="13.6" x2="18.5" y2="17.6"/></svg></span>
-          <span class="nav-label">Topology</span>
+          <span class="nav-label"><!--es:Topolog%C3%ADa-->Topology</span>
         </a>
       </div>
     </div>
@@ -60,10 +60,10 @@
              ascending bars mean signal strength, which is what the page under it
              actually lists, one row per client. -->
         <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg></span>
-        <span class="nav-label">Wireless</span>
+        <span class="nav-label"><!--es:Inal%C3%A1mbrico-->Wireless</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-wireless" role="group" aria-label="Wireless">
+      <div class="nav-group-body" id="navgrp-wireless" role="group" aria-label="Wireless" data-es-aria-label="Inalámbrico">
         <a class="nav-item" data-page="wifi-networks" data-cat="wireless" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/><circle cx="18.5" cy="6.5" r="3"/><path d="M18.5 4.9v3.2M16.9 6.5h3.2"/></svg></span>
           <span class="nav-label">Wifi Networks</span>
@@ -74,7 +74,7 @@
         </a>
         <a class="nav-item" data-page="wifi-map" data-cat="wireless" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></span>
-          <span class="nav-label">Wifi Map</span>
+          <span class="nav-label"><!--es:Mapa%20Wifi-->Wifi Map</span>
         </a>
         <a class="nav-item" data-page="capsman" data-cat="wireless" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="17" r="2"/><path d="M8.5 13.5a5 5 0 0 1 7 0"/><path d="M5.5 10.5a9 9 0 0 1 13 0"/><rect x="10" y="3" width="4" height="4" rx="1"/></svg></span>
@@ -108,10 +108,10 @@
     <div class="nav-group" data-cat="tunnels">
       <button class="nav-group-hdr" type="button" aria-expanded="false" aria-controls="navgrp-tunnels">
         <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 20v-7a9 9 0 0 1 18 0v7"/><path d="M9 20v-7a3 3 0 0 1 6 0v7"/></svg></span>
-        <span class="nav-label">Tunnels</span>
+        <span class="nav-label"><!--es:T%C3%BAneles-->Tunnels</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-tunnels" role="group" aria-label="Tunnels">
+      <div class="nav-group-body" id="navgrp-tunnels" role="group" aria-label="Tunnels" data-es-aria-label="Túneles">
         <a class="nav-item" data-page="vpn" data-cat="tunnels" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h8"/><path d="M16 10v4"/><path d="M19 9v6"/></svg></span>
           <span class="nav-label">VPN</span>
@@ -126,13 +126,13 @@
     <div class="nav-group" data-cat="traffic">
       <button class="nav-group-hdr" type="button" aria-expanded="false" aria-controls="navgrp-traffic">
         <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg></span>
-        <span class="nav-label">Traffic</span>
+        <span class="nav-label"><!--es:Tr%C3%A1fico-->Traffic</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-traffic" role="group" aria-label="Traffic">
+      <div class="nav-group-body" id="navgrp-traffic" role="group" aria-label="Traffic" data-es-aria-label="Tráfico">
         <a class="nav-item" data-page="bandwidth" data-cat="traffic" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
-          <span class="nav-label">Bandwidth</span>
+          <span class="nav-label"><!--es:Ancho%20de%20banda-->Bandwidth</span>
         </a>
         <a class="nav-item" data-page="queues" data-cat="traffic" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M3 12h12"/><path d="M3 18h6"/><path d="M19 15l3 3-3 3"/></svg></span>
@@ -144,7 +144,7 @@
         </a>
         <a class="nav-item" data-page="apps" data-cat="traffic" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span>
-          <span class="nav-label">Apps Usage</span>
+          <span class="nav-label"><!--es:Uso%20de%20aplicaciones-->Apps Usage</span>
         </a>
       </div>
     </div>
@@ -152,13 +152,13 @@
     <div class="nav-group" data-cat="security">
       <button class="nav-group-hdr" type="button" aria-expanded="false" aria-controls="navgrp-security">
         <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.6-8 9.6C7.4 20.6 4 17 4 12V6z"/><path d="M9.2 12.2l2 2 3.6-3.8"/></svg></span>
-        <span class="nav-label">Security</span>
+        <span class="nav-label"><!--es:Seguridad-->Security</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-security" role="group" aria-label="Security">
+      <div class="nav-group-body" id="navgrp-security" role="group" aria-label="Security" data-es-aria-label="Seguridad">
         <a class="nav-item" data-page="security-scan" data-cat="security" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
-          <span class="nav-label">Security Scan</span>
+          <span class="nav-label"><!--es:Auditor%C3%ADa%20de%20seguridad-->Security Scan</span>
         </a>
         <a class="nav-item" data-page="firewall" data-cat="security" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
@@ -213,11 +213,11 @@
         </a>
         <a class="nav-item" data-page="tools-btest" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M7 20V9"/><path d="M4 12l3-3 3 3"/><path d="M17 4v11"/><path d="M14 12l3 3 3-3"/><line x1="3" y1="22" x2="21" y2="22"/></svg></span>
-          <span class="nav-label">Bandwidth Test</span>
+          <span class="nav-label"><!--es:Prueba%20de%20ancho%20de%20banda-->Bandwidth Test</span>
         </a>
         <a class="nav-item" data-page="tools-sniffer" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.2" y1="16.2" x2="21" y2="21"/><polyline points="7.5 11 9.5 11 10.5 8.5 12 13.5 13 11 14.5 11"/></svg></span>
-          <span class="nav-label">Packet Sniffer</span>
+          <span class="nav-label"><!--es:Captura%20de%20paquetes-->Packet Sniffer</span>
         </a>
         <a class="nav-item" data-page="netwatch" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
@@ -228,21 +228,21 @@
     <div class="nav-group" data-cat="admin">
       <button class="nav-group-hdr" type="button" aria-expanded="false" aria-controls="navgrp-admin">
         <span class="nav-icon"><svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="17" r="2"/></svg></span>
-        <span class="nav-label">Admin</span>
+        <span class="nav-label"><!--es:Administraci%C3%B3n-->Admin</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-admin" role="group" aria-label="Admin">
+      <div class="nav-group-body" id="navgrp-admin" role="group" aria-label="Admin" data-es-aria-label="Administración">
         <a class="nav-item" data-page="reports" data-cat="admin" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
           <span class="nav-label">Reports</span>
         </a>
         <a class="nav-item" data-page="audit-trail" data-cat="admin" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8 12h5"/><path d="M8 16h8"/></svg></span>
-          <span class="nav-label">Audit</span>
+          <span class="nav-label"><!--es:Auditor%C3%ADa-->Audit</span>
         </a>
         <a class="nav-item" data-page="backups" data-cat="admin" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg></span>
-          <span class="nav-label">Backups</span>
+          <span class="nav-label"><!--es:Copias%20de%20seguridad-->Backups</span>
         </a>
       </div>
     </div>
@@ -252,7 +252,7 @@
     </a>
     <a class="nav-item" data-page="config-management" href="#">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="M3 12l9 4.5 3-1.5"/><path d="M3 16.5 12 21l3-1.5"/><path d="M19 13v8"/><path d="m16 18 3 3 3-3"/></svg></span>
-      <span class="nav-label">Config Management</span>
+      <span class="nav-label"><!--es:Gesti%C3%B3n%20de%20configuraci%C3%B3n-->Config Management</span>
     </a>
     <a class="nav-item" data-page="terminal" href="#">
       <span class="nav-icon"><svg viewBox="0 0 24 24"><polyline points="5 7 10 12 5 17"/><line x1="12" y1="17" x2="19" y2="17"/></svg></span>
@@ -260,11 +260,11 @@
     </a>
     <a class="nav-item" data-page="ai-agent" href="#">
       <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M10 3c.6 3.9 3.1 6.4 7 7-3.9.6-6.4 3.1-7 7-.6-3.9-3.1-6.4-7-7 3.9-.6 6.4-3.1 7-7z"/><path d="M18.5 2.5c.25 1.4 1.1 2.25 2.5 2.5-1.4.25-2.25 1.1-2.5 2.5-.25-1.4-1.1-2.25-2.5-2.5 1.4-.25 2.25-1.1 2.5-2.5z"/><path d="M18.5 16.5c.2 1 .8 1.6 1.8 1.8-1 .2-1.6.8-1.8 1.8-.2-1-.8-1.6-1.8-1.8 1-.2 1.6-.8 1.8-1.8z"/></svg></span>
-      <span class="nav-label">AI Agent</span>
+      <span class="nav-label"><!--es:Agente%20de%20IA-->AI Agent</span>
     </a>
     <a class="nav-item" data-page="settings" href="#" id="settingsNavItem">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-      <span class="nav-label">Settings</span>
+      <span class="nav-label"><!--es:Configuraci%C3%B3n-->Settings</span>
     </a>
     <div style="flex:1;min-height:8px"></div>
     <div style="margin:0 14px 4px;border-top:1px solid var(--border);opacity:.25"></div>
@@ -277,7 +277,7 @@
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
         <span class="nav-label" style="display:flex;align-items:center;justify-content:space-between;flex:1;min-width:0;gap:.4rem">
           <span id="authUsername" style="font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0"></span>
-          <button id="logoutBtn" class="icon-btn" title="Sign out">
+          <button id="logoutBtn" class="icon-btn" title="Sign out" data-es-title="Cerrar sesión">
             <svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           </button>
         </span>
@@ -306,22 +306,22 @@
         <div class="notif-panel" id="notifPanel">
           <div class="notif-panel-hdr">
             <span>Alerts</span>
-            <button class="notif-clear-btn" id="notifClearBtn">Clear all</button>
+            <button class="notif-clear-btn" id="notifClearBtn"><!--es:Borrar%20todo-->Clear all</button>
           </div>
           <div class="notif-list" id="notifList">
-            <div class="notif-empty">No alerts yet</div>
+            <div class="notif-empty"><!--es:Todav%C3%ADa%20no%20hay%20alertas-->No alerts yet</div>
           </div>
         </div>
       </div>
       <span id="tobarClock" class="topbar-mobile-hide" style="font-family:var(--font-mono);font-size:.67rem;color:var(--text-muted);white-space:nowrap"></span>
       <div id="routerSelectWrap" class="topbar-mobile-hide" style="position:relative">
         <span class="rtr-status-dot" id="rtrStatusDot"></span>
-        <button id="routerSelectBtn" type="button" title="Switch router" aria-haspopup="listbox" aria-expanded="false">
+        <button id="routerSelectBtn" type="button" title="Switch router" aria-haspopup="listbox" aria-expanded="false" data-es-title="Cambiar de router">
           <span id="routerSelectLabel">-</span>
           <svg class="rtr-dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <div id="routerDropdown" class="rtr-dd" role="listbox" aria-label="Switch router">
-          <div class="rtr-dd-search"><input id="routerDropdownSearch" class="sform-input sform-sm" type="text" placeholder="Search devices or sites…" autocomplete="off" spellcheck="false"/></div>
+        <div id="routerDropdown" class="rtr-dd" role="listbox" aria-label="Switch router" data-es-aria-label="Cambiar de router">
+          <div class="rtr-dd-search"><input id="routerDropdownSearch" class="sform-input sform-sm" type="text" placeholder="Search devices or sites…" autocomplete="off" spellcheck="false" data-es-placeholder="Buscar dispositivos o sitios..."/></div>
           <!-- Site chips (#144). Empty and display:none until the fleet spans
                more than one site; router-dropdown.ts fills it on open. -->
           <div id="routerDropdownChips" class="rtr-dd-chips" style="display:none"></div>
@@ -330,22 +330,22 @@
       </div>
       <!-- Dashboard grid edit controls (visible in edit mode) -->
       <div id="dashEditControls">
-        <button class="sbtn sbtn-primary is-sm" id="dashSaveBtn" type="button">Save</button>
-        <button class="sbtn sbtn-outline is-sm" id="dashDiscardBtn" type="button">Discard</button>
+        <button class="sbtn sbtn-primary is-sm" id="dashSaveBtn" type="button"><!--es:Guardar-->Save</button>
+        <button class="sbtn sbtn-outline is-sm" id="dashDiscardBtn" type="button"><!--es:Descartar-->Discard</button>
         <div class="dash-add-wrap">
           <button class="sbtn sbtn-outline is-sm dash-ctrl-add" id="dashAddCardBtn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add Card
+            <!--es:A%C3%B1adir%20tarjeta-->Add Card
           </button>
           <div id="dashAddPanel"></div>
         </div>
       </div>
       <!-- Edit Dashboard button (visible when on Dashboard page) -->
-      <button id="dashEditBtn" class="sbtn sbtn-outline is-sm" type="button" title="Customise dashboard layout">
+      <button id="dashEditBtn" class="sbtn sbtn-outline is-sm" type="button" title="Customise dashboard layout" data-es-title="Personalizar el diseño del tablero de mando">
         <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        Edit
+        <!--es:Editar-->Edit
       </button>
-      <button id="themeToggle" class="icon-btn" title="Toggle light / dark">
+      <button id="themeToggle" class="icon-btn" title="Toggle light / dark" data-es-title="Alternar entre tema claro y oscuro">
         <svg viewBox="0 0 24 24"><path id="themeIconPath" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
     </div>
@@ -384,10 +384,10 @@
 </div><!-- /main -->
 
 <div id="mapFsOverlay">
-  <button id="mapFsClose" class="icon-btn" title="Close fullscreen"><svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  <button id="mapFsClose" class="icon-btn" title="Close fullscreen" data-es-title="Cerrar pantalla completa"><svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
 </div>
 
-<div id="kbdHint"><kbd>1</kbd>&#8211;<kbd>9</kbd> pages &nbsp;&#183;&nbsp; <kbd>/</kbd> log search</div>
+<div id="kbdHint"><kbd>1</kbd>&#8211;<kbd>9</kbd> <!--es:p%C3%A1ginas%20%C2%A0%C2%B7-->pages &nbsp;&#183;&nbsp; <kbd>/</kbd> <!--es:buscar%20en%20los%20registros-->log search</div>
 
   <!-- ── Router Add/Edit Modal ────────────────────────────────────── -->
   <!-- ── Account modal ────────────────────────────────────────────────────────
@@ -401,26 +401,26 @@
   <div class="rtr-modal-bg" id="faModal">
     <div class="rtr-modal fa-modal">
       <div class="rtr-modal-hdr">
-        <span class="rtr-modal-title">Frequency Analyzer</span>
-        <button class="rtr-modal-close" data-modal-close="faModal" aria-label="Close">&#10005;</button>
+        <span class="rtr-modal-title"><!--es:Analizador%20de%20frecuencias-->Frequency Analyzer</span>
+        <button class="rtr-modal-close" data-modal-close="faModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
       </div>
       <div class="rtr-modal-body">
 
         <div class="fa-warn">
           <span class="fa-warn-icon">&#9888;</span>
           <span class="fa-warn-text" id="faWarnText">
-            Scanning takes the selected radio off the air.
+            <!--es:El%20an%C3%A1lisis%20interrumpe%20temporalmente%20la%20se%C3%B1al%20de%20la%20radio%20seleccionada.-->Scanning takes the selected radio off the air.
           </span>
         </div>
 
         <div class="ff-grid">
           <div class="ff">
-            <label class="sform-label" for="faIface">Interface</label>
+            <label class="sform-label" for="faIface"><!--es:Interfaz-->Interface</label>
             <select id="faIface" class="sform-input"></select>
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="faDuration">Duration</label>
+            <label class="sform-label" for="faDuration"><!--es:Duraci%C3%B3n-->Duration</label>
             <select id="faDuration" class="sform-input">
               <option value="30" selected>30 s</option>
               <option value="60">1 min</option>
@@ -432,7 +432,7 @@
         <div class="fa-controls">
           <button class="sbtn sbtn-primary" id="faScanBtn" type="button">Scan</button>
           <button class="sbtn sbtn-outline" id="faStopBtn" type="button" style="display:none">Stop</button>
-          <span class="fa-spin" id="faSpin" role="status" aria-label="Scanning"></span>
+          <span class="fa-spin" id="faSpin" role="status" aria-label="Scanning" data-es-aria-label="Análisis en curso"></span>
           <span class="fa-status" id="faStatus">Idle</span>
         </div>
 
@@ -446,20 +446,20 @@
             <div class="fa-stat-val" id="faNetworks">-</div>
           </div>
           <div class="fa-stat">
-            <div class="fa-stat-label">Congestion</div>
+            <div class="fa-stat-label"><!--es:Congesti%C3%B3n-->Congestion</div>
             <div class="fa-stat-val" id="faCongestion">-<span class="fa-stat-unit">%</span></div>
           </div>
           <div class="fa-stat">
-            <div class="fa-stat-label">Best Channel</div>
+            <div class="fa-stat-label"><!--es:El%20mejor%20canal-->Best Channel</div>
             <div class="fa-stat-val" id="faBestChan">-<span class="fa-stat-unit">MHz</span></div>
           </div>
           <div class="fa-stat">
-            <div class="fa-stat-label">Noise Floor</div>
+            <div class="fa-stat-label"><!--es:Nivel%20de%20ruido-->Noise Floor</div>
             <div class="fa-stat-val" id="faNoise">-<span class="fa-stat-unit">dBm</span></div>
           </div>
         </div>
 
-        <div class="fa-section-title">Channel congestion</div>
+        <div class="fa-section-title"><!--es:Congesti%C3%B3n%20de%20canales-->Channel congestion</div>
         <div class="fa-chan-grid" id="faChanGrid"></div>
 
         <div class="fa-section-title">Spectrum</div>
@@ -473,21 +473,21 @@
   <div class="rtr-modal-bg" id="accountModal">
     <div class="rtr-modal acct-modal">
       <div class="rtr-modal-hdr">
-        <span class="rtr-modal-title">My Account</span>
-        <button class="rtr-modal-close" data-modal-close="accountModal" aria-label="Close">&#10005;</button>
+        <span class="rtr-modal-title"><!--es:Mi%20cuenta-->My Account</span>
+        <button class="rtr-modal-close" data-modal-close="accountModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
       </div>
       <div class="rtr-modal-body">
 
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span class="scard-title">Account</span>
+            <span class="scard-title"><!--es:Cuenta-->Account</span>
           </div>
           <div class="scard-body">
-            <label class="sform-label">Signed in as</label>
+            <label class="sform-label"><!--es:Se%20registr%C3%B3%20como-->Signed in as</label>
             <div id="acct_username" style="font-size:.9rem;font-weight:600;padding:.25rem 0"></div>
             <p style="font-size:.72rem;color:var(--text-muted);margin:.35rem 0 0">
-              Your username is managed by an administrator.
+              <!--es:Su%20nombre%20de%20usuario%20es%20gestionado%20por%20un%20administrador.-->Your username is managed by an administrator.
             </p>
             <!-- The same preference as Settings → Appearance, mirrored here
                  because Settings is unreachable without manageSettings or
@@ -497,7 +497,7 @@
             <hr style="border:none;border-top:1px solid var(--border);margin:.85rem 0">
             <div class="ff-grid ff-one">
               <div class="ff">
-                <label class="sform-label" for="acctNavGrouped">Group the sidebar into categories</label>
+                <label class="sform-label" for="acctNavGrouped"><!--es:Agrupar%20el%20men%C3%BA%20lateral%20por%20categor%C3%ADas-->Group the sidebar into categories</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="acctNavGrouped" class="nav-grouped-input"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
                 <div class="ff-help"></div>
               </div>
@@ -508,41 +508,41 @@
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span class="scard-title">Change Password</span>
+            <span class="scard-title"><!--es:Cambiar%20contrase%C3%B1a-->Change Password</span>
           </div>
           <div class="scard-body">
             <!-- Collapsed by default. Changing a password is a rare, deliberate
                  act, and three empty password boxes sitting open every time the
                  modal is opened read as something that needs doing. -->
             <div style="display:flex;align-items:center;gap:.7rem" id="acct_pwPrompt">
-              <button id="acct_pwToggleBtn" class="sbtn sbtn-ghost" type="button">Change Password</button>
-              <span style="font-size:.72rem;color:var(--text-muted)">You will need your current password.</span>
+              <button id="acct_pwToggleBtn" class="sbtn sbtn-ghost" type="button"><!--es:Cambiar%20contrase%C3%B1a-->Change Password</button>
+              <span style="font-size:.72rem;color:var(--text-muted)"><!--es:Necesitar%C3%A1s%20tu%20contrase%C3%B1a%20actual.-->You will need your current password.</span>
             </div>
 
             <div id="acct_pwForm" style="display:none">
               <div class="ff-grid">
                 <div class="ff ff-full">
-                  <label class="sform-label" for="acct_currentPassword">Current Password</label>
+                  <label class="sform-label" for="acct_currentPassword"><!--es:Contrase%C3%B1a%20actual-->Current Password</label>
                   <input type="password" id="acct_currentPassword" class="sform-input" autocomplete="current-password">
                   <div class="ff-help"></div>
                 </div>
                 <div class="ff">
-                  <label class="sform-label" for="acct_newPassword">New Password</label>
+                  <label class="sform-label" for="acct_newPassword"><!--es:Nueva%20contrase%C3%B1a-->New Password</label>
                   <input type="password" id="acct_newPassword" class="sform-input" autocomplete="new-password">
                   <div class="ff-help"></div>
                 </div>
                 <div class="ff">
-                  <label class="sform-label" for="acct_confirmPassword">Confirm New Password</label>
+                  <label class="sform-label" for="acct_confirmPassword"><!--es:Confirme%20nueva%20contrase%C3%B1a-->Confirm New Password</label>
                   <input type="password" id="acct_confirmPassword" class="sform-input" autocomplete="new-password">
                   <div class="ff-help"></div>
                 </div>
               </div>
               <p style="font-size:.72rem;color:var(--text-muted);margin:0 0 .6rem">
-                Changing your password signs you out everywhere else. This device stays signed in.
+                <!--es:Cambiar%20tu%20contrase%C3%B1a%20te%20firma%20por%20todos%20lados.-->Changing your password signs you out everywhere else. This device stays signed in.
               </p>
               <div style="display:flex;align-items:center;gap:.7rem">
-                <button id="acct_pwSaveBtn" class="sbtn sbtn-primary" type="button">Update Password</button>
-                <button id="acct_pwCancelBtn" class="sbtn sbtn-ghost" type="button">Cancel</button>
+                <button id="acct_pwSaveBtn" class="sbtn sbtn-primary" type="button"><!--es:Actualizar%20contrase%C3%B1a-->Update Password</button>
+                <button id="acct_pwCancelBtn" class="sbtn sbtn-ghost" type="button"><!--es:Cancelar-->Cancel</button>
                 <span id="acct_pwResult" style="font-size:.75rem"></span>
               </div>
             </div>
@@ -562,12 +562,12 @@
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
-            <span class="scard-title">Active Sessions</span>
+            <span class="scard-title"><!--es:Per%C3%ADodos%20de%20sesiones%20activos-->Active Sessions</span>
           </div>
           <div class="scard-body">
             <div id="acct_sessionsBody"><span style="color:var(--text-muted);font-size:.78rem">Loading…</span></div>
             <div style="display:flex;align-items:center;gap:.7rem;margin-top:.7rem">
-              <button id="acct_signOutOthersBtn" class="sbtn sbtn-ghost" type="button">Sign Out Everywhere Else</button>
+              <button id="acct_signOutOthersBtn" class="sbtn sbtn-ghost" type="button"><!--es:Salgan%20por%20todos%20lados-->Sign Out Everywhere Else</button>
               <span id="acct_sessionsResult" style="font-size:.75rem"></span>
             </div>
           </div>
@@ -592,7 +592,7 @@
       </div>
       <div class="rtr-modal-footer">
         <span id="acct_version" style="font-size:.72rem;color:var(--text-muted);margin-right:auto"></span>
-        <button id="acct_signOutBtn" class="sbtn sbtn-outline" type="button">Sign Out</button>
+        <button id="acct_signOutBtn" class="sbtn sbtn-outline" type="button"><!--es:Cerrar%20sesi%C3%B3n-->Sign Out</button>
       </div>
     </div>
   </div>
@@ -603,17 +603,17 @@
   <div class="rtr-modal-bg" id="devTypeBg" role="dialog" aria-modal="true" aria-labelledby="devTypeTitle">
     <div class="rtr-modal dtype-modal">
       <div class="rtr-modal-hdr">
-        <span class="rtr-modal-title" id="devTypeTitle">Add a device</span>
+        <span class="rtr-modal-title" id="devTypeTitle"><!--es:A%C3%B1adir%20un%20dispositivo-->Add a device</span>
         <button class="rtr-modal-close" id="devTypeCloseBtn" type="button">&#10005;</button>
       </div>
       <div class="rtr-modal-body">
         <button type="button" class="dtype-opt" data-devtype="routeros">
           <span class="dtype-name">RouterOS router</span>
-          <span class="dtype-help">A router, CAP or CRS running RouterOS, read over its API.</span>
+          <span class="dtype-help"><!--es:MikroDash%20consulta%20por%20API%20los%20routers%2C%20CAP%20y%20CRS%20con%20RouterOS.-->A router, CAP or CRS running RouterOS, read over its API.</span>
         </button>
         <button type="button" class="dtype-opt" data-devtype="swos">
-          <span class="dtype-name">SwOS switch <span class="pill pill-warn">Preview</span></span>
-          <span class="dtype-help">A switch running SwOS or SwOS Lite, read through its web page. Monitoring only.</span>
+          <span class="dtype-name">SwOS switch <span class="pill pill-warn"><!--es:Vista%20previa-->Preview</span></span>
+          <span class="dtype-help"><!--es:Un%20interruptor%20que%20ejecuta%20SwOS%20o%20SwOS%20Lite%2C%20lee%20a%20trav%C3%A9s%20de%20su%20p%C3%A1gina%20web.%20S%C3%B3lo%20monitoreo.-->A switch running SwOS or SwOS Lite, read through its web page. Monitoring only.</span>
         </button>
       </div>
     </div>
@@ -628,59 +628,59 @@
       </div>
       <div class="rtr-modal-body">
         <input type="hidden" id="swModalId">
-        <div class="sw-preview"><span class="pill pill-warn">Preview</span> Monitoring only: MikroDash reads the switch's own web page and never changes anything on it. SwOS has one admin login, so that is what MikroDash stores, sealed the way a router's password is. Keep the switch's management on a trusted network or VLAN.</div>
+        <div class="sw-preview"><span class="pill pill-warn"><!--es:Vista%20previa-->Preview</span> <!--es:MikroDash%20consulta%20el%20panel%20web%20de%20SwOS%20en%20modo%20de%20solo%20lectura%20y%20cifra%20la%20contrase%C3%B1a%20del%20administrador%20al%20guardarla.%20Mant%C3%A9n%20la%20administraci%C3%B3n%20del%20conmutador%20en%20una%20red%20o%20VLAN%20de%20confianza.-->Monitoring only: MikroDash reads the switch's own web page and never changes anything on it. SwOS has one admin login, so that is what MikroDash stores, sealed the way a router's password is. Keep the switch's management on a trusted network or VLAN.</div>
         <div class="rtr-sec">Switch</div>
         <div class="ff-grid">
           <div class="ff ff-full">
-            <label class="sform-label" for="swModalLabel">Display Name</label>
-            <input class="sform-input" id="swModalLabel" type="text" placeholder="e.g. Core switch">
+            <label class="sform-label" for="swModalLabel"><!--es:Nombre%20visible-->Display Name</label>
+            <input class="sform-input" id="swModalLabel" type="text" placeholder="e.g. Core switch" data-es-placeholder="por ejemplo, interruptor básico">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="swModalHost">Address</label>
+            <label class="sform-label" for="swModalHost"><!--es:Direcci%C3%B3n-->Address</label>
             <input class="sform-input" id="swModalHost" type="text" placeholder="192.168.88.1" autocomplete="off">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="swModalScheme">Web page</label>
+            <label class="sform-label" for="swModalScheme"><!--es:P%C3%A1gina%20web-->Web page</label>
             <select class="sform-input" id="swModalScheme"><option value="http">HTTP</option><option value="https">HTTPS</option></select>
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="swModalPort">Port</label>
+            <label class="sform-label" for="swModalPort"><!--es:Puerto-->Port</label>
             <input class="sform-input" id="swModalPort" type="number" min="1" max="65535" placeholder="80">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="swModalUser">Username</label>
+            <label class="sform-label" for="swModalUser"><!--es:Usuario-->Username</label>
             <input class="sform-input" id="swModalUser" type="text" value="admin" autocomplete="off">
             <div class="ff-help"></div>
           </div>
           <div class="ff ff-full">
-            <label class="sform-label" for="swModalPass">Password</label>
+            <label class="sform-label" for="swModalPass"><!--es:Contrase%C3%B1a-->Password</label>
             <input class="sform-input" id="swModalPass" type="password" autocomplete="new-password">
             <div class="ff-help" id="swModalPassHelp"></div>
           </div>
         </div>
-        <div class="rtr-sec">Monitoring</div>
+        <div class="rtr-sec"><!--es:Supervisi%C3%B3n-->Monitoring</div>
         <div class="ff-grid ff-one">
           <div class="ff">
-            <label class="sform-label" for="swModalAlerts">Alert Monitoring</label>
+            <label class="sform-label" for="swModalAlerts"><!--es:Vigilancia%20de%20alerta-->Alert Monitoring</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="swModalAlerts"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">Alert when the switch goes offline or a port goes down.</div>
+            <div class="ff-help"><!--es:Alerta%20cuando%20el%20interruptor%20se%20apaga%20o%20un%20puerto%20se%20baja.-->Alert when the switch goes offline or a port goes down.</div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="swModalReporting">Reporting</label>
+            <label class="sform-label" for="swModalReporting"><!--es:Presentaci%C3%B3n%20de%20informes-->Reporting</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="swModalReporting"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">Record each port's traffic and the switch's uptime so they appear in Reports.</div>
+            <div class="ff-help"><!--es:Registre%20el%20tr%C3%A1fico%20de%20cada%20puerto%20y%20el%20tiempo%20de%20funcionamiento%20del%20interruptor%20para%20que%20aparezcan%20en%20Informes.-->Record each port's traffic and the switch's uptime so they appear in Reports.</div>
           </div>
         </div>
         <div class="sw-result" id="swModalResult" role="status"></div>
       </div>
       <div class="rtr-modal-footer">
-        <button class="sbtn sbtn-ghost" id="swModalTestBtn" type="button">Test Connection</button>
-        <button class="sbtn sbtn-ghost" id="swModalCancelBtn" type="button">Cancel</button>
-        <button class="sbtn sbtn-primary" id="swModalSaveBtn" type="button">Save</button>
+        <button class="sbtn sbtn-ghost" id="swModalTestBtn" type="button"><!--es:Probar%20conexi%C3%B3n-->Test Connection</button>
+        <button class="sbtn sbtn-ghost" id="swModalCancelBtn" type="button"><!--es:Cancelar-->Cancel</button>
+        <button class="sbtn sbtn-primary" id="swModalSaveBtn" type="button"><!--es:Guardar-->Save</button>
       </div>
     </div>
   </div>
@@ -688,7 +688,7 @@
   <div class="rtr-modal-bg" id="rtrModalBg">
     <div class="rtr-modal">
       <div class="rtr-modal-hdr">
-        <span class="rtr-modal-title" id="rtrModalTitle">Add Device</span>
+        <span class="rtr-modal-title" id="rtrModalTitle"><!--es:Agregar%20dispositivo-->Add Device</span>
         <button class="rtr-modal-close" id="rtrModalCloseBtn">&#10005;</button>
       </div>
       <div class="rtr-modal-body">
@@ -696,10 +696,10 @@
         <input type="hidden" id="rtrModalMode" value="stream">
         <div class="rtr-modal-col">
 
-        <div class="rtr-sec">Device</div>
+        <div class="rtr-sec"><!--es:Dispositivo-->Device</div>
         <div class="ff-grid">
           <div class="ff ff-full">
-            <label class="sform-label" for="rtrModalLabel">Display Name</label>
+            <label class="sform-label" for="rtrModalLabel"><!--es:Nombre%20visible-->Display Name</label>
             <input class="sform-input" id="rtrModalLabel" type="text" placeholder="e.g. Office Router">
             <div class="ff-help"></div>
           </div>
@@ -712,7 +712,7 @@
           <!-- The device's own name (System Identity), written to the device, not
                to MikroDash. Shown only when editing a device MikroDash can reach. -->
           <div class="ff" id="rtrModalIdentityWrap" style="display:none">
-            <label class="sform-label" for="rtrModalIdentity">Device identity</label>
+            <label class="sform-label" for="rtrModalIdentity"><!--es:Identidad%20del%20dispositivo-->Device identity</label>
             <input class="sform-input" id="rtrModalIdentity" type="text" maxlength="255" placeholder="MikroTik" disabled>
             <div class="ff-help" id="rtrModalIdentityHint"></div>
           </div>
@@ -726,7 +726,7 @@
           </div>
         </div>
 
-        <div class="rtr-sec">Connection</div>
+        <div class="rtr-sec"><!--es:Conexi%C3%B3n-->Connection</div>
         <div class="ff-grid">
           <div class="ff">
             <label class="sform-label" for="rtrModalHost">Host / IP</label>
@@ -734,7 +734,7 @@
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalPort">API Port</label>
+            <label class="sform-label" for="rtrModalPort"><!--es:Puerto%20de%20la%20API-->API Port</label>
             <input class="sform-input" id="rtrModalPort" type="number" min="1" max="65535" value="8729" placeholder="8729">
             <div class="ff-help"></div>
           </div>
@@ -743,13 +743,13 @@
           profile. Change its password, or give it a login of its own, in Config Management &rarr; Credentials.</p>
         <div class="ff-grid" id="rtrModalCredRow">
           <div class="ff">
-            <label class="sform-label" for="rtrModalUser">Username</label>
+            <label class="sform-label" for="rtrModalUser"><!--es:Usuario-->Username</label>
             <input class="sform-input" id="rtrModalUser" type="text" placeholder="admin">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalPass">Password</label>
-            <input class="sform-input" id="rtrModalPass" type="password" placeholder="leave blank to keep current" autocomplete="new-password">
+            <label class="sform-label" for="rtrModalPass"><!--es:Contrase%C3%B1a-->Password</label>
+            <input class="sform-input" id="rtrModalPass" type="password" placeholder="leave blank to keep current" autocomplete="new-password" data-es-placeholder="dejar en blanco para mantener la corriente">
             <div class="ff-help"></div>
           </div>
         </div>
@@ -757,7 +757,7 @@
           <div class="ff" id="rtrStogTls">
             <label class="sform-label" for="rtrModalTls">Use TLS</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalTls" checked><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">TLS uses port 8729 (API-SSL, recommended). Plain uses port 8728 (API, unencrypted).</div>
+            <div class="ff-help"><!--es:TLS%20utiliza%20puerto%208729%20%28API%2DSSL%2C%20recomendado%29.%20Plain%20utiliza%20puerto%208728%20%28API%2C%20no%20cifrado%29.-->TLS uses port 8729 (API-SSL, recommended). Plain uses port 8728 (API, unencrypted).</div>
           </div>
           <div class="ff">
             <label class="sform-label" for="rtrModalTlsInsecure">Allow self-signed cert</label>
@@ -770,19 +770,19 @@
              only thing it can do for one that is, is generate two more keys.
              router-modal.ts sets the display. -->
         <div id="rtrApiSslWrap" style="display:none">
-          <button type="button" class="sbtn sbtn-outline" id="rtrApiSslBtn">Auto Switch to API-SSL</button>
+          <button type="button" class="sbtn sbtn-outline" id="rtrApiSslBtn"><!--es:Interruptor%20autom%C3%A1tico%20a%20API%2DSSL-->Auto Switch to API-SSL</button>
         </div>
 
         <!-- Collection (#105). Delivery only: every collector runs, gated by who is
              watching and by dormancy, so there is nothing per collector to switch
              off. Poll exists for small routers where persistent streams strain. -->
-        <div class="rtr-sec">Collection</div>
+        <div class="rtr-sec"><!--es:Recopilaci%C3%B3n-->Collection</div>
         <div class="ff-grid ff-one">
           <div class="ff">
-            <label class="sform-label">Mode</label>
+            <label class="sform-label"><!--es:Modo-->Mode</label>
             <div class="poll-profile-row ff-row" id="rtrModalModeWrap">
-              <button type="button" class="poll-profile-btn active" data-mode="stream">Stream</button>
-              <button type="button" class="poll-profile-btn" data-mode="poll">Poll</button>
+              <button type="button" class="poll-profile-btn active" data-mode="stream"><!--es:En%20tiempo%20real-->Stream</button>
+              <button type="button" class="poll-profile-btn" data-mode="poll"><!--es:Sondeo%20peri%C3%B3dico-->Poll</button>
             </div>
             <div class="ff-help">Poll suits lower-end hardware: it replaces persistent API streams with periodic requests,
               which is what actually strains a small router. Logs and the traffic graph always stream -
@@ -792,7 +792,7 @@
 
         </div><div class="rtr-modal-col">
 
-        <div class="rtr-sec">Location</div>
+        <div class="rtr-sec"><!--es:Ubicaci%C3%B3n-->Location</div>
         <div class="ff-grid ff-one">
           <!-- MEMBERSHIP IS NOT EDITED HERE. Which sites a device belongs to is
                an authorization decision - it changes who can reach the device -
@@ -802,11 +802,11 @@
                coordinates of its own, so it offers exactly those and nothing
                else. Saving reorders that list; it never adds or removes. -->
           <div class="ff">
-            <label class="sform-label" for="rtrModalPrimarySite">Primary site</label>
-            <select class="sform-input" id="rtrModalPrimarySite" aria-label="Primary site, used for the map location">
-              <option value="">- No site -</option>
+            <label class="sform-label" for="rtrModalPrimarySite"><!--es:Sitio%20primario-->Primary site</label>
+            <select class="sform-input" id="rtrModalPrimarySite" aria-label="Primary site, used for the map location" data-es-aria-label="Sitio principal, utilizado para la ubicación del mapa">
+              <option value=""><!--es:%2D%20No%20hay%20sitio%20%2D-->- No site -</option>
             </select>
-            <div class="ff-help">Decides where this device is drawn on the map when it has no location of its own. To change which sites it belongs to, use Settings → Access Management → Sites.</div>
+            <div class="ff-help"><!--es:Decide%20d%C3%B3nde%20se%20dibuja%20este%20dispositivo%20en%20el%20mapa%20cuando%20no%20tiene%20ubicaci%C3%B3n%20propia.%20Para%20cambiar%20a%20qu%C3%A9%20sitios%20pertenece%2C%20utilice%20Ajustes%20%E2%86%92%20Gesti%C3%B3n%20de%20acceso%20%E2%86%92%20Sitios.-->Decides where this device is drawn on the map when it has no location of its own. To change which sites it belongs to, use Settings → Access Management → Sites.</div>
           </div>
           <!-- Location (issue #96). Deliberately a search, not two number boxes:
                coordinates are derived from the town, never typed. Left blank the
@@ -814,7 +814,7 @@
                currently resolves to. The suggestion list is absolutely placed, so
                it is not a grid row of the field. -->
           <div class="ff cpick" id="rtrModalGeoWrap">
-            <label class="sform-label" for="rtrModalGeo">Location</label>
+            <label class="sform-label" for="rtrModalGeo"><!--es:Ubicaci%C3%B3n-->Location</label>
             <div class="cpick-row">
               <input class="sform-input" id="rtrModalGeo" type="text" role="combobox"
                      aria-expanded="false" aria-autocomplete="list" aria-controls="rtrModalGeoList"
@@ -830,19 +830,19 @@
         <div class="rtr-sec">Network</div>
         <div class="ff-grid">
           <div class="ff">
-            <label class="sform-label" for="rtrModalIf">Default WAN Interface</label>
+            <label class="sform-label" for="rtrModalIf"><!--es:Interfaz%20WAN%20predeterminada-->Default WAN Interface</label>
             <input class="sform-input" id="rtrModalIf" type="text" placeholder="ether1">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalPing">Ping Target</label>
+            <label class="sform-label" for="rtrModalPing"><!--es:Destino%20del%20ping-->Ping Target</label>
             <input class="sform-input" id="rtrModalPing" type="text" placeholder="1.1.1.1">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalBwDown">Download capacity</label>
+            <label class="sform-label" for="rtrModalBwDown"><!--es:Capacidad%20de%20descarga-->Download capacity</label>
             <div class="ff-row">
-              <input class="sform-input" id="rtrModalBwDown" type="number" min="1" step="1" value="1" aria-label="Download capacity, Mbps">
+              <input class="sform-input" id="rtrModalBwDown" type="number" min="1" step="1" value="1" aria-label="Download capacity, Mbps" data-es-aria-label="Capacidad de descarga, Mbps">
               <input type="hidden" id="rtrModalBwDownUnit" value="gbps">
               <div class="bw-unit-toggle" data-unit-for="rtrModalBwDownUnit">
                 <button type="button" class="bw-unit-btn active" data-val="gbps">Gbps</button>
@@ -852,9 +852,9 @@
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalBwUp">Upload capacity</label>
+            <label class="sform-label" for="rtrModalBwUp"><!--es:Capacidad%20de%20carga-->Upload capacity</label>
             <div class="ff-row">
-              <input class="sform-input" id="rtrModalBwUp" type="number" min="1" step="1" value="1" aria-label="Upload capacity, Mbps">
+              <input class="sform-input" id="rtrModalBwUp" type="number" min="1" step="1" value="1" aria-label="Upload capacity, Mbps" data-es-aria-label="Capacidad de carga, Mbps">
               <input type="hidden" id="rtrModalBwUpUnit" value="gbps">
               <div class="bw-unit-toggle" data-unit-for="rtrModalBwUpUnit">
                 <button type="button" class="bw-unit-btn active" data-val="gbps">Gbps</button>
@@ -865,22 +865,22 @@
           </div>
         </div>
 
-        <div class="rtr-sec">Monitoring</div>
+        <div class="rtr-sec"><!--es:Supervisi%C3%B3n-->Monitoring</div>
         <div class="ff-grid ff-one">
           <div class="ff">
-            <label class="sform-label" for="rtrModalAlertsEnabled">Alert Monitoring</label>
+            <label class="sform-label" for="rtrModalAlertsEnabled"><!--es:Vigilancia%20de%20alerta-->Alert Monitoring</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalAlertsEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">Open a background connection for push alerts even when this router is not the active view.</div>
+            <div class="ff-help"><!--es:Mantiene%20una%20conexi%C3%B3n%20en%20segundo%20plano%20para%20recibir%20alertas%20de%20este%20router%20aunque%20est%C3%A9s%20viendo%20otro%20dispositivo.-->Open a background connection for push alerts even when this router is not the active view.</div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalReportingEnabled">Reporting</label>
+            <label class="sform-label" for="rtrModalReportingEnabled"><!--es:Presentaci%C3%B3n%20de%20informes-->Reporting</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalReportingEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">Record traffic, bandwidth, ping, uptime and app usage history for this device so it appears in Reports and on the Apps Usage page's 24 hours, 7 days and 30 days. Recording app usage reads this router's connections continuously and its DNS cache once a minute. Off means nothing is written to disk for it - alerts still notify, but leave no history.</div>
+            <div class="ff-help"><!--es:Guarda%20el%20tr%C3%A1fico%2C%20el%20ancho%20de%20banda%2C%20el%20ping%2C%20el%20tiempo%20de%20actividad%20y%20el%20uso%20de%20aplicaciones%20de%20este%20dispositivo%20para%20los%20informes%20y%20las%20vistas%20de%2024%20horas%2C%207%20d%C3%ADas%20y%2030%20d%C3%ADas.%20El%20registro%20de%20aplicaciones%20consulta%20las%20conexiones%20y%20la%20cach%C3%A9%20DNS%20del%20router%20una%20vez%20por%20minuto.%20Si%20desactivas%20esta%20opci%C3%B3n%2C%20seguir%C3%A1s%20recibiendo%20alertas%2C%20pero%20el%20dispositivo%20no%20acumular%C3%A1%20historial%20en%20disco.-->Record traffic, bandwidth, ping, uptime and app usage history for this device so it appears in Reports and on the Apps Usage page's 24 hours, 7 days and 30 days. Recording app usage reads this router's connections continuously and its DNS cache once a minute. Off means nothing is written to disk for it - alerts still notify, but leave no history.</div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalDownThresh">Offline threshold, seconds</label>
+            <label class="sform-label" for="rtrModalDownThresh"><!--es:Umbral%20sin%20conexi%C3%B3n%2C%20segundos-->Offline threshold, seconds</label>
             <input class="sform-input" id="rtrModalDownThresh" type="number" min="0" max="300" step="1" value="30">
-            <div class="ff-help">Status badge and alerts only change after the router has been unreachable for this long. It also debounces High CPU and Ping Loss alerts: a reading must stay high this long before it alerts, and back to normal this long before it recovers. Set to 0 to react immediately.</div>
+            <div class="ff-help"><!--es:El%20indicador%20y%20las%20alertas%20de%20desconexi%C3%B3n%20cambian%20cuando%20el%20router%20lleva%20este%20tiempo%20sin%20responder.%20Las%20alertas%20de%20CPU%20alta%20y%20p%C3%A9rdida%20de%20paquetes%20usan%20el%20mismo%20intervalo%20antes%20de%20activarse%20y%20al%20volver%20a%20la%20normalidad.%20Usa%200%20para%20reaccionar%20de%20inmediato.-->Status badge and alerts only change after the router has been unreachable for this long. It also debounces High CPU and Ping Loss alerts: a reading must stay high this long before it alerts, and back to normal this long before it recovers. Set to 0 to react immediately.</div>
           </div>
         </div>
 
@@ -888,9 +888,9 @@
       </div>
       <div class="rtr-modal-footer">
         <span id="rtrTestResult" class="rtr-test-result" style="display:none"></span>
-        <button class="sbtn sbtn-ghost" id="rtrModalTestBtn">Test Connection</button>
-        <button class="sbtn sbtn-ghost" id="rtrModalCancelBtn">Cancel</button>
-        <button class="sbtn sbtn-primary" id="rtrModalSaveBtn">Save</button>
+        <button class="sbtn sbtn-ghost" id="rtrModalTestBtn"><!--es:Probar%20conexi%C3%B3n-->Test Connection</button>
+        <button class="sbtn sbtn-ghost" id="rtrModalCancelBtn"><!--es:Cancelar-->Cancel</button>
+        <button class="sbtn sbtn-primary" id="rtrModalSaveBtn"><!--es:Guardar-->Save</button>
       </div>
     </div>
   </div>
@@ -901,14 +901,14 @@
       <div style="width:100%;max-width:520px;">
         <div style="text-align:center;margin-bottom:2rem;">
           <div style="font-size:2rem;font-weight:700;color:var(--text-main);letter-spacing:-.02em;margin-bottom:.4rem;">MikroDash</div>
-          <div style="font-size:.95rem;color:var(--text-muted);">Add your MikroTik router to get started</div>
+          <div style="font-size:.95rem;color:var(--text-muted);"><!--es:Agrega%20tu%20router%20MikroTik%20para%20empezar-->Add your MikroTik router to get started</div>
         </div>
         <div class="card" style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.5rem;">
           <div id="setupError" style="display:none;background:rgb(from var(--accent-err) r g b / .12);border:1px solid rgb(from var(--accent-err) r g b / .35);border-radius:6px;padding:.6rem .9rem;margin-bottom:1rem;font-size:.8rem;color:var(--accent-err);"></div>
           <!-- The same fields as the router dialog's Connection section, in the same shape. -->
           <div class="ff-grid setup-fields">
             <div class="ff ff-full">
-              <label class="sform-label" for="setupLabel">Display Name</label>
+              <label class="sform-label" for="setupLabel"><!--es:Nombre%20visible-->Display Name</label>
               <input class="sform-input" id="setupLabel" type="text" placeholder="e.g. Home Router">
               <div class="ff-help">Optional.</div>
             </div>
@@ -918,34 +918,34 @@
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="setupPort">API Port</label>
-              <input class="sform-input" id="setupPort" type="number" min="1" max="65535" value="8729" aria-label="RouterOS API port">
+              <label class="sform-label" for="setupPort"><!--es:Puerto%20de%20la%20API-->API Port</label>
+              <input class="sform-input" id="setupPort" type="number" min="1" max="65535" value="8729" aria-label="RouterOS API port" data-es-aria-label="Puerto de la API RouterOS">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="setupUser">Username</label>
-              <input class="sform-input" id="setupUser" type="text" value="admin" autocomplete="off" aria-label="RouterOS username">
+              <label class="sform-label" for="setupUser"><!--es:Usuario-->Username</label>
+              <input class="sform-input" id="setupUser" type="text" value="admin" autocomplete="off" aria-label="RouterOS username" data-es-aria-label="Nombre de usuario de RouterOS">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="setupPass">Password</label>
-              <input class="sform-input" id="setupPass" aria-label="RouterOS password" type="password" placeholder="" autocomplete="new-password">
+              <label class="sform-label" for="setupPass"><!--es:Contrase%C3%B1a-->Password</label>
+              <input class="sform-input" id="setupPass" aria-label="RouterOS password" type="password" placeholder="" autocomplete="new-password" data-es-aria-label="Contraseña RouterOS">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="setupIf">Default WAN Interface</label>
+              <label class="sform-label" for="setupIf"><!--es:Interfaz%20WAN%20predeterminada-->Default WAN Interface</label>
               <input class="sform-input" id="setupIf" type="text" value="ether1" placeholder="ether1">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="setupPing">Ping Target</label>
+              <label class="sform-label" for="setupPing"><!--es:Destino%20del%20ping-->Ping Target</label>
               <input class="sform-input" id="setupPing" type="text" value="1.1.1.1" placeholder="1.1.1.1">
               <div class="ff-help"></div>
             </div>
             <div class="ff" id="setupStogTls">
               <label class="sform-label" for="setupTls">Use TLS</label>
               <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="setupTls" checked><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-              <div class="ff-help">TLS uses port 8729 (API-SSL, recommended). Plain uses port 8728 (API, unencrypted).</div>
+              <div class="ff-help"><!--es:TLS%20utiliza%20puerto%208729%20%28API%2DSSL%2C%20recomendado%29.%20Plain%20utiliza%20puerto%208728%20%28API%2C%20no%20cifrado%29.-->TLS uses port 8729 (API-SSL, recommended). Plain uses port 8728 (API, unencrypted).</div>
             </div>
             <div class="ff">
               <label class="sform-label" for="setupTlsInsecure">Allow self-signed cert</label>
@@ -955,7 +955,7 @@
           </div>
           <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
             <span id="setupTestResult" style="flex:1;font-size:.78rem;min-width:0;"></span>
-            <button class="sbtn sbtn-ghost" id="setupTestBtn" type="button">Test Connection</button>
+            <button class="sbtn sbtn-ghost" id="setupTestBtn" type="button"><!--es:Probar%20conexi%C3%B3n-->Test Connection</button>
             <button class="sbtn sbtn-primary" id="setupSaveBtn" type="button">Connect</button>
           </div>
         </div>
@@ -989,13 +989,13 @@
   <div class="rtr-modal-bg nchan-iface-modal" id="nchanIfaceModal">
    <div class="rtr-modal" style="max-width:22rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title">Interface types</span>
-      <button class="rtr-modal-close" data-modal-close="nchanIfaceModal" aria-label="Close">&#10005;</button>
+      <span class="rtr-modal-title"><!--es:Tipos%20de%20interfaz-->Interface types</span>
+      <button class="rtr-modal-close" data-modal-close="nchanIfaceModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
     </div>
     <div class="rtr-modal-body">
       <div class="ff-grid ff-one">
         <div class="ff">
-          <label class="sform-label" for="nchanIfaceList">Interface types</label>
+          <label class="sform-label" for="nchanIfaceList"><!--es:Tipos%20de%20interfaz-->Interface types</label>
           <div id="nchanIfaceList" class="ff-multi"></div>
           <div class="ff-help">Which kinds of interface this channel is told about when one goes up
             or down. Everything is covered until you choose.</div>
@@ -1011,8 +1011,8 @@
   <div class="rtr-modal-bg" id="notifChanModal">
    <div class="rtr-modal" style="max-width:38rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title" id="nchanTitle">Add notification channel</span>
-      <button class="rtr-modal-close" data-modal-close="notifChanModal" aria-label="Close">&#10005;</button>
+      <span class="rtr-modal-title" id="nchanTitle"><!--es:A%C3%B1ada%20el%20canal%20de%20notificaci%C3%B3n-->Add notification channel</span>
+      <button class="rtr-modal-close" data-modal-close="notifChanModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
     </div>
     <div class="rtr-modal-body">
       <div class="modal-tabs">
@@ -1038,12 +1038,12 @@
         <div class="modal-panel active" data-modalpanel="channel">
           <div class="ff-grid">
             <div class="ff">
-              <label class="sform-label" for="nchanName">Name <span class="ff-req">*</span></label>
-              <input class="sform-input" id="nchanName" placeholder="My notification channel">
+              <label class="sform-label" for="nchanName"><!--es:Nombre-->Name <span class="ff-req">*</span></label>
+              <input class="sform-input" id="nchanName" placeholder="My notification channel" data-es-placeholder="Mi canal de notificación">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="nchanKind">Type</label>
+              <label class="sform-label" for="nchanKind"><!--es:Tipo-->Type</label>
               <select class="sform-input" id="nchanKind">
                 <option value="webhook">Webhooks</option>
                 <option value="smtp">SMTP (Email)</option>
@@ -1056,7 +1056,7 @@
           <div id="nchanWebhookBody">
             <div class="ff-grid">
               <div class="ff ff-full">
-                <label class="sform-label" for="nchanUrls">Webhook URLs, one per line <span class="ff-req">*</span></label>
+                <label class="sform-label" for="nchanUrls"><!--es:URLs%20Webhook%2C%20una%20por%20l%C3%ADnea-->Webhook URLs, one per line <span class="ff-req">*</span></label>
                 <textarea class="sform-input" id="nchanUrls" rows="6" spellcheck="false"
                   placeholder="tgram://bot_token/chat_id&#10;discord://webhook_id/webhook_token&#10;ntfys://ntfy.sh/my-topic&#10;gotify://host/app-token"></textarea>
                 <div class="ff-help" id="nchanSchemes"></div>
@@ -1088,27 +1088,27 @@
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpPort">Port</label>
+                <label class="sform-label" for="nchanSmtpPort"><!--es:Puerto-->Port</label>
                 <input class="sform-input" id="nchanSmtpPort" placeholder="587">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpSecure">Implicit TLS</label>
+                <label class="sform-label" for="nchanSmtpSecure"><!--es:TLS%20impl%C3%ADcita-->Implicit TLS</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="nchanSmtpSecure"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpFrom">From address</label>
+                <label class="sform-label" for="nchanSmtpFrom"><!--es:Desde%20la%20direcci%C3%B3n-->From address</label>
                 <input class="sform-input" id="nchanSmtpFrom" placeholder="alerts@example.com">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpUser">Username</label>
+                <label class="sform-label" for="nchanSmtpUser"><!--es:Usuario-->Username</label>
                 <input class="sform-input" id="nchanSmtpUser" autocomplete="off" placeholder="user@example.com">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpPass">Password</label>
+                <label class="sform-label" for="nchanSmtpPass"><!--es:Contrase%C3%B1a-->Password</label>
                 <input class="sform-input" id="nchanSmtpPass" type="password" autocomplete="new-password">
                 <div class="ff-help"></div>
               </div>
@@ -1141,7 +1141,7 @@
                channel is in use. -->
           <div class="ff-grid">
             <div class="ff">
-              <label class="sform-label" for="nchanCooldown">Repeat no more than once every</label>
+              <label class="sform-label" for="nchanCooldown"><!--es:Repetir%20no%20m%C3%A1s%20de%20una%20vez%20cada%20uno-->Repeat no more than once every</label>
               <div class="ff-row">
                 <input class="sform-input" type="range" id="nchanCooldown" min="10" max="600" step="10" aria-label="Cooldown, seconds">
                 <span id="nchanCooldownVal" style="font-family:var(--font-mono);font-size:.75rem;min-width:3.2rem;text-align:right;color:var(--text-main)">60 s</span>
@@ -1174,7 +1174,7 @@
             <div class="ff ff-full">
               <label class="sform-label">Devices</label>
               <div id="nchanRouters" class="dp"></div>
-              <div class="ff-help">Which routers this channel is told about. No selection means every router, now and in future.</div>
+              <div class="ff-help"><!--es:No%20hay%20selecci%C3%B3n%20significa%20cada%20router%2C%20ahora%20y%20en%20el%20futuro.-->Which routers this channel is told about. No selection means every router, now and in future.</div>
             </div>
           </div>
         </div>
@@ -1185,8 +1185,8 @@
     <div class="rtr-modal-footer">
       <span id="nchanTestResult" class="rtr-test-result" style="display:none"></span>
       <button class="sbtn sbtn-ghost" id="nchanTestBtn">Test</button>
-      <button class="sbtn sbtn-ghost" data-modal-close="notifChanModal">Cancel</button>
-      <button class="sbtn sbtn-primary" id="nchanSaveBtn">Save</button>
+      <button class="sbtn sbtn-ghost" data-modal-close="notifChanModal"><!--es:Cancelar-->Cancel</button>
+      <button class="sbtn sbtn-primary" id="nchanSaveBtn"><!--es:Guardar-->Save</button>
     </div>
    </div>
   </div>
@@ -1194,13 +1194,13 @@
   <div class="rtr-modal-bg" id="rptSchedModal">
    <div class="rtr-modal pmodal" style="max-width:30rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title" id="rptSchedTitle">Scheduled report</span>
-      <button class="rtr-modal-close" data-modal-close="rptSchedModal" aria-label="Close">&#10005;</button>
+      <span class="rtr-modal-title" id="rptSchedTitle"><!--es:Informe%20programado-->Scheduled report</span>
+      <button class="rtr-modal-close" data-modal-close="rptSchedModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
     </div>
     <div class="rtr-modal-body">
       <div class="ff-grid">
         <div class="ff ff-full">
-          <label class="sform-label" for="rs_name">Name</label>
+          <label class="sform-label" for="rs_name"><!--es:Nombre-->Name</label>
           <input class="sform-input" id="rs_name" type="text" maxlength="80" placeholder="Monthly usage">
           <div class="ff-help"></div>
         </div>
@@ -1214,7 +1214,7 @@
           <div class="ff-help"></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="rs_hour">Send at</label>
+          <label class="sform-label" for="rs_hour"><!--es:Hora%20de%20env%C3%ADo-->Send at</label>
           <select class="sform-input" id="rs_hour"></select>
           <div class="ff-help"></div>
         </div>
@@ -1224,9 +1224,9 @@
           <div class="ff-help"></div>
         </div>
         <div class="ff" id="rs_ifaceWrap" style="display:none">
-          <label class="sform-label" for="rs_iface">Interface</label>
+          <label class="sform-label" for="rs_iface"><!--es:Interfaz-->Interface</label>
           <input class="sform-input" id="rs_iface" type="text" placeholder="ether1">
-          <div class="ff-help">Traffic and bandwidth reports cover one interface.</div>
+          <div class="ff-help"><!--es:Los%20informes%20de%20tr%C3%A1fico%20y%20ancho%20de%20banda%20cubren%20una%20interfaz.-->Traffic and bandwidth reports cover one interface.</div>
         </div>
         <!-- ── A CHANNEL, NOT A LIST OF ADDRESSES ───────────────────────────
              This was a textarea of recipients belonging to the schedule. Who
@@ -1237,7 +1237,7 @@
              routing one through a user's personal mail channel would hand them
              routers they were never granted. -->
         <div class="ff">
-          <label class="sform-label" for="rs_channel">Send through</label>
+          <label class="sform-label" for="rs_channel"><!--es:Enviar%20a%20trav%C3%A9s-->Send through</label>
           <select class="sform-input" id="rs_channel"></select>
           <div class="ff-help"></div>
         </div>
@@ -1250,8 +1250,8 @@
       <div class="login-error" id="rs_error" style="display:none;background:rgb(from var(--accent-err) r g b / .1);border:1px solid rgb(from var(--accent-err) r g b / .25);border-radius:6px;color:var(--accent-err);font-size:.78rem;padding:.45rem .65rem;margin-top:.6rem;text-align:center"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" data-modal-close="rptSchedModal">Cancel</button>
-      <button class="sbtn sbtn-primary" id="rs_save">Save</button>
+      <button class="sbtn sbtn-outline" data-modal-close="rptSchedModal"><!--es:Cancelar-->Cancel</button>
+      <button class="sbtn sbtn-primary" id="rs_save"><!--es:Guardar-->Save</button>
     </div>
    </div>
   </div>
@@ -1260,7 +1260,7 @@
    <div class="rtr-modal pmodal" style="max-width:1100px;width:96vw">
     <div class="rtr-modal-hdr">
       <span class="rtr-modal-title" id="bkDiffTitle">Changes</span>
-      <button class="rtr-modal-close" data-modal-close="bkDiffModal" aria-label="Close">&#10005;</button>
+      <button class="rtr-modal-close" data-modal-close="bkDiffModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
     </div>
     <div class="rtr-modal-body">
       <div id="bkDiffSummary" class="muted-note" style="margin-bottom:.5rem"></div>
@@ -1272,8 +1272,8 @@
   <div class="rtr-modal-bg" id="resModal">
    <div class="rtr-modal pmodal">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title" id="res_title">Add</span>
-      <button class="rtr-modal-close" data-modal-close="resModal" aria-label="Close">&#10005;</button>
+      <span class="rtr-modal-title" id="res_title"><!--es:A%C3%B1adir-->Add</span>
+      <button class="rtr-modal-close" data-modal-close="resModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
     </div>
     <div class="rtr-modal-body">
       <div id="res_fields"></div>
@@ -1288,12 +1288,12 @@
       <!-- #97 asks for a preview before apply. Collapsed by default: it is
            reassurance for the cautious, not a step everyone must read. -->
       <div style="margin-top:.7rem">
-        <button class="sbtn sbtn-ghost is-sm" id="res_previewBtn" type="button">Show command</button>
+        <button class="sbtn sbtn-ghost is-sm" id="res_previewBtn" type="button"><!--es:Mostrar%20comando-->Show command</button>
         <pre id="res_preview" style="display:none;margin:.5rem 0 0;padding:.5rem .6rem;background:rgb(from var(--text-muted) r g b / .09);border-radius:6px;font-size:.7rem;white-space:pre-wrap;word-break:break-all;color:var(--text-muted)"></pre>
       </div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-danger" id="res_delete" style="margin-right:auto;display:none">Delete</button>
+      <button class="sbtn sbtn-danger" id="res_delete" style="margin-right:auto;display:none"><!--es:Eliminar-->Delete</button>
       <!-- Start a NEW row from the one on screen. It only refills the form:
            nothing is written until Add is pressed, which is what makes it safe
            to offer beside Delete. -->
@@ -1304,8 +1304,8 @@
            action list the server sends, which it re-checks against a fresh
            read before acting on any of them. -->
       <span id="res_actions"></span>
-      <button class="sbtn sbtn-outline" data-modal-close="resModal">Cancel</button>
-      <button class="sbtn sbtn-primary" id="res_save">Save</button>
+      <button class="sbtn sbtn-outline" data-modal-close="resModal"><!--es:Cancelar-->Cancel</button>
+      <button class="sbtn sbtn-primary" id="res_save"><!--es:Guardar-->Save</button>
     </div>
    </div>
   </div>
@@ -1318,7 +1318,7 @@
    <div class="rtr-modal pmodal" style="max-width:26rem">
     <div class="rtr-modal-hdr">
       <span class="rtr-modal-title">Update RouterOS</span>
-      <button class="rtr-modal-close" data-modal-close="updModal" aria-label="Close">&#10005;</button>
+      <button class="rtr-modal-close" data-modal-close="updModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
     </div>
     <div class="rtr-modal-body">
       <div style="display:flex;align-items:center;justify-content:center;gap:.6rem;font-size:1.05rem;margin:.2rem 0 .1rem">
@@ -1332,15 +1332,15 @@
            warning is the consequence of that decision, not the input to it. -->
       <div class="upd-notes muted" id="upd_notes" aria-live="polite" tabindex="0"></div>
       <div style="background:rgb(from var(--accent-warn) r g b / .1);border:1px solid rgb(from var(--accent-warn) r g b / .3);border-radius:6px;font-size:.78rem;padding:.55rem .7rem;margin-bottom:.8rem;color:var(--text-main)">
-        The router downloads the packages and <strong>reboots immediately</strong>. Every connection through it drops for the duration.
+        <!--es:El%20router%20descargar%C3%A1%20los%20paquetes%20y-->The router downloads the packages and <strong><!--es:se%20reiniciar%C3%A1-->reboots immediately</strong>. Every connection through it drops for the duration.
       </div>
       <div class="upd-router">Router: <strong id="upd_router">-</strong></div>
       <div id="upd_pending" style="display:none;text-align:center;font-size:.76rem;color:var(--text-muted);margin-top:.7rem;line-height:1.5"></div>
       <div class="login-error" id="upd_error" style="display:none;background:rgb(from var(--accent-err) r g b / .1);border:1px solid rgb(from var(--accent-err) r g b / .25);border-radius:6px;color:var(--accent-err);font-size:.78rem;padding:.45rem .65rem;margin-top:.6rem;text-align:center"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="upd_cancel" data-modal-close="updModal">Cancel</button>
-      <button class="sbtn sbtn-primary" id="upd_go">Update &amp; Reboot</button>
+      <button class="sbtn sbtn-outline" id="upd_cancel" data-modal-close="updModal"><!--es:Cancelar-->Cancel</button>
+      <button class="sbtn sbtn-primary" id="upd_go"><!--es:Actualizar%20y%20reiniciar-->Update &amp; Reboot</button>
     </div>
    </div>
   </div>
@@ -1373,23 +1373,23 @@
            label/control/help shape of app.css's FORM FIELDS. -->
       <div class="ff-grid">
         <div class="ff">
-          <label class="sform-label" for="cpName">Name <span class="ff-req">*</span></label>
-          <input class="sform-input" id="cpName" type="text" placeholder="NOC read-only" autocomplete="off" maxlength="64">
+          <label class="sform-label" for="cpName"><!--es:Nombre-->Name <span class="ff-req">*</span></label>
+          <input class="sform-input" id="cpName" type="text" placeholder="NOC read-only" autocomplete="off" maxlength="64" data-es-placeholder="ONC de solo lectura">
           <div class="ff-help"></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="cpUser">RouterOS username <span class="ff-req">*</span></label>
+          <label class="sform-label" for="cpUser"><!--es:Nombre%20de%20usuario%20de%20RouterOS-->RouterOS username <span class="ff-req">*</span></label>
           <input class="sform-input" id="cpUser" type="text" placeholder="noc" autocomplete="off" maxlength="64" spellcheck="false">
           <div class="ff-help" id="cpUserNote">The account created on every linked router.
             It cannot be the account MikroDash signs in with.</div>
         </div>
         <div class="ff ff-full">
-          <label class="sform-label" for="cpDesc">Description</label>
-          <input class="sform-input" id="cpDesc" type="text" placeholder="What this account is for" autocomplete="off" maxlength="200">
+          <label class="sform-label" for="cpDesc"><!--es:Descripci%C3%B3n-->Description</label>
+          <input class="sform-input" id="cpDesc" type="text" placeholder="What this account is for" autocomplete="off" maxlength="200" data-es-placeholder="¿Qué es esta cuenta?">
           <div class="ff-help"></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="cpPass">Password</label>
+          <label class="sform-label" for="cpPass"><!--es:Contrase%C3%B1a-->Password</label>
           <input class="sform-input" id="cpPass" type="password" autocomplete="new-password">
           <div class="ff-help" id="cpPassNote">Required for a new profile. Leave blank when
             editing to keep the current password.</div>
@@ -1397,10 +1397,10 @@
         <div class="ff">
           <label class="sform-label" for="cpPerm">Start from</label>
           <select class="sform-input" id="cpPerm">
-            <option value="read">Read-only - view the configuration</option>
+            <option value="read"><!--es:S%C3%B3lo%20lectura%20%2D%20ver%20la%20configuraci%C3%B3n-->Read-only - view the configuration</option>
             <option value="write">Read-write - change it</option>
-            <option value="full">Full access - everything, including users</option>
-            <option value="">Nothing - choose each permission</option>
+            <option value="full"><!--es:Acceso%20completo%20%2D%20todo%2C%20incluyendo%20usuarios-->Full access - everything, including users</option>
+            <option value=""><!--es:Nada%20%2D%20elegir%20cada%20permiso-->Nothing - choose each permission</option>
           </select>
           <div class="ff-help" id="cpPermNote">A starting point. Every permission is
             yours to change, and the profile gets a RouterOS group of its own holding exactly what you tick - it
@@ -1409,19 +1409,19 @@
       </div>
       <div id="cpCustom" class="ff-grid">
         <div class="ff">
-          <label class="sform-label" for="cpGroup">Group name <span class="ff-req">*</span></label>
+          <label class="sform-label" for="cpGroup"><!--es:Nombre%20del%20grupo-->Group name <span class="ff-req">*</span></label>
           <input class="sform-input" id="cpGroup" type="text" placeholder="noc-readonly" autocomplete="off" maxlength="64" spellcheck="false">
           <div class="ff-help">Created on each linked router, and used by this profile
             alone. It cannot be renamed later: that would be a migration across every linked device, not an edit.</div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="cpDefault">Use this profile by default</label>
+          <label class="sform-label" for="cpDefault"><!--es:Utilice%20este%20perfil%20por%20defecto-->Use this profile by default</label>
           <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="cpDefault"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
           <div class="ff-help">Offered first when a device is provisioned. Only one profile can be the
             default, so turning this on clears it from whichever profile holds it now.</div>
         </div>
         <div class="ff ff-full">
-          <label class="sform-label" for="cpPolicies">Policies</label>
+          <label class="sform-label" for="cpPolicies"><!--es:Pol%C3%ADticas-->Policies</label>
           <div id="cpPolicies" class="ff-multi"></div>
           <div class="ff-help"></div>
         </div>
@@ -1429,8 +1429,8 @@
       <div id="cpError" class="rtr-note" style="display:none;color:var(--accent-err)"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="cpCancel">Cancel</button>
-      <button class="sbtn sbtn-primary" id="cpSave">Save</button>
+      <button class="sbtn sbtn-outline" id="cpCancel"><!--es:Cancelar-->Cancel</button>
+      <button class="sbtn sbtn-primary" id="cpSave"><!--es:Guardar-->Save</button>
     </div>
    </div>
   </div>
@@ -1444,7 +1444,7 @@
   <div class="rtr-modal-bg" id="cpLinksModal">
    <div class="rtr-modal" style="max-width:44rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title" id="cpLinksTitle">Where this profile applies</span>
+      <span class="rtr-modal-title" id="cpLinksTitle"><!--es:Cuando%20este%20perfil%20se%20aplica-->Where this profile applies</span>
     </div>
     <div class="rtr-modal-body">
       <p class="rtr-note cp-note" style="margin-top:0">Pick routers, or a site: every router in a picked site gets
@@ -1456,8 +1456,8 @@
     <div class="rtr-modal-footer">
       <!-- CANCEL EXISTS BECAUSE APPLY COMMITS. With one button there would be
            no way out of the dialog that did not write to a router. -->
-      <button class="sbtn sbtn-outline" id="cpLinksClose">Cancel</button>
-      <button class="sbtn sbtn-primary" id="cpApply" disabled>Apply</button>
+      <button class="sbtn sbtn-outline" id="cpLinksClose"><!--es:Cancelar-->Cancel</button>
+      <button class="sbtn sbtn-primary" id="cpApply" disabled><!--es:Aplicar-->Apply</button>
     </div>
    </div>
   </div>
@@ -1482,7 +1482,7 @@
           <strong>|</strong>, and missing ones are created. Devices already in MikroDash are skipped.</p>
         <div class="dimp-actions">
           <button class="sbtn sbtn-outline" id="dimpTemplate" type="button">Download template</button>
-          <label class="sbtn sbtn-primary dimp-file">Choose CSV file
+          <label class="sbtn sbtn-primary dimp-file"><!--es:Elegir%20archivo%20CSV-->Choose CSV file
             <input id="dimpFile" type="file" accept=".csv,text/csv"></label>
         </div>
       </div>
@@ -1491,7 +1491,7 @@
       <div id="dimpBody" class="dimp-body"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="dimpClose">Close</button>
+      <button class="sbtn sbtn-outline" id="dimpClose"><!--es:Cerrar-->Close</button>
       <button class="sbtn sbtn-primary" id="dimpGo" disabled>Import</button>
     </div>
    </div>
@@ -1503,15 +1503,15 @@
       <span class="rtr-modal-title" id="lpModalTitle">MikroDash login</span>
     </div>
     <div class="rtr-modal-body" style="display:block">
-      <div class="lp-fixed"><span>Account</span><strong>mikrodash</strong><span>Group</span><strong>mikrodash</strong></div>
+      <div class="lp-fixed"><span><!--es:Cuenta-->Account</span><strong>mikrodash</strong><span>Group</span><strong>mikrodash</strong></div>
       <div class="ff-grid">
         <div class="ff">
-          <label class="sform-label" for="lpPass" id="lpPassLabel">Password</label>
+          <label class="sform-label" for="lpPass" id="lpPassLabel"><!--es:Contrase%C3%B1a-->Password</label>
           <input class="sform-input" id="lpPass" type="password" autocomplete="new-password">
           <div class="ff-help"></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="lpPass2">Repeat it</label>
+          <label class="sform-label" for="lpPass2"><!--es:Rep%C3%ADtelo-->Repeat it</label>
           <input class="sform-input" id="lpPass2" type="password" autocomplete="new-password">
           <div class="ff-help"></div>
         </div>
@@ -1521,8 +1521,8 @@
       <div id="lpError" class="rtr-note" style="display:none;color:var(--accent-err)"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="lpCancel">Cancel</button>
-      <button class="sbtn sbtn-primary" id="lpSave">Save</button>
+      <button class="sbtn sbtn-outline" id="lpCancel"><!--es:Cancelar-->Cancel</button>
+      <button class="sbtn sbtn-primary" id="lpSave"><!--es:Guardar-->Save</button>
     </div>
    </div>
   </div>
@@ -1543,8 +1543,8 @@
       <div id="lpDevError" class="rtr-note" style="display:none;color:var(--accent-err)"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="lpDevClose">Close</button>
-      <button class="sbtn sbtn-primary" id="lpDevApply" disabled>Link</button>
+      <button class="sbtn sbtn-outline" id="lpDevClose"><!--es:Cerrar-->Close</button>
+      <button class="sbtn sbtn-primary" id="lpDevApply" disabled><!--es:Enlace-->Link</button>
     </div>
    </div>
   </div>
@@ -1560,12 +1560,12 @@
         account below instead of the profile. The MikroDash account stays on the router.</p>
       <div class="ff-grid">
         <div class="ff">
-          <label class="sform-label" for="lpOwnUser">Username</label>
+          <label class="sform-label" for="lpOwnUser"><!--es:Usuario-->Username</label>
           <input class="sform-input" id="lpOwnUser" type="text" autocomplete="off" spellcheck="false">
           <div class="ff-help"></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="lpOwnPass">Password</label>
+          <label class="sform-label" for="lpOwnPass"><!--es:Contrase%C3%B1a-->Password</label>
           <input class="sform-input" id="lpOwnPass" type="password" autocomplete="new-password">
           <div class="ff-help"></div>
         </div>
@@ -1573,7 +1573,7 @@
       <div id="lpOwnError" class="rtr-note" style="display:none;color:var(--accent-err)"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="lpOwnCancel">Cancel</button>
+      <button class="sbtn sbtn-outline" id="lpOwnCancel"><!--es:Cancelar-->Cancel</button>
       <button class="sbtn sbtn-primary" id="lpOwnSave">Switch</button>
     </div>
    </div>
@@ -1582,7 +1582,7 @@
   <div class="rtr-modal-bg apissl-modal" id="apiSslModal">
    <div class="rtr-modal" style="max-width:26rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title">Switch to API-SSL</span>
+      <span class="rtr-modal-title"><!--es:Cambiar%20a%20API%2DSSL-->Switch to API-SSL</span>
     </div>
     <div class="rtr-modal-body">
       <p class="rtr-note" id="apiSslWhat" style="margin-top:0">
@@ -1602,8 +1602,8 @@
       <div id="apiSslResult" style="display:none;margin-top:.9rem;font-size:.78rem;line-height:1.5"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="apiSslCancel">Cancel</button>
-      <button class="sbtn sbtn-primary" id="apiSslGo">Switch to API-SSL</button>
+      <button class="sbtn sbtn-outline" id="apiSslCancel"><!--es:Cancelar-->Cancel</button>
+      <button class="sbtn sbtn-primary" id="apiSslGo"><!--es:Cambiar%20a%20API%2DSSL-->Switch to API-SSL</button>
     </div>
    </div>
   </div>
@@ -1611,5 +1611,5 @@
   <!-- ── Router Switching Overlay ──────────────────────────────────── -->
   <div class="rtr-switching-overlay" id="rtrSwitchingOverlay">
     <div class="rtr-switching-spinner"></div>
-    <div class="rtr-switching-label" id="rtrSwitchingLabel">Switching router…</div>
+    <div class="rtr-switching-label" id="rtrSwitchingLabel"><!--es:Cambiando%20de%20router%E2%80%A6-->Switching router…</div>
   </div>

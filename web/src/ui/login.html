@@ -233,9 +233,16 @@
       <img src="/logo.png" alt="MikroDash">
       <span class="login-brand-name">MikroDash</span>
     </div>
-    <div class="login-brand-sub">Open-source command center for RouterOS</div>
+    <div class="login-brand-sub"><!--es:Panel%20de%20gesti%C3%B3n%20de%20c%C3%B3digo%20abierto%20para%20RouterOS-->Open-source command center for RouterOS</div>
 
     <div class="login-card">
+      <div class="form-group">
+        <label class="login-label" for="loginLanguage"><!--es:Idioma-->Language</label>
+        <select id="loginLanguage" class="form-input" data-language-preference>
+          <option value="es">Español</option>
+          <option value="en">English</option>
+        </select>
+      </div>
 
       <!-- Loading state -->
       <div id="loadingView">
@@ -244,16 +251,16 @@
 
       <!-- Normal login form -->
       <div id="loginView" style="display:none">
-        <h2>Sign In</h2>
+        <h2><!--es:Iniciar%20sesi%C3%B3n-->Sign In</h2>
         <div class="form-group">
-          <label class="login-label" for="loginUser">Username</label>
-          <input class="form-input" id="loginUser" type="text" autocomplete="username" placeholder="Username" autofocus>
+          <label class="login-label" for="loginUser"><!--es:Usuario-->Username</label>
+          <input class="form-input" id="loginUser" type="text" autocomplete="username" placeholder="Username" autofocus data-es-placeholder="Usuario">
         </div>
         <div class="form-group">
-          <label class="login-label" for="loginPass">Password</label>
-          <input class="form-input" id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
+          <label class="login-label" for="loginPass"><!--es:Contrase%C3%B1a-->Password</label>
+          <input class="form-input" id="loginPass" type="password" autocomplete="current-password" placeholder="Password" data-es-placeholder="Contraseña">
         </div>
-        <button class="btn-primary" id="loginBtn" type="button">Sign In</button>
+        <button class="btn-primary" id="loginBtn" type="button"><!--es:Iniciar%20sesi%C3%B3n-->Sign In</button>
         <div class="login-error" id="loginError"></div>
         <!-- Filled by login.ts from /api/auth/sso/providers. EMPTY unless a
              provider is enabled, so an install that never configures one sees
@@ -263,28 +270,28 @@
 
       <!-- First-run: create admin account -->
       <div id="firstRunView" style="display:none">
-        <h2>Create Admin Account</h2>
+        <h2><!--es:Crear%20cuenta%20de%20administrador-->Create Admin Account</h2>
         <p class="login-note" style="margin-top:0;margin-bottom:1rem">
           No users exist yet. Create the first admin account to get started.
           The setup code is in MikroDash's log, e.g. <code>docker compose logs mikrodash</code>.
         </p>
         <div class="form-group">
-          <label class="login-label" for="setupCode">Setup Code</label>
+          <label class="login-label" for="setupCode"><!--es:C%C3%B3digo%20de%20configuraci%C3%B3n-->Setup Code</label>
           <input class="form-input" id="setupCode" type="text" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
         </div>
         <div class="form-group">
-          <label class="login-label" for="setupUser">Username</label>
+          <label class="login-label" for="setupUser"><!--es:Usuario-->Username</label>
           <input class="form-input" id="setupUser" type="text" autocomplete="username" placeholder="admin">
         </div>
         <div class="form-group">
-          <label class="login-label" for="setupPass">Password</label>
-          <input class="form-input" id="setupPass" type="password" autocomplete="new-password" placeholder="Choose a password">
+          <label class="login-label" for="setupPass"><!--es:Contrase%C3%B1a-->Password</label>
+          <input class="form-input" id="setupPass" type="password" autocomplete="new-password" placeholder="Choose a password" data-es-placeholder="Elija una contraseña">
         </div>
         <div class="form-group">
-          <label class="login-label" for="setupPass2">Confirm Password</label>
-          <input class="form-input" id="setupPass2" type="password" autocomplete="new-password" placeholder="Confirm password">
+          <label class="login-label" for="setupPass2"><!--es:Confirmar%20contrase%C3%B1a-->Confirm Password</label>
+          <input class="form-input" id="setupPass2" type="password" autocomplete="new-password" placeholder="Confirm password" data-es-placeholder="Confirmar contraseña">
         </div>
-        <button class="btn-primary" id="setupBtn" type="button">Create Account</button>
+        <button class="btn-primary" id="setupBtn" type="button"><!--es:Crear%20cuenta-->Create Account</button>
         <div class="login-error" id="setupError"></div>
       </div>
 

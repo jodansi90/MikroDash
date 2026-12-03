@@ -18,6 +18,7 @@
  * stored login already worked, and a blank password keeps it.
  */
 
+import { uiText as pilotText } from '../language';
 import { el } from '../dom';
 
 /** A switch as the Settings table holds it (credential masked). */
@@ -120,10 +121,10 @@ export function openSwitchForm(row: SwitchFormRow | null, prefill?: { host?: str
   tick('swModalAlerts', !!row?.alertsEnabled);
   tick('swModalReporting', !!row?.reportingEnabled);
   const title = el('swModalTitle');
-  if (title) title.textContent = row ? 'Edit SwOS switch' : 'Add SwOS switch';
+  if (title) title.textContent = row ? pilotText('Edit SwOS switch', "Editar el interruptor SwOS") : 'Add SwOS switch';
   const help = el('swModalPassHelp');
-  if (help) help.textContent = row ? 'Leave blank to keep the current password.' : '';
-  result(row ? '' : 'Test the connection before saving.', null);
+  if (help) help.textContent = row ? pilotText('Leave blank to keep the current password.', "Deja en blanco para mantener la contraseña actual.") : '';
+  result(row ? '' : pilotText('Test the connection before saving.', "Prueba la conexión antes de guardar."), null);
   setSaveEnabled();
   el('swModalBg')?.classList.add('open');
 }
@@ -146,7 +147,7 @@ async function test(): Promise<void> {
     const j = await res.json() as { ok?: boolean; error?: string; model?: string; version?: string; family?: string; identity?: string };
     if (j.ok) {
       tested = true;
-      result('Found ' + (j.model || 'a switch') + ', ' + familyLabel(j.family || '') + ' ' + (j.version || '') +
+      result(pilotText('Found ', "Se encontró ") + (j.model || 'a switch') + ', ' + familyLabel(j.family || '') + ' ' + (j.version || '') +
         (j.identity ? ' ("' + j.identity + '")' : '') + '.', true);
       const label = el<HTMLInputElement>('swModalLabel');
       if (label && !label.value.trim() && j.identity) label.value = j.identity;

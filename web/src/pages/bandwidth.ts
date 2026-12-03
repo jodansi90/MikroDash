@@ -9,6 +9,7 @@
 // chart at the top, which shares the Dashboard's sample buffer and clock rather
 // than keeping a second buffer of the same stream.
 
+import { uiText as pilotText } from '../language';
 import { fmtTime } from '../timefmt';
 import { esc, el, fmtMbps, debounce, svcBadge, iso2Flag, protoPill } from '../dom';
 import {
@@ -324,7 +325,7 @@ export function initBandwidthPage(socket: Socket, isVisible: (page: string) => b
       '</tr>';
     }).join('');
 
-    if (stats) stats.textContent = rows.length + ' device' + (rows.length !== 1 ? 's' : '');
+    if (stats) stats.textContent = rows.length + pilotText(' device', " dispositivo") + (rows.length !== 1 ? 's' : '');
   }
 
   function refreshSortHeaders(): void {

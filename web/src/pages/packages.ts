@@ -12,6 +12,7 @@
 // action and the server checks it, so a page showing a stale router cannot
 // reboot the one now selected.
 
+import { uiText as pilotText } from '../language';
 import { confirmAction } from '../confirm';
 import { esc, el, renderSortHeader, sortMul, debounce, fmtBytes, pill, type SortCol, type SortState, kv } from '../dom';
 import type { Socket } from '../socket';
@@ -19,11 +20,11 @@ import type { Package, Firmware, Update, PackagesPayload } from '../gen/payloads
 import type { HandEvents } from '../events-hand';
 
 const COLS: SortCol[] = [
-  { key: 'name', label: 'Package' },
-  { key: 'version', label: 'Version' },
-  { key: 'size', label: 'Size' },
-  { key: 'built', label: 'Built' },
-  { key: 'state', label: 'State' },
+  { key: 'name', label: pilotText('Package', "Paquete") },
+  { key: 'version', label: pilotText('Version', "Versión") },
+  { key: 'size', label: pilotText('Size', "Tamaño") },
+  { key: 'built', label: pilotText('Built', "Compilación") },
+  { key: 'state', label: pilotText('State', "Estado") },
   { key: 'actions', label: '' },
 ];
 
@@ -121,7 +122,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     const an = el('pkgActionNote');
     if (an) {
       an.textContent = caps.permitted
-        ? '' : 'read-only - you do not have write access to this router';
+        ? '' : pilotText('read-only - you do not have write access to this router', "sólo lectura - no tiene acceso a este router");
     }
 
     tbody!.innerHTML = rows.length
@@ -135,7 +136,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
         '<td>' + actionsFor(p) + '</td>' +
         '</tr>').join('')
       : '<tr><td colspan="6" class="empty-state">' +
-        (q ? 'No packages match that search.' : 'Waiting for package data…') + '</td></tr>';
+        (q ? pilotText('No packages match that search.', "Ningún paquete coincide con la búsqueda.") : pilotText('Waiting for package data…', "Esperando los datos de paquetes…")) + '</td></tr>';
 
     tbody!.querySelectorAll<HTMLButtonElement>('.pkg-act').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -159,7 +160,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     card.style.display = '';
     list.innerHTML = pending
       .map((p) => esc(p.name) + ' - ' + esc(p.scheduledAction || 'change'))
-      .join(' · ') + ' · nothing has happened yet; the router applies these on reboot';
+      .join(' · ') + pilotText(' · nothing has happened yet; the router applies these on reboot', " · El router aplicará estos cambios al reiniciar.");
     const btn = el<HTMLButtonElement>('pkgApplyBtn');
     if (btn) btn.disabled = !caps.permitted;
   }
@@ -249,7 +250,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
       (pending ? ' → ' + esc(f.upgradeFirmware) : '') + '</div></div>';
     html += '<div class="kv-item"><div class="kv-key">Status</div><div class="kv-val' +
       (pending ? ' warn' : ' on') + '">' +
-      (pending ? 'An upgrade is available' : 'Up to date with RouterOS') + '</div></div>';
+      (pending ? pilotText('An upgrade is available', "Hay una actualización disponible") : pilotText('Up to date with RouterOS', "Al día con RouterOS")) + '</div></div>';
     html += '</div>';
 
     html += '<div class="pkg-rb-actions">';
@@ -272,7 +273,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     html += '</div>';
     html += '</div>';
     html += '<p class="muted-note" style="margin:.7rem 0 0">RouterBOOT is the bootloader, upgraded ' +
-      'separately from RouterOS and applied by a reboot. With auto-upgrade on, the board writes it ' +
+      pilotText('separately from RouterOS and applied by a reboot. With auto-upgrade on, the board writes it ', "y se aplica al reiniciar. Con la actualización automática activada, el equipo lo actualiza ") +
       'itself on the next boot after a RouterOS upgrade.</p>';
     box.innerHTML = html;
 
@@ -283,10 +284,10 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
         const name = caps.routerName || '';
         // Confirmed, then sent WITH THE ROUTER'S NAME, which the server checks:
         // see confirm.ts for why the name is no longer typed.
-        void confirmAction({ title: 'Upgrade RouterBOOT?', message: 'This writes the RouterBOOT firmware and reboots the router.',
+        void confirmAction({ title: pilotText('Upgrade RouterBOOT?', "¿Actualizar RouterBOOT?"), message: pilotText('This writes the RouterBOOT firmware and reboots the router.', "Se actualizará el firmware de RouterBOOT y se reiniciará el router."),
           subject: name, confirmLabel: 'Upgrade and reboot', danger: true }).then((yes) => {
           if (!yes) return;
-          setStatus('Upgrading RouterBOOT - the router will reboot');
+          setStatus(pilotText('Upgrading RouterBOOT - the router will reboot', "Actualizando RouterBOOT. El router se reiniciará."));
           socket.emit('packages:fwupgrade', { confirm: name });
         });
       });
@@ -299,7 +300,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
         // until a reply says otherwise: the collector's refresh redraws it.
         const on = auto.checked;
         auto.checked = !!(data && data.firmware && data.firmware.autoUpgrade);
-        setStatus(on ? 'Turning auto-upgrade on…' : 'Turning auto-upgrade off…');
+        setStatus(on ? pilotText('Turning auto-upgrade on…', "Activando la actualización automática…") : pilotText('Turning auto-upgrade off…', "Desactivando la actualización automática…"));
         socket.emit('packages:autoupgrade', { on });
       });
     }
@@ -343,12 +344,12 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
 
   socket.on('packages:ok', (d) => {
     busy = '';
-    if (d && d.action === 'apply') setStatus('Applying changes - the router is rebooting');
-    else if (d && d.action === 'check') setStatus('Update check finished');
-    else if (d && d.action === 'fwupgrade') setStatus('RouterBOOT written - the router is rebooting');
-    else if (d && d.action === 'reboot') setStatus('The router is rebooting');
+    if (d && d.action === 'apply') setStatus(pilotText('Applying changes - the router is rebooting', "Aplicando cambios. El router se está reiniciando."));
+    else if (d && d.action === 'check') setStatus(pilotText('Update check finished', "Terminó la comprobación de actualizaciones."));
+    else if (d && d.action === 'fwupgrade') setStatus(pilotText('RouterBOOT written - the router is rebooting', "Se actualizó RouterBOOT. El router se está reiniciando."));
+    else if (d && d.action === 'reboot') setStatus(pilotText('The router is rebooting', "El router se está reiniciando."));
     else if (d && d.action === 'autoupgrade') {
-      setStatus(d.on ? 'Auto-upgrade is on' : 'Auto-upgrade is off');
+      setStatus(d.on ? pilotText('Auto-upgrade is on', "La actualización automática está activada.") : pilotText('Auto-upgrade is off', "La actualización automática está desactivada."));
     }
   });
 
@@ -386,7 +387,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
   const chk = el('pkgCheckBtn');
   if (chk) {
     chk.addEventListener('click', () => {
-      if (!caps.permitted) { setStatus('You do not have write access to this router'); return; }
+      if (!caps.permitted) { setStatus(pilotText('You do not have write access to this router', "No tienes permiso de escritura en este router.")); return; }
       setStatus('Checking for updates…');
       // NO PAYLOAD, matching the live page (`../MikroDash/public/app.js:13027`).
       // The Go handler ignores `in.Data` for this event, so `{}` did nothing -
@@ -400,9 +401,9 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
   const reboot = el('pkgRebootBtn');
   if (reboot) {
     reboot.addEventListener('click', () => {
-      if (!caps.permitted) { setStatus('You do not have write access to this router'); return; }
+      if (!caps.permitted) { setStatus(pilotText('You do not have write access to this router', "No tienes permiso de escritura en este router.")); return; }
       const name = caps.routerName || '';
-      void confirmAction({ title: 'Reboot the router?', message: 'It will be unreachable for a minute or two.',
+      void confirmAction({ title: pilotText('Reboot the router?', "¿Reiniciar el router?"), message: pilotText('It will be unreachable for a minute or two.', "El router estará inaccesible durante uno o dos minutos."),
         subject: name, confirmLabel: 'Reboot', danger: true }).then((yes) => {
         if (!yes) return;
         setStatus('Rebooting…');
@@ -416,7 +417,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     apply.addEventListener('click', () => {
       if (!caps.permitted) return;
       const name = caps.routerName || '';
-      void confirmAction({ title: 'Apply the package changes?', message: 'This applies every scheduled change and reboots the router.',
+      void confirmAction({ title: pilotText('Apply the package changes?', "¿Aplicar los cambios de paquetes?"), message: pilotText('This applies every scheduled change and reboots the router.', "Se aplicarán todos los cambios programados y se reiniciará el router."),
         subject: name, confirmLabel: 'Apply and reboot', danger: true }).then((yes) => {
         if (yes) socket.emit('packages:apply', { confirm: name });
       });

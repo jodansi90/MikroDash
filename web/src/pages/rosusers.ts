@@ -37,6 +37,7 @@
 // success, and reported that as ToDo item 5. `7e5ac8e` fixed it on all three
 // pages, and this follows. Reproduce, report, follow - three rounds of it.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, renderSortHeader, sortMul, resRow, pill, type SortCol, type SortState, mutedDash } from '../dom';
 import { mountAdds, mountRows } from '../resource';
 import { confirmAction } from '../confirm';
@@ -46,16 +47,16 @@ import type { RosUsersPayload } from '../gen/payloads';
 // A KEYLESS COLUMN IS NOT SORTABLE - see renderSortHeader. The action column is
 // the only one here that must never be.
 const USER_COLS: SortCol[] = [
-  { key: 'name', label: 'User' }, { key: 'group', label: 'Group' },
-  { key: 'address', label: 'Allowed From' }, { key: 'lastLogin', label: 'Last Login' },
-  { key: 'disabled', label: 'Status' }, { key: '', label: '' },
+  { key: 'name', label: pilotText('User', "Usuario") }, { key: 'group', label: 'Group' },
+  { key: 'address', label: 'Allowed From' }, { key: 'lastLogin', label: pilotText('Last Login', "Último acceso") },
+  { key: 'disabled', label: pilotText('Status', "Estado") }, { key: '', label: '' },
 ];
 const GROUP_COLS: SortCol[] = [
   { key: 'name', label: 'Group' }, { key: 'granted', label: 'Permissions' },
   { key: 'members', label: 'Users' }, { key: '', label: '' },
 ];
 const SESS_COLS: SortCol[] = [
-  { key: 'name', label: 'User' }, { key: 'address', label: 'From' },
+  { key: 'name', label: pilotText('User', "Usuario") }, { key: 'address', label: 'From' },
   { key: 'via', label: 'Via' }, { key: 'group', label: 'Group' },
   { key: 'when', label: 'Since' }, { key: '', label: '' },
 ];
@@ -196,7 +197,7 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
         '<td>' + (u.protected ? lockCell('account') : '') + '</td>' +
       '</tr>';
     }).join('') : '<tr><td colspan="6" class="empty-state">' +
-      (term ? 'No users match that search.' : 'Waiting for user data&hellip;') + '</td></tr>';
+      (term ? pilotText('No users match that search.', "Ningún usuario coincide con la búsqueda.") : 'Waiting for user data&hellip;') + '</td></tr>';
   }
 
   function renderGroups(): void {
@@ -223,7 +224,7 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
         '<td>' + (g.protected ? lockCell('group') : '') + '</td>' +
       '</tr>';
     }).join('') : '<tr><td colspan="4" class="empty-state">' +
-      (term ? 'No groups match that search.' : 'Waiting for group data&hellip;') + '</td></tr>';
+      (term ? pilotText('No groups match that search.', "Ningún grupo coincide con la búsqueda.") : 'Waiting for group data&hellip;') + '</td></tr>';
   }
 
   function renderSessions(): void {
@@ -248,7 +249,7 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
         : !writable.rosUser ? ''
         : btn('session-remove', x.id, x.name, 'End Session', 'danger')) + '</td>' +
       '</tr>').join('') : '<tr><td colspan="6" class="empty-state">' +
-      (term ? 'No sessions match that search.' : 'Nobody is logged in.') + '</td></tr>';
+      (term ? pilotText('No sessions match that search.', "Ninguna sesión coincide con la búsqueda.") : pilotText('Nobody is logged in.', "No hay sesiones iniciadas.")) + '</td></tr>';
   }
 
   /**
@@ -270,8 +271,8 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
         '<code>policy</code> permission for user management. To enable this page for this router: ' +
         '<code>/user group set [find name=&lt;group&gt;] policy=read,write,policy,api,test</code>';
     } else if (data && data.self && !data.self.resolved) {
-      msg = 'MikroDash cannot identify its own account on this router, so every change here is refused. ' +
-        'This is expected when the dashboard authenticates through RADIUS.';
+      msg = pilotText('MikroDash cannot identify its own account on this router, so every change here is refused. ', "MikroDash no puede identificar su cuenta en este router. Se rechazan los cambios en esta página. ") +
+        pilotText('This is expected when the dashboard authenticates through RADIUS.', "Esto es normal cuando el panel se autentica mediante RADIUS.");
     }
     card.style.display = msg ? '' : 'none';
     body.innerHTML = msg;
@@ -306,7 +307,7 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
     const note = el('ruActionNote');
     // Never clears a message it did not write - see setStatus.
     if (note && !note.dataset.status) {
-      note.textContent = writable.rosUser ? '' : 'read-only - you do not have write access to this router';
+      note.textContent = writable.rosUser ? '' : pilotText('read-only - you do not have write access to this router', "sólo lectura - no tiene acceso a este router");
     }
     renderNotice();
     renderSummary();
@@ -341,8 +342,8 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
     const id = b.getAttribute('data-id') || '';
     const name = b.getAttribute('data-name') || '';
     if (act !== 'session-remove') return;
-    if (!(await confirmAction({ title: 'End the session?',
-      message: 'They will be disconnected from the router immediately.',
+    if (!(await confirmAction({ title: pilotText('End the session?', "¿Cerrar la sesión?"),
+      message: pilotText('They will be disconnected from the router immediately.', "La sesión se desconectará del router de inmediato."),
       subject: name, confirmLabel: 'End session', danger: true }))) return;
     busy = busyKey(act, id);
     render();
@@ -400,9 +401,9 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
       // NOT claimed here: that every session type is refused. winbox and ssh
       // were not tested, because the only ones available were the operator's own
       // and this session's. The wording says what was seen and no more.
-      'write-failed': 'The router refused to end that session ("action failed"). ' +
-        'RouterOS keeps some session types - API and REST API sessions among them - ' +
-        'and they have to be cleared from the router itself.',
+      'write-failed': pilotText('The router refused to end that session ("action failed"). ', "El router rechazó el cierre de la sesión. ") +
+        pilotText('RouterOS keeps some session types - API and REST API sessions among them - ', "RouterOS conserva algunos tipos de sesión, incluidos API y REST API. ") +
+        pilotText('and they have to be cleared from the router itself.', "Esas sesiones deben cerrarse desde el propio router."),
     };
     const text = (code && msg[code]) || (d && d.message) || 'Action failed';
     setStatus(text);

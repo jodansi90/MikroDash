@@ -15,6 +15,7 @@
 // last hour's unnamed traffic on this router it would have named. Only counts:
 // the DNS names behind them stay on the server.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, pill, renderSortHeader, sortRows, fmtBytes, type SortCol, type SortState } from '../dom';
 import { confirmAction, notice } from '../confirm';
 import { fieldHtml } from '../form';
@@ -110,8 +111,8 @@ const TONE_NAME: Record<string, string> = {
 
 const COLS: SortCol[] = [
   { key: 'name', label: 'App' },
-  { key: 'kind', label: 'Kind' },
-  { key: 'category', label: 'Category' },
+  { key: 'kind', label: pilotText('Kind', "Tipo") },
+  { key: 'category', label: pilotText('Category', "Categoría") },
   { key: 'rules', label: 'Your rules' },
   { label: '' },
 ];
@@ -168,7 +169,7 @@ export function initAppsManage(o: { routerId: () => string; onChanged: () => voi
         const actions = a.custom
           ? '<button type="button" class="sbtn sbtn-outline" data-edit="' + esc(a.id) + '">Edit</button> ' +
             '<button type="button" class="sbtn sbtn-danger" data-del="' + esc(a.id) + '">Delete</button>'
-          : '<button type="button" class="sbtn sbtn-outline" data-edit="' + esc(a.id) + '">' + (a.rule ? 'Edit' : 'Add rules') + '</button>' +
+          : '<button type="button" class="sbtn sbtn-outline" data-edit="' + esc(a.id) + '">' + (a.rule ? pilotText('Edit', "Editar") : pilotText('Add rules', "Añadir reglas")) + '</button>' +
             (a.rule ? ' <button type="button" class="sbtn sbtn-danger" data-del="' + esc(a.id) + '">Remove rules</button>' : '');
         return '<tr><td><span class="au-name">' + badge(a, 'sm') + '<span>' + esc(a.name) + '</span></span></td>' +
           '<td>' + pill(r.kind, kindTone(a), true) + '</td><td>' + catPill(a.category) + '</td>' +
@@ -181,7 +182,7 @@ export function initAppsManage(o: { routerId: () => string; onChanged: () => voi
         '<td class="text-end au-actions">' + (c.builtin ? '<span class="muted-note">built-in</span>'
           : '<button type="button" class="sbtn sbtn-outline" data-cat-edit="' + esc(c.id) + '">Edit</button> ' +
             '<button type="button" class="sbtn sbtn-danger" data-cat-del="' + esc(c.id) + '"' +
-            (c.apps ? ' disabled title="Move its apps to another category first"' : '') + '>Delete</button>') +
+            (c.apps ? pilotText(' disabled title="Move its apps to another category first"', " disabled title=\"Primero mueve sus aplicaciones a otra categoría\"") : '') + '>Delete</button>') +
         '</td></tr>').join('');
     }
   }
@@ -212,30 +213,30 @@ export function initAppsManage(o: { routerId: () => string; onChanged: () => voi
     const title = el('appsRuleTitle');
     if (title) {
       title.innerHTML = app ? '<span class="au-name">' + badge(app, 'sm') + '<span>' + esc(app.name) +
-        (builtin ? ': your rules' : '') + '</span></span>' : 'New app';
+        (builtin ? ': your rules' : '') + '</span></span>' : pilotText('New app', "Nueva app");
     }
     const logos = cat.apps.filter((a) => !a.custom && a.logo).sort((a, b) => a.name.localeCompare(b.name));
     const fields = el('appsRuleFields');
     if (fields) {
       fields.innerHTML = (builtin ? '' :
-        fieldHtml({ id: 'arName', label: 'Name', required: true, help: 'As the page shows it.' },
+        fieldHtml({ id: 'arName', label: pilotText('Name', "Nombre"), required: true, help: pilotText('As the page shows it.', "Nombre que se muestra en la página.") },
           '<input class="sform-input" id="arName" maxlength="40" value="' + esc(rule.name) + '">') +
-        fieldHtml({ id: 'arColor', label: 'Colour', help: 'Its tile, its slice of the ring, its letters or logo.' },
+        fieldHtml({ id: 'arColor', label: 'Colour', help: pilotText('Its tile, its slice of the ring, its letters or logo.', "Se aplica a la tarjeta, al segmento del gráfico y al icono de la aplicación.") },
           '<input class="sform-input" id="arColor" type="color" value="' + esc(rule.color || defaultColour()) + '">') +
-        fieldHtml({ id: 'arIcon', label: 'Logo', help: 'A logo from the built-in apps, or its initials.' },
+        fieldHtml({ id: 'arIcon', label: 'Logo', help: pilotText('A logo from the built-in apps, or its initials.', "Puedes usar el logotipo de una aplicación integrada o sus iniciales.") },
           '<select class="sform-input" id="arIcon"><option value="">Initials</option>' +
           logos.map((a) => '<option value="' + esc(a.id) + '"' + (a.id === rule.icon ? ' selected' : '') + '>' + esc(a.name) +
             '</option>').join('') + '</select>')) +
-        fieldHtml({ id: 'arCategory', label: 'Category', help: builtin ? 'Move this app to another category.' : '' },
+        fieldHtml({ id: 'arCategory', label: pilotText('Category', "Categoría"), help: builtin ? pilotText('Move this app to another category.', "Mueva esta aplicación a otra categoría.") : '' },
           '<select class="sform-input" id="arCategory">' + categoryOptions(rule.category, builtin) + '</select>') +
         fieldHtml({ id: 'arDomains', label: 'Domains', full: true,
           help: 'One per line. *.example.com is every name under example.com as well; example.com alone is that name only.' },
         '<textarea class="sform-input" id="arDomains" rows="4" spellcheck="false" placeholder="*.example.com">' +
           esc(text.domains) + '</textarea>') +
-        fieldHtml({ id: 'arAsns', label: 'Networks', help: 'AS numbers, one per line, such as AS13335.' },
+        fieldHtml({ id: 'arAsns', label: 'Networks', help: pilotText('AS numbers, one per line, such as AS13335.', "Números AS, uno por línea, como AS13335.") },
           '<textarea class="sform-input" id="arAsns" rows="3" spellcheck="false" placeholder="AS64500">' +
           esc(text.asns) + '</textarea>') +
-        fieldHtml({ id: 'arPorts', label: 'Ports', help: 'One per line: 27015/udp or 27015-27030/udp. Not 80 or 443.' },
+        fieldHtml({ id: 'arPorts', label: 'Ports', help: pilotText('One per line: 27015/udp or 27015-27030/udp. Not 80 or 443.', "Una por línea: 27015/udp o 27015-27030/udp. No 80 o 443.") },
           '<textarea class="sform-input" id="arPorts" rows="3" spellcheck="false" placeholder="27015/udp">' +
           esc(text.ports) + '</textarea>');
     }
@@ -271,7 +272,7 @@ export function initAppsManage(o: { routerId: () => string; onChanged: () => voi
       esc(c.blocking ? c.app + ' already has it: remove it there first.' : c.note) + '</li>');
     const m = matches
       ? '<div class="muted-note">In the last hour on this router, it would have named ' + matches.destinations +
-        (matches.destinations === 1 ? ' destination' : ' destinations') + ' of unnamed traffic (' +
+        (matches.destinations === 1 ? pilotText(' destination', " destino") : ' destinations') + pilotText(' of unnamed traffic (', " de tráfico sin clasificar (") +
         esc(fmtBytes(matches.bytes)) + '). Saved, it names traffic from now on.</div>' : '';
     box.innerHTML = (lines.length ? '<ul class="au-conflicts">' + lines.join('') + '</ul>' : '') + m;
   }
@@ -308,10 +309,10 @@ export function initAppsManage(o: { routerId: () => string; onChanged: () => voi
     const a = appById(id);
     if (!a) return;
     void confirmAction(a.custom
-      ? { title: 'Delete the app?', subject: a.name, confirmLabel: 'Delete', danger: true,
-        message: 'Its traffic goes back to unnamed, and its stored usage is counted as unnamed.' }
-      : { title: 'Remove your rules?', subject: a.name, confirmLabel: 'Remove', danger: true,
-        message: 'Remove your rules for this app? The built-in catalogue names it again.' })
+      ? { title: pilotText('Delete the app?', "¿Eliminar la aplicación?"), subject: a.name, confirmLabel: 'Delete', danger: true,
+        message: pilotText('Its traffic goes back to unnamed, and its stored usage is counted as unnamed.', "Su tráfico y su historial volverán a contarse como tráfico sin identificar.") }
+      : { title: pilotText('Remove your rules?', "¿Quitar tus reglas?"), subject: a.name, confirmLabel: 'Remove', danger: true,
+        message: pilotText('Remove your rules for this app? The built-in catalogue names it again.', "¿Quitar tus reglas para esta aplicación? Se volverá a identificar mediante el catálogo incluido.") })
       .then((yes) => {
         if (!yes) return;
         send('/api/apps/rules/' + encodeURIComponent(id), 'DELETE').then(() => o.onChanged())
@@ -325,13 +326,13 @@ export function initAppsManage(o: { routerId: () => string; onChanged: () => voi
     editingCat = id;
     const c = id ? cat.categories.find((x) => x.id === id) : undefined;
     const title = el('appsCategoryTitle');
-    if (title) title.textContent = c ? 'Edit category' : 'New category';
+    if (title) title.textContent = c ? pilotText('Edit category', "Edición de la categoría") : pilotText('New category', "Nueva categoría");
     const fields = el('appsCategoryFields');
     if (fields) {
       fields.innerHTML =
-        fieldHtml({ id: 'acName', label: 'Name', required: true, help: 'Not the name of a built-in category.' },
+        fieldHtml({ id: 'acName', label: pilotText('Name', "Nombre"), required: true, help: pilotText('Not the name of a built-in category.', "Elige un nombre distinto de las categorías integradas.") },
           '<input class="sform-input" id="acName" maxlength="30" value="' + esc(c?.name || '') + '">') +
-        fieldHtml({ id: 'acTone', label: 'Colour', help: 'Its pill and its slice of the ring.' },
+        fieldHtml({ id: 'acTone', label: 'Colour', help: pilotText('Its pill and its slice of the ring.', "Se aplica a la etiqueta y al segmento del gráfico.") },
           '<select class="sform-input" id="acTone">' + CAT_TONES.map((t) => '<option value="' + t + '"' +
             (t === (c?.tone || 'alt') ? ' selected' : '') + '>' + esc(TONE_NAME[t] || t) + '</option>').join('') + '</select>');
     }
@@ -348,7 +349,7 @@ export function initAppsManage(o: { routerId: () => string; onChanged: () => voi
   function removeCategory(id: string): void {
     const c = cat.categories.find((x) => x.id === id);
     if (!c) return;
-    void confirmAction({ title: 'Delete the category?', message: 'This category is deleted.',
+    void confirmAction({ title: pilotText('Delete the category?', "¿Eliminar la categoría?"), message: pilotText('This category is deleted.', "Se eliminará esta categoría."),
       subject: c.name, confirmLabel: 'Delete', danger: true }).then((yes) => {
       if (!yes) return;
       send('/api/apps/categories/' + encodeURIComponent(id), 'DELETE').then(() => o.onChanged())

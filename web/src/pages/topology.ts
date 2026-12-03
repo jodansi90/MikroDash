@@ -27,6 +27,7 @@
 // `initTopologyPage`; the sentence that used to sit here saying it was not wired
 // yet outlived the slice it described.
 
+import { uiText as pilotText } from '../language';
 import { topoPanel } from './topology-panel';
 import { topoPersist } from './topology-persist';
 import { fmtTime } from '../timefmt';
@@ -464,7 +465,7 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
     const bits = [n.name || n.key, TYPE_LABEL[n.type] || n.type];
     if (n.ip) bits.push(n.ip);
     if (n.board) bits.push(n.board);
-    if (n.gone) bits.push('last seen ' + fmtTime(n.lastSeen));
+    if (n.gone) bits.push(pilotText('last seen ', "Última detección: ") + fmtTime(n.lastSeen));
     return bits.join(' · ');
   }
 
@@ -561,15 +562,15 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
     if (e.pinned) {
       let tip = 'pinned by hand: this device was told to hang off that one';
       if (e.viaPort) tip += '\non ' + e.viaPort;
-      if (e.remoteIface) tip += '\nits port: ' + e.remoteIface;
+      if (e.remoteIface) tip += pilotText('\nits port: ', "\nPuerto remoto: ") + e.remoteIface;
       return tip;
     }
     if (e.inferred) {
       // Say plainly that this link is DEDUCED, and from what: the router can see
       // that the device is behind this switch, but not which switch port.
-      let tip = 'behind this device on ' + (e.viaPort || 'the same port') +
+      let tip = pilotText('behind this device on ', "Detrás de este dispositivo por ") + (e.viaPort || 'the same port') +
         ' - inferred: seen via MNDP/CDP only, so it is not directly attached';
-      if (e.remoteIface) tip += '\nits port: ' + e.remoteIface;
+      if (e.remoteIface) tip += pilotText('\nits port: ', "\nPuerto remoto: ") + e.remoteIface;
       return tip;
     }
     let tip = e.iface || 'link';
@@ -791,7 +792,7 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
     if (!footEl) return;
     const parts: string[] = [];
     const d = st.data && st.data.discovery;
-    if (d && d.protocol && d.protocol.length) parts.push('Discovery: ' + esc(d.protocol.join(', ')));
+    if (d && d.protocol && d.protocol.length) parts.push(pilotText('Discovery: ', "Detección: ") + esc(d.protocol.join(', ')));
     if (d && d.interfaceList) parts.push('on <code>' + esc(d.interfaceList) + '</code>');
     if (st.data && st.data.pingDenied) {
       parts.push('<span style="color:var(--accent-warn)">latency needs the <code>test</code> policy</span>');

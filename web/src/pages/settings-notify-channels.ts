@@ -17,6 +17,7 @@
  * silently keeps a value is how an operator deletes their own configuration.
  */
 
+import { uiText as pilotText } from '../language';
 import { el, esc, modalTabs } from '../dom';
 import { confirmAction } from '../confirm';
 import { fieldHtml, toggleHtml } from '../form';
@@ -98,7 +99,7 @@ function show(open: boolean): void {
 
 /** The card for one channel. */
 function card(c: ChannelView): string {
-  const where = c.owner === INSTALL ? 'Install' : 'Mine';
+  const where = c.owner === INSTALL ? pilotText('Install', "De la instalación") : 'Mine';
   // THE CARD SUMMARISES WHOEVER IT REACHES, To, Cc or Bcc. A channel that only
   // Bcc's - which is what every carried report channel does - showed
   // "not configured" while working perfectly.
@@ -110,7 +111,7 @@ function card(c: ChannelView): string {
     ? 'no events'
     : c.events.length + (c.events.length === 1 ? ' event' : ' events');
   const scope = c.routers.length === 0
-    ? 'all routers'
+    ? pilotText('all routers', "todos los routers")
     : c.routers.length + (c.routers.length === 1 ? ' router' : ' routers');
   // No `data-nchan-card`: the actions carry `data-nchan` and the delegated
   // handler reads that. An id on the card too would be an attribute nothing
@@ -339,7 +340,7 @@ const IFACE_EVENT = 'interface_down';
 
 /** What the gear's label says the filter is currently doing. */
 function ifaceSummary(): string {
-  if (ifaceTypes.length === 0 || ifaceTypes.length === IFACE_TYPES.length) return 'all types';
+  if (ifaceTypes.length === 0 || ifaceTypes.length === IFACE_TYPES.length) return pilotText('all types', "Todos los tipos");
   return ifaceTypes.length + ' of ' + IFACE_TYPES.length + ' types';
 }
 
@@ -390,7 +391,7 @@ function fillModal(c: ChannelView | null): void {
   editing = c;
   loadedURLs = null;
   const t = el('nchanTitle');
-  if (t) t.textContent = c ? 'Edit notification channel' : 'Add notification channel';
+  if (t) t.textContent = c ? pilotText('Edit notification channel', "Editar el canal de notificación") : pilotText('Add notification channel', "Añada el canal de notificación");
 
   setValue('nchanName', c ? c.name : '');
   setValue('nchanKind', c ? c.kind : 'webhook');
@@ -448,7 +449,7 @@ function fillModal(c: ChannelView | null): void {
   }
   const note = el('nchanEventNote');
   if (note) {
-    note.textContent = 'Choose which alerts this channel sends. All of them stay on the Alerts page.';
+    note.textContent = pilotText('Choose which alerts this channel sends. All of them stay on the Alerts page.', "Elige las alertas que envía este canal. Todos ellos permanecen en la página Alertas.");
   }
 
   // THE SHARED PICKER. Nothing picked means every router, now and in future,
@@ -459,7 +460,7 @@ function fillModal(c: ChannelView | null): void {
       items: () => routers,
       sites: () => siteList,
       siteMode: 'shortcut',
-      placeholder: 'Search routers or sites',
+      placeholder: pilotText('Search routers or sites', "Buscar routers o sitios"),
       emptyText: 'No routers picked: this channel covers every router, now and in future.',
     });
   }
@@ -629,7 +630,7 @@ async function test(id: string, btn?: HTMLButtonElement): Promise<void> {
 }
 
 async function remove(c: ChannelView): Promise<void> {
-  if (!(await confirmAction({ title: 'Delete the channel?', message: 'This notification channel is deleted.',
+  if (!(await confirmAction({ title: pilotText('Delete the channel?', "¿Eliminar el canal?"), message: pilotText('This notification channel is deleted.', "Se eliminará este canal de notificaciones."),
     subject: c.name, confirmLabel: 'Delete', danger: true }))) return;
   try {
     await fetch('/api/notify-channels/' + encodeURIComponent(c.id),

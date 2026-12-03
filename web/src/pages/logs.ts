@@ -14,17 +14,19 @@
 //
 // ── EVERY LINE IS PRE-RENDERED ──────────────────────────────────────────────
 //
-// The buffer holds `{html, severity, text}`, not the entry. The HTML is built
-// once on arrival and the lowercased search text with it, so filtering is a
+// The buffer holds the rendered text and original for each entry. HTML and
+// lowercased search text are built once on arrival, so filtering is a
 // string test over a prepared array rather than an escape-and-format pass per
 // keystroke. That is the live design and it is why the search stays responsive
 // at two thousand lines.
 
 import { esc, el, debounce } from '../dom';
+import { language, uiText } from '../language';
+import { routerLogDisplay } from '../registros-routeros';
 import type { Socket } from '../socket';
 import type { LogEntry } from '../gen/payloads';
 
-interface Buffered { html: string; severity: string; text: string }
+interface Buffered { html: string; originalHtml: string; severity: string; text: string }
 
 const MAX_LOG_LINES = 2000;
 
@@ -46,10 +48,10 @@ function sevClass(s: string): string {
       : s === 'debug' ? 'log-debug' : 'log-info';
 }
 
-function buildLogHtml(l: LogEntry): string {
+function buildLogHtml(l: LogEntry, topics: string, message: string): string {
   return '<div class="log-line"><span class="log-time">' + esc(l.time) + '</span> ' +
-    '<span class="' + topicClass(l.topics) + '">[' + esc(l.topics) + ']</span> ' +
-    '<span class="' + sevClass(l.severity) + '">' + esc(l.message) + '</span></div>';
+    '<span class="' + topicClass(l.topics) + '">[' + esc(topics) + ']</span> ' +
+    '<span class="' + sevClass(l.severity) + '">' + esc(message) + '</span></div>';
 }
 
 export function initLogsPage(socket: Socket, isVisible: (page: string) => boolean): void {
@@ -58,7 +60,10 @@ export function initLogsPage(socket: Socket, isVisible: (page: string) => boolea
   const logSeverity = el<HTMLSelectElement>('logSeverity');
   const toggleScroll = el('toggleScroll');
   const clearLogs = el('clearLogs');
+  const originalButton = el<HTMLButtonElement>('logOriginal');
   if (!logsEl) return;
+  const selected = language();
+  if (selected === 'en') originalButton?.remove();
 
   const logCountEls: Record<string, HTMLElement | null> = {
     error: el('logCountError'), warning: el('logCountWarning'),
@@ -67,6 +72,7 @@ export function initLogsPage(socket: Socket, isVisible: (page: string) => boolea
 
   let logBuffer: Buffered[] = [];
   let autoScroll = true;
+  let showOriginal = false;
   let logFilter = '';
   let logLevel = '';
 
@@ -79,8 +85,12 @@ export function initLogsPage(socket: Socket, isVisible: (page: string) => boolea
       const n = counts[sev]!;
       // "1 error" but "2 errors", and `info`/`debug` never pluralise - they are
       // the level's name, not a count of things with a plural.
-      e.textContent = n + ' ' + (sev === 'error' && n !== 1 ? 'errors'
-        : sev === 'warning' && n !== 1 ? 'warnings' : sev);
+      const spanishLabel = sev === 'error' ? (n === 1 ? 'error' : 'errores')
+        : sev === 'warning' ? (n === 1 ? 'advertencia' : 'advertencias')
+        : sev === 'info' ? 'información' : 'depuración';
+      const englishLabel = sev === 'error' && n !== 1 ? 'errors'
+        : sev === 'warning' && n !== 1 ? 'warnings' : sev;
+      e.textContent = n + ' ' + (selected === 'es' ? spanishLabel : englishLabel);
     });
   }
 
@@ -90,18 +100,23 @@ export function initLogsPage(socket: Socket, isVisible: (page: string) => boolea
       if (logFilter && e.text.indexOf(logFilter) === -1) return false;
       return true;
     });
-    logsEl!.innerHTML = f.map((e) => e.html).join('');
+    logsEl!.innerHTML = f.map((e) => showOriginal ? e.originalHtml : e.html).join('');
     if (autoScroll) logsEl!.scrollTop = logsEl!.scrollHeight;
     updateLogCounts();
   }
 
   function bufferedOf(line: LogEntry): Buffered {
+    const display = routerLogDisplay(line.topics, line.message, selected);
+    const originalHtml = buildLogHtml(line, line.topics, line.message);
+    const localized = display.topics !== line.topics || display.message !== line.message;
     return {
-      html: buildLogHtml(line),
+      html: localized ? buildLogHtml(line, display.topics, display.message) : originalHtml,
+      originalHtml,
       severity: line.severity,
       // Lowercased ONCE, on arrival: the search runs over this, not over the
       // rendered HTML, so a filter cannot match a class name or an escape.
-      text: (line.time + ' [' + line.topics + '] ' + line.message).toLowerCase(),
+      text: (line.time + ' [' + line.topics + '] ' + line.message +
+        (localized ? '\n' + line.time + ' [' + display.topics + '] ' + display.message : '')).toLowerCase(),
     };
   }
 
@@ -126,7 +141,7 @@ export function initLogsPage(socket: Socket, isVisible: (page: string) => boolea
     updateLogCounts();
     if (logLevel && entry.severity !== logLevel) return;
     if (logFilter && entry.text.indexOf(logFilter) === -1) return;
-    logsEl!.insertAdjacentHTML('beforeend', entry.html);
+    logsEl!.insertAdjacentHTML('beforeend', showOriginal ? entry.originalHtml : entry.html);
     while (logsEl!.children.length > MAX_LOG_LINES) {
       logsEl!.removeChild(logsEl!.firstElementChild!);
     }
@@ -146,9 +161,17 @@ export function initLogsPage(socket: Socket, isVisible: (page: string) => boolea
     flushLogs();
   });
 
+  originalButton?.addEventListener('click', () => {
+    showOriginal = !showOriginal;
+    originalButton.setAttribute('aria-pressed', String(showOriginal));
+    originalButton.classList.toggle('sbtn-primary', showOriginal);
+    originalButton.classList.toggle('sbtn-outline', !showOriginal);
+    flushLogs();
+  });
+
   toggleScroll?.addEventListener('click', () => {
     autoScroll = !autoScroll;
-    toggleScroll.textContent = autoScroll ? 'Pause' : 'Resume';
+    toggleScroll.textContent = autoScroll ? uiText('Pause', 'Pausar') : uiText('Resume', 'Reanudar');
   });
 
   // Clear empties the VIEW and the buffer, not the router's log. The next

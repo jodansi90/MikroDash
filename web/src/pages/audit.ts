@@ -16,6 +16,7 @@
  * Times are formatted by timefmt.ts, in the install's display timezone.
  */
 
+import { uiText as pilotText } from '../language';
 import { esc, el, debounce, renderSortHeader, sortMul,
          type SortCol, type SortState } from '../dom';
 import { fmtTs } from '../timefmt';
@@ -54,13 +55,13 @@ interface FlatRow {
 const PAGE = 200;
 
 const COLS: SortCol[] = [
-  { key: 'ts', label: 'When' },
+  { key: 'ts', label: pilotText('When', "Cuándo") },
   { key: 'actor', label: 'Who' },
   { key: 'ip', label: 'From' },
-  { key: 'action', label: 'Action' },
-  { key: 'target', label: 'Target' },
+  { key: 'action', label: pilotText('Action', "Acción") },
+  { key: 'target', label: pilotText('Target', "Destino") },
   { key: 'outcome', label: 'Result' },
-  { key: 'detail', label: 'Detail' },
+  { key: 'detail', label: pilotText('Detail', "Detalle") },
 ];
 
 const MUTED = '<span style="color:var(--text-muted)">-</span>';
@@ -127,7 +128,7 @@ function detailCell(raw: unknown): string {
     bits.push('<span style="color:var(--text-muted)">' + esc(c.field) + '</span> ' +
       esc(short(c.from)) + ' &rarr; ' + esc(short(c.to)));
   });
-  if (changes.length > 4) bits.push('+' + (changes.length - 4) + ' more');
+  if (changes.length > 4) bits.push('+' + (changes.length - 4) + pilotText(' more', " más"));
   Object.keys(d).forEach((k) => {
     if (k === 'changes' || k === 'note') return;
     bits.push('<span style="color:var(--text-muted)">' + esc(k) + '</span> ' + esc(short(d[k])));
@@ -200,7 +201,7 @@ export function initAuditPage(): void {
       '<td>' + detailCell(r.detail) + '</td>' +
       '</tr>').join('')
       : '<tr><td colspan="7" class="empty-state">' +
-        (offset ? 'No more events.' : 'No audit events visible to you yet.') + '</td></tr>';
+        (offset ? pilotText('No more events.', "No hay más eventos.") : pilotText('No audit events visible to you yet.', "Aún no hay eventos de auditoría disponibles para tu cuenta.")) + '</td></tr>';
 
     const lbl = el('auPageLbl');
     if (lbl) {
@@ -240,8 +241,8 @@ export function initAuditPage(): void {
   }
 
   function fillFacets(): void {
-    ([['auActor', facets.actors, 'All actors'],
-      ['auAction', facets.actions, 'All actions']] as const).forEach(([id, values, all]) => {
+    ([['auActor', facets.actors, pilotText('All actors', "Todos los actores")],
+      ['auAction', facets.actions, pilotText('All actions', "Todas las acciones")]] as const).forEach(([id, values, all]) => {
       const sel = el<HTMLSelectElement>(id);
       if (!sel) return;
       // The current choice is restored after the rebuild. A facet list that no
@@ -266,7 +267,7 @@ export function initAuditPage(): void {
         const note = el('auditNote');
         // Say plainly that the view is partial rather than letting a paged list
         // look like the whole trail.
-        if (note) note.textContent = total > PAGE ? 'showing ' + PAGE + ' at a time' : '';
+        if (note) note.textContent = total > PAGE ? 'showing ' + PAGE + pilotText(' at a time', " por página") : '';
         renderSummary();
         render();
         // The export links carry the FILTERS but not the paging, so a download

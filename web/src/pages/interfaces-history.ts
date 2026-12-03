@@ -37,6 +37,7 @@
  * and the operator goes looking for a broken collector instead of a switch.
  */
 
+import { uiText as pilotText } from '../language';
 import { registerExtra } from '../resource';
 import { el, esc, fmtDataMB, fmtMbps } from '../dom';
 import {
@@ -89,7 +90,7 @@ const LIVE_RANGES: Array<{ key: string; label: string; secs: number; smooth: boo
   //	5m   300s    ~2.3 px/s   smoothed
   //	15m  900s    ~0.8 px/s   stepped
   //	30m 1800s    ~0.4 px/s   stepped
-  { key: 'live', label: 'Live', secs: 60, smooth: true },
+  { key: 'live', label: pilotText('Live', "En vivo"), secs: 60, smooth: true },
   { key: '5m', label: '5 min', secs: 300, smooth: true },
   { key: '15m', label: '15 min', secs: 900, smooth: false },
   { key: '30m', label: '30 min', secs: 1800, smooth: false },
@@ -98,9 +99,9 @@ const LIVE_RANGES: Array<{ key: string; label: string; secs: number; smooth: boo
 /** The ranges the SERVER answers. Its map of the same keys decides the
  *  aggregation each is drawn at; these are the labels and the keys it takes. */
 const HISTORY_RANGES: Array<{ key: string; label: string }> = [
-  { key: '1h', label: '1 hour' },
+  { key: '1h', label: pilotText('1 hour', "1 hora") },
   { key: '24h', label: '24 hours' },
-  { key: '7d', label: '7 days' },
+  { key: '7d', label: pilotText('7 days', "7 días") },
   { key: '30d', label: '30 days' },
 ];
 
@@ -363,7 +364,7 @@ function body(d: HistoryReply | null): string {
       // an operator is looking when they wonder why the longer ranges are
       // empty. Live itself never depends on it.
       (d ? '<div class="ifh-note ifh-note-dim">' +
-        (d.recorded ? '' : 'Not recorded, so the ranges on the right have no history to draw. ') +
+        (d.recorded ? '' : pilotText('Not recorded, so the ranges on the right have no history to draw. ', "El registro de tráfico está desactivado para esta interfaz. ")) +
         recordControl(d) + '</div>' : '');
   }
   if (!d) return '<div class="ifh-note">Loading&#8230;</div>';
@@ -371,7 +372,7 @@ function body(d: HistoryReply | null): string {
     return '<div class="ifh-chart"><canvas id="ifhChart" height="150"></canvas></div>' +
       stats(d) +
       '<div class="ifh-note ifh-note-dim">' +
-      (d.recorded ? '' : 'Recording is off, so this is the history kept from when it was on. ') +
+      (d.recorded ? '' : pilotText('Recording is off, so this is the history kept from when it was on. ', "El registro está desactivado. Se muestra el historial guardado cuando estaba activo. ")) +
       recordControl(d) + '</div>';
   }
   if (!d.recorded) {
@@ -381,8 +382,8 @@ function body(d: HistoryReply | null): string {
     return '<div class="ifh-note">' +
       '<div class="ifh-note-title">This interface is not being recorded</div>' +
       '<div>History is kept for ' +
-      (d.defaultIf ? 'the WAN interface (' + esc(d.defaultIf) + ')' : 'the WAN interface') +
-      ' and any interface switched on here. Recording one costs a row a minute ' +
+      (d.defaultIf ? pilotText('the WAN interface (', "la interfaz WAN (") + esc(d.defaultIf) + ')' : pilotText('the WAN interface', "la interfaz WAN")) +
+      pilotText(' and any interface switched on here. Recording one costs a row a minute ', " y de las interfaces cuyo registro actives aquí. Cada interfaz ocupa una fila por minuto ") +
       'on disk and no extra connection to the router. Live still works either way.</div>' +
       (d.mayRecord ? recordControl(d)
         : '<div class="ifh-note-dim">An administrator can switch it on.</div>') +

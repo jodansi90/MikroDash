@@ -30,6 +30,7 @@
  * rate; that reading starts over.
  */
 
+import { uiText as pilotText } from '../language';
 import { registerExtra } from '../resource';
 import { el, fmtBytes, fmtBps } from '../dom';
 import { fmtTime } from '../timefmt';
@@ -255,11 +256,11 @@ function makeChart(): void {
     data: {
       datasets: [
         {
-          label: 'Rate', data: [], yAxisID: 'y',
+          label: pilotText('Rate', "Velocidad"), data: [], yAxisID: 'y',
           borderWidth: 1.5, tension: 0.3, pointRadius: 0, fill: true,
         },
         {
-          label: 'Packet rate', data: [], yAxisID: 'y1',
+          label: pilotText('Packet rate', "Tasa de paquetes"), data: [], yAxisID: 'y1',
           borderWidth: 1.5, tension: 0.3, pointRadius: 0,
         },
       ],
@@ -279,7 +280,7 @@ function makeChart(): void {
               items[0] ? fmtTime(items[0].parsed.x) : '',
             label: (i: { datasetIndex: number; parsed: { y: number } }): string =>
               i.datasetIndex === 0 ? ' Rate: ' + fmtBps(i.parsed.y)
-                : ' Packet rate: ' + Math.round(i.parsed.y).toLocaleString() + ' p/s',
+                : pilotText(' Packet rate: ', " Paquetes por segundo: ") + Math.round(i.parsed.y).toLocaleString() + ' p/s',
           },
         },
       },

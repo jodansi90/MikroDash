@@ -2,6 +2,7 @@
 // the cabling picker. Split out of topology.ts; it reads and writes the page's
 // shared state (TopoState) and reaches the rest of the page through `deps`.
 
+import { uiText as pilotText } from '../language';
 import { looksLikeSwOS, switchForNeighbor } from '../swos-switches';
 import { openSwitchForm } from './switch-form';
 import { openDeviceModal } from './devices-modal';
@@ -50,7 +51,7 @@ export function topoPanel(st: TopoState, deps: {
         '<button class="topo-panel-close" id="topoPanelClose" aria-label="Close">&times;</button>' +
       '</div>' +
       '<div class="topo-badges"><span class="pill pill-muted">' +
-        (n.type === 'wifi-client' ? 'Wi-Fi client' : 'Wired client') + '</span>' +
+        (n.type === 'wifi-client' ? pilotText('Wi-Fi client', "Cliente Wi-Fi") : pilotText('Wired client', "Cliente por cable")) + '</span>' +
         (n.vlanNames || []).map((v) => '<span class="pill pill-alt">' + esc(v) + '</span>').join('') +
         // Say plainly when the attachment was DEDUCED from a shared port rather
         // than observed, so a wrong guess is visible rather than silent.
@@ -88,14 +89,14 @@ export function topoPanel(st: TopoState, deps: {
     return '<div class="topo-panel-sec">Cabling</div>' +
       '<div class="topo-pin">' +
         '<select class="sform-input sform-sm" id="topoPinSel" aria-label="What this device hangs off">' +
-          opt('', 'Work it out (' + esc(parentName(
+          opt('', pilotText('Work it out (', "Detectar automáticamente (") + esc(parentName(
             (st.data?.nodes || []).find((m) => m.key === key)!) || 'directly attached') + ')') +
           opt('core', 'Directly attached to this router') +
-          rows.map((r) => opt(r.key, 'Behind ' + r.name)).join('') +
+          rows.map((r) => opt(r.key, pilotText('Behind ', "Detrás de ") + r.name)).join('') +
         '</select>' +
         (st.pins[key]
           ? '<div class="topo-pin-note">Pinned by hand.' +
-            (st.pinsEnabled ? '' : ' Pins are switched off, so it is not being applied.') +
+            (st.pinsEnabled ? '' : pilotText(' Pins are switched off, so it is not being applied.', " Las asignaciones manuales están desactivadas.")) +
             '</div>'
           : '<div class="topo-pin-note">Discovery cannot see through a switch that ' +
             'forwards no LLDP. Set this when the graph puts a device in the wrong place.</div>') +
@@ -129,7 +130,7 @@ export function topoPanel(st: TopoState, deps: {
     return '<button class="sbtn sbtn-outline topo-pin-port" id="topoPinPort" type="button">' +
       (allMine
         ? 'Put the ' + sib.length + ' back on the router'
-        : 'Everything else on ' + esc(port) + ' (' + sib.length + ') is behind this') +
+        : pilotText('Everything else on ', "Colocar detrás de este equipo los demás de ") + esc(port) + ' (' + sib.length + ') is behind this') +
       '</button>';
   }
 
@@ -215,7 +216,7 @@ export function topoPanel(st: TopoState, deps: {
 
     let live = '';
     if (n.kind !== 'core') {
-      live += row('Latency', st.data.pingDenied ? 'unavailable (test policy)'
+      live += row('Latency', st.data.pingDenied ? pilotText('unavailable (test policy)', "no disponible por la política de pruebas")
         : (n.rtt !== null && isFinite(n.rtt) ? n.rtt.toFixed(1) + ' ms' : '-'));
       live += row('Loss', n.loss !== null && isFinite(n.loss) ? n.loss + '%' : '-');
     } else if ('cpuLoad' in n) {

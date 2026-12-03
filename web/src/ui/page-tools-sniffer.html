@@ -14,7 +14,7 @@
       <div class="card" id="toolsSnifferCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Packet Sniffer</h3>
+            <h3 class="card-title mb-0"><!--es:Captura%20de%20paquetes-->Packet Sniffer</h3>
             <span id="snifferBadge" class="card-badge" title="Packets shown">0</span>
           </div>
           <div class="hdr-actions">
@@ -44,9 +44,9 @@
           <div class="muted-note mb-2" id="snifferExportStatus"></div>
           <form class="ff-inline mb-3" id="snifferForm" autocomplete="off">
             <div class="ff">
-              <label class="sform-label" for="snifferInterface">Interface</label>
+              <label class="sform-label" for="snifferInterface"><!--es:Interfaz-->Interface</label>
               <select class="sform-input" id="snifferInterface">
-                <option value="">All interfaces</option>
+                <option value=""><!--es:Todas%20las%20interfaces-->All interfaces</option>
               </select>
               <div class="ff-help"></div>
             </div>
@@ -62,19 +62,19 @@
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="snifferPort">Port</label>
+              <label class="sform-label" for="snifferPort"><!--es:Puerto-->Port</label>
               <input class="sform-input" id="snifferPort" type="text" maxlength="120"
                 placeholder="443 or 53,443" autocomplete="off" spellcheck="false" size="12">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="snifferAddress">Address</label>
+              <label class="sform-label" for="snifferAddress"><!--es:Direcci%C3%B3n-->Address</label>
               <input class="sform-input" id="snifferAddress" type="text" maxlength="400"
                 placeholder="198.51.100.7 or 198.51.100.0/24" autocomplete="off" spellcheck="false" size="20">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="snifferDirection">Direction</label>
+              <label class="sform-label" for="snifferDirection"><!--es:Direcci%C3%B3n-->Direction</label>
               <select class="sform-input" id="snifferDirection">
                 <option value="any" selected>Any</option>
                 <option value="rx">Received</option>
@@ -107,7 +107,7 @@
             <div class="data-scroll" id="snifferScroll">
               <table class="table table-vcenter mb-0">
                 <thead><tr id="snifferHead"></tr></thead>
-                <tbody id="snifferRows"><tr><td colspan="8" class="empty-state">Not run yet</td></tr></tbody>
+                <tbody id="snifferRows"><tr><td colspan="8" class="empty-state"><!--es:A%C3%BAn%20no%20se%20ha%20ejecutado-->Not run yet</td></tr></tbody>
               </table>
             </div>
           </div>

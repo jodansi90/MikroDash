@@ -6,7 +6,7 @@
 
         <!-- Routes by Protocol: doughnut left, count grid right -->
         <div id="routingProtoCard" class="rt-proto-card">
-          <div class="rt-card-title">Routes by Protocol</div>
+          <div class="rt-card-title"><!--es:Rutas%20por%20protocolo-->Routes by Protocol</div>
           <div class="rt-proto-inner">
             <div>
               <div class="rt-donut-wrap">
@@ -16,9 +16,9 @@
             <div class="rt-proto-grid-wrap">
               <div class="rt-proto-grid" id="rtProtoGrid">
                 <div class="rt-proto-item" style="visibility:hidden" aria-hidden="true"><span class="rt-proto-label">Total</span><span class="rt-proto-count" id="rtTotal">-</span></div>
-                <div class="rt-proto-item"><span class="rt-proto-label">Connected</span><span class="rt-proto-count rt-connect" id="rtConnect">-</span></div>
-                <div class="rt-proto-item"><span class="rt-proto-label">Static</span><span class="rt-proto-count rt-static" id="rtStatic">-</span></div>
-                <div class="rt-proto-item"><span class="rt-proto-label">Dynamic</span><span class="rt-proto-count rt-dynamic" id="rtDynamic">-</span></div>
+                <div class="rt-proto-item"><span class="rt-proto-label"><!--es:Conectado-->Connected</span><span class="rt-proto-count rt-connect" id="rtConnect">-</span></div>
+                <div class="rt-proto-item"><span class="rt-proto-label"><!--es:Est%C3%A1ticas-->Static</span><span class="rt-proto-count rt-static" id="rtStatic">-</span></div>
+                <div class="rt-proto-item"><span class="rt-proto-label"><!--es:Din%C3%A1micas-->Dynamic</span><span class="rt-proto-count rt-dynamic" id="rtDynamic">-</span></div>
                 <div class="rt-proto-item"><span class="rt-proto-label">BGP</span><span class="rt-proto-count rt-bgp" id="rtBgp">-</span></div>
                 <div class="rt-proto-item"><span class="rt-proto-label">OSPF</span><span class="rt-proto-count rt-ospf" id="rtOspf">-</span></div>
               </div>
@@ -56,32 +56,32 @@
       <div class="card" id="routingTablesCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <div class="stab-bar rttab-bar" id="rtTabBar" role="tablist" aria-label="Routing protocol">
+            <div class="stab-bar rttab-bar" id="rtTabBar" role="tablist" aria-label="Routing protocol" data-es-aria-label="Protocolo de enrutamiento">
               <button class="stab active" data-rttab="routes" role="tab" aria-selected="true"
                       aria-controls="rttab-routes" id="rtTabBtn-routes">Routes</button>
               <button class="stab" data-rttab="bgp" role="tab" aria-selected="false"
                       aria-controls="rttab-bgp" id="rtTabBtn-bgp">BGP</button>
             </div>
-            <h3 class="card-title mb-0" id="rtCardTitle">Static &amp; Dynamic Routes</h3>
+            <h3 class="card-title mb-0" id="rtCardTitle"><!--es:Rutas%20est%C3%A1ticas%20y%20din%C3%A1micas-->Static &amp; Dynamic Routes</h3>
           </div>
           <div id="rtRoutesFilters" class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
             <!-- Trimmed to leave room for the two Add buttons in the corner.
                  The selects are sized to their own longest option, not padded. -->
             <input type="text" class="sform-input sform-sm" id="rtRouteSearch"
                    placeholder="Search destination or gateway&hellip;" style="flex:0 1 170px;width:170px">
-            <select class="sform-input sform-sm" id="rtRouteSelType" style="width:142px;flex:0 0 auto" aria-label="Route type filter">
-              <option value="">Static + Dynamic</option>
-              <option value="static">Static only</option>
-              <option value="dynamic">Dynamic only</option>
+            <select class="sform-input sform-sm" id="rtRouteSelType" style="width:142px;flex:0 0 auto" aria-label="Route type filter" data-es-aria-label="Tipo de filtro de ruta">
+              <option value=""><!--es:Estatica%20%2B%20Din%C3%A1mica-->Static + Dynamic</option>
+              <option value="static"><!--es:Est%C3%A1tica%20s%C3%B3lo-->Static only</option>
+              <option value="dynamic"><!--es:Din%C3%A1mica%20s%C3%B3lo-->Dynamic only</option>
             </select>
-            <select class="sform-input sform-sm" id="rtRouteSelFamily" style="width:118px;flex:0 0 auto" aria-label="Address family filter">
+            <select class="sform-input sform-sm" id="rtRouteSelFamily" style="width:118px;flex:0 0 auto" aria-label="Address family filter" data-es-aria-label="Filtrar por familia de direcciones IP">
               <option value="">IPv4 + IPv6</option>
               <option value="ipv4">IPv4 only</option>
-              <option value="ipv6">IPv6 only</option>
+              <option value="ipv6"><!--es:IPv6%20s%C3%B3lo-->IPv6 only</option>
             </select>
-            <select class="sform-input sform-sm" id="rtRouteSelActive" style="width:108px;flex:0 0 auto" aria-label="Active routes filter">
-              <option value="">All routes</option>
-              <option value="active">Active only</option>
+            <select class="sform-input sform-sm" id="rtRouteSelActive" style="width:108px;flex:0 0 auto" aria-label="Active routes filter" data-es-aria-label="Filtro de rutas activas">
+              <option value=""><!--es:Todas%20las%20rutas-->All routes</option>
+              <option value="active"><!--es:Solo%20activas-->Active only</option>
             </select>
             <!-- Inside the Routes filter group, so the buttons sit with the
                  controls at the right rather than pushing them to the title -
@@ -95,8 +95,8 @@
           <div id="rtPeersFilters" class="d-flex align-items-center gap-2 flex-wrap justify-content-end" hidden>
             <input type="text" class="sform-input sform-sm" id="rtSearch"
                    placeholder="Search peer name, IP or ASN&hellip;" style="flex:0 1 230px;width:230px">
-            <select class="sform-input sform-sm" id="rtSelState" style="width:135px;flex:0 0 auto" aria-label="BGP session state filter">
-              <option value="">All states</option>
+            <select class="sform-input sform-sm" id="rtSelState" style="width:135px;flex:0 0 auto" aria-label="BGP session state filter" data-es-aria-label="Filtro del estado de la sesión BGP">
+              <option value=""><!--es:Todos%20los%20estados-->All states</option>
               <option value="established">Established</option>
               <option value="idle">Idle</option>
               <option value="active">Active</option>
@@ -104,16 +104,16 @@
               <option value="opensent">OpenSent</option>
               <option value="openconfirm">OpenConfirm</option>
             </select>
-            <select class="sform-input sform-sm" id="rtSelType" style="width:150px;flex:0 0 auto" aria-label="BGP peer type filter">
-              <option value="">All types</option>
+            <select class="sform-input sform-sm" id="rtSelType" style="width:150px;flex:0 0 auto" aria-label="BGP peer type filter" data-es-aria-label="Filtrar por tipo de par BGP">
+              <option value=""><!--es:Todos%20los%20tipos-->All types</option>
               <option value="upstream">Upstream</option>
-              <option value="ix">IX / Route Server</option>
+              <option value="ix"><!--es:IX%20%2F%20Servidor%20de%20ruta-->IX / Route Server</option>
               <option value="private">Private / Internal</option>
             </select>
-            <select class="sform-input sform-sm" id="rtSelIpver" style="width:130px;flex:0 0 auto" aria-label="BGP address family filter">
+            <select class="sform-input sform-sm" id="rtSelIpver" style="width:130px;flex:0 0 auto" aria-label="BGP address family filter" data-es-aria-label="Filtrar BGP por familia de direcciones IP">
               <option value="">IPv4 + IPv6</option>
               <option value="4">IPv4 only</option>
-              <option value="6">IPv6 only</option>
+              <option value="6"><!--es:IPv6%20s%C3%B3lo-->IPv6 only</option>
             </select>
           </div>
         </div>
@@ -121,7 +121,7 @@
 
           <div class="rttab-panel active" id="rttab-routes" role="tabpanel" aria-labelledby="rtTabBtn-routes">
             <div class="card" id="routingRoutesCard">
-              <div class="stale-overlay">&#9679; stale</div>
+              <div class="stale-overlay"><!--es:%E2%97%8F%20Sin%20datos%20recientes-->&#9679; stale</div>
               <div class="data-scroll" style="max-height:calc(100vh - 420px);overflow-y:auto">
             <table class="table table-vcenter mb-0" id="rtRoutesTable" style="table-layout:fixed;width:100%;min-width:860px">
               <colgroup>
@@ -136,18 +136,18 @@
                 <tr>
                   <!-- The sort helpers assign className outright, so the pointer
                        cursor has to be inline or it is wiped on the first sort. -->
-                  <th class="th-sort" id="rtRThDst">Destination</th>
-                  <th class="th-sort" id="rtRThGw">Gateway</th>
+                  <th class="th-sort" id="rtRThDst"><!--es:Destino-->Destination</th>
+                  <th class="th-sort" id="rtRThGw"><!--es:Puerta%20de%20enlace-->Gateway</th>
                   <th class="th-sort" id="rtRThDist">Distance</th>
                   <th class="th-sort" id="rtRThActive">Active</th>
-                  <th class="th-sort" id="rtRThType">Type</th>
+                  <th class="th-sort" id="rtRThType"><!--es:Tipo-->Type</th>
                   <th id="rtRThComment">Comment</th>
                 </tr>
               </thead>
               <!-- A row carries data-id and data-identity; a v6 row overrides
                    data-res on itself, because the family decides the menu. -->
               <tbody id="rtRoutesTbody" data-res-rows="route">
-                <tr><td colspan="6" class="empty-state">Waiting for route data&hellip;</td></tr>
+                <tr><td colspan="6" class="empty-state"><!--es:Esperando%20datos%20de%20la%20ruta%E2%80%A6-->Waiting for route data&hellip;</td></tr>
               </tbody>
             </table>
               </div>
@@ -156,7 +156,7 @@
 
           <div class="rttab-panel" id="rttab-bgp" role="tabpanel" aria-labelledby="rtTabBtn-bgp">
             <div class="card" id="routingPeersCard">
-              <div class="stale-overlay">&#9679; stale</div>
+              <div class="stale-overlay"><!--es:%E2%97%8F%20Sin%20datos%20recientes-->&#9679; stale</div>
               <div class="data-scroll" style="max-height:calc(100vh - 420px);overflow-y:auto">
             <table class="table table-vcenter mb-0" style="table-layout:fixed;width:100%;min-width:1000px">
               <colgroup>
@@ -174,19 +174,19 @@
               <thead>
                 <tr>
                   <th class="th-sort" id="rtThName">Peer</th>
-                  <th class="th-sort" id="rtThAddr">Address</th>
+                  <th class="th-sort" id="rtThAddr"><!--es:Direcci%C3%B3n-->Address</th>
                   <th class="th-sort" id="rtThAs">ASN</th>
-                  <th class="th-sort" id="rtThState">State</th>
-                  <th class="th-sort" id="rtThUptime">Uptime</th>
+                  <th class="th-sort" id="rtThState"><!--es:Estado-->State</th>
+                  <th class="th-sort" id="rtThUptime"><!--es:Horas%20de%20trabajo-->Uptime</th>
                   <th class="th-sort" id="rtThPfx">Prefixes</th>
                   <th class="th-sort" id="rtThSent">Msgs Out</th>
                   <th class="th-sort" id="rtThRecv">Msgs In</th>
-                  <th id="rtThErr">Last Error</th>
-                  <th id="rtThSpark">Prefix Trend</th>
+                  <th id="rtThErr"><!--es:%C3%9Altimo%20error-->Last Error</th>
+                  <th id="rtThSpark"><!--es:Evoluci%C3%B3n%20de%20prefijos-->Prefix Trend</th>
                 </tr>
               </thead>
               <tbody id="rtTbody">
-                <tr><td colspan="10" class="empty-state">Waiting for BGP data&hellip;</td></tr>
+                <tr><td colspan="10" class="empty-state"><!--es:Esperando%20datos%20de%20BGP%E2%80%A6-->Waiting for BGP data&hellip;</td></tr>
               </tbody>
             </table>
               </div>

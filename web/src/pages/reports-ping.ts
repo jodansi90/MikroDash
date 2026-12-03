@@ -5,6 +5,7 @@
 // and nothing else - no interface picker, no capacity, no volume. Traffic and
 // bandwidth share a different set of concerns and get their own.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, maxOf, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import { fmtTs, fmtDuration, statCard } from './reports';
 import { renderPingChart } from './reports-charts';
@@ -36,10 +37,10 @@ const PING_PAGE_SIZE = 100;
 // ── Ping ────────────────────────────────────────────────────────────────────
 
 const PING_COLS: SortCol[] = [
-  { key: 'ts', label: 'Time', style: '' },
-  { key: 'target', label: 'Target', style: '' },
+  { key: 'ts', label: pilotText('Time', "Hora"), style: '' },
+  { key: 'target', label: pilotText('Target', "Destino"), style: '' },
   { key: 'rtt_ms', label: 'RTT (ms)', style: 'text-align:right' },
-  { key: 'loss_pct', label: 'Loss %', style: 'text-align:right' },
+  { key: 'loss_pct', label: pilotText('Loss %', "Pérdida %"), style: 'text-align:right' },
 ];
 
 let pingRaw: PingRow[] = [];
@@ -88,7 +89,7 @@ export function renderPingPage(): void {
   // `toLocaleString` on the count, so 12,345 rows reads as a number rather than
   // a serial. The original's, and it follows the browser's locale.
   if (info) {
-    info.textContent = 'Page ' + (pingPage + 1) + ' of ' + pages +
+    info.textContent = pilotText('Page ', "Página ") + (pingPage + 1) + ' of ' + pages +
       ' (' + total.toLocaleString() + ' rows)';
   }
   const prev = el<HTMLButtonElement>('rptPingPrev');
@@ -135,10 +136,10 @@ export function renderPing(rows: PingRow[]): void {
   const stats = el('rptPingStats');
   if (stats) {
     stats.innerHTML =
-      statCard(uptime, 'Uptime') +
-      statCard(avgRtt !== '-' ? avgRtt + ' ms' : '-', 'Avg RTT') +
-      statCard(maxRtt !== '-' ? maxRtt + ' ms' : '-', 'Max RTT') +
-      statCard(avgLoss !== '-' ? avgLoss + '%' : '-', 'Avg Loss') +
+      statCard(uptime, pilotText('Uptime', "Tiempo activo")) +
+      statCard(avgRtt !== '-' ? avgRtt + ' ms' : '-', pilotText('Avg RTT', "RTT medio")) +
+      statCard(maxRtt !== '-' ? maxRtt + ' ms' : '-', pilotText('Max RTT', "RTT máximo")) +
+      statCard(avgLoss !== '-' ? avgLoss + '%' : '-', pilotText('Avg Loss', "Pérdida media")) +
       statCard(rows.length.toLocaleString(), 'Samples');
   }
 
@@ -170,17 +171,17 @@ export function wirePingPager(): void {
 // ── Connectivity ────────────────────────────────────────────────────────────
 
 const CONN_COLS_AGG: SortCol[] = [
-  { key: 'ts', label: 'Time', style: '' },
+  { key: 'ts', label: pilotText('Time', "Hora"), style: '' },
   { key: 'total', label: 'Total', style: 'text-align:right' },
-  { key: 'online', label: 'Online', style: 'text-align:right' },
-  { key: 'offline', label: 'Offline', style: 'text-align:right' },
+  { key: 'online', label: pilotText('Online', "En línea"), style: 'text-align:right' },
+  { key: 'offline', label: pilotText('Offline', "Sin conexión"), style: 'text-align:right' },
   { key: 'uptime_pct', label: 'Uptime&nbsp;%', style: 'text-align:right' },
 ];
 
 const CONN_COLS_RAW: SortCol[] = [
-  { key: 'ts', label: 'Time', style: '' },
-  { key: 'connected', label: 'Status', style: '' },
-  { key: 'downtime_ms', label: 'Down Duration', style: 'text-align:right' },
+  { key: 'ts', label: pilotText('Time', "Hora"), style: '' },
+  { key: 'connected', label: pilotText('Status', "Estado"), style: '' },
+  { key: 'downtime_ms', label: pilotText('Down Duration', "Duración de la interrupción"), style: 'text-align:right' },
 ];
 
 let connRaw: ConnRow[] = [];
@@ -281,12 +282,12 @@ export function renderConn(rows: ConnRow[], agg: string): void {
     // count otherwise. A "Total Downtime: 0s" card on a healthy week reads as a
     // measurement that failed rather than a week with no outages.
     stats.innerHTML =
-      statCard(uptime, 'Connection Uptime') +
-      statCard(onlineN, 'Online Events') +
+      statCard(uptime, pilotText('Connection Uptime', "Tiempo de conexión")) +
+      statCard(onlineN, pilotText('Online Events', "Eventos de conexión")) +
       statCard(offlineN, 'Offline Events') +
       (!connAgg && totalDownMs
-        ? statCard(fmtDuration(totalDownMs), 'Total Downtime')
-        : statCard(rows.length, connAgg ? 'Buckets' : 'Total Events'));
+        ? statCard(fmtDuration(totalDownMs), pilotText('Total Downtime', "Tiempo total de interrupción"))
+        : statCard(rows.length, connAgg ? 'Buckets' : pilotText('Total Events', "Total de eventos")));
   }
 
   connRaw = rows;

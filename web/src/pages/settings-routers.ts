@@ -24,6 +24,7 @@
  * between a button that explains itself and one that fails.
  */
 
+import { uiText as pilotText } from '../language';
 import { el, esc } from '../dom';
 import { confirmAction, notice } from '../confirm';
 import { onZtpState, ztpDeviceForRouter } from '../ztp-state';
@@ -116,19 +117,19 @@ export function renderRouterRow(
   // A router that came in by zero-touch provisioning says so, and how.
   const ztp = ztpDeviceForRouter(r.id);
   const ztpBadge = ztp ? '<span class="pill pill-alt" style="margin-left:.3rem" title="Added by zero-touch provisioning (' +
-    (ztp.mode === 'local' ? 'local' : 'through its tunnel') + ')">ZTP</span>' : '';
+    (ztp.mode === 'local' ? 'local' : pilotText('through its tunnel', "mediante su túnel")) + ')">ZTP</span>' : '';
   const delBtn = '<button class="sbtn sbtn-danger is-sm" data-rtr-id="' + esc(r.id) + '" data-rtr-label="' + esc(r.label) + '" data-rtr-action="delete" title="Delete">&#128465;</button>';
   const toggleBtn = '<button class="sbtn sbtn-ghost is-sm"'
-    + (isActive ? ' disabled title="Cannot disable the active router"' : '')
+    + (isActive ? pilotText(' disabled title="Cannot disable the active router"', " disabled title=\"No se puede deshabilitar el router activo\"") : '')
     + ' data-rtr-id="' + esc(r.id) + '" data-rtr-action="toggle">'
-    + (r.disabled ? 'Enable' : 'Disable') + '</button>';
+    + (r.disabled ? pilotText('Enable', "Habilitar") : 'Disable') + '</button>';
   const tlsBadge = isSwitch ? '<span style="color:var(--text-muted)">-</span>' : r.tls
     ? '<span class="pill pill-tx">TLS</span>'
     : '<span class="pill pill-warn">Unencrypted</span>';
   const certNote = !isSwitch && r.tlsInsecure ? ' <span style="font-size:.6rem;color:var(--text-muted)">self-signed</span>' : '';
   const connState = status[r.id];
   const badgeCls = connState === true ? 'pill-ok' : connState === false ? 'pill-err' : 'pill-muted';
-  const badgeTxt = connState === true ? 'Online' : connState === false ? 'Offline' : '-';
+  const badgeTxt = connState === true ? pilotText('Online', "En línea") : connState === false ? pilotText('Offline', "Sin conexión") : '-';
   const statusCell = r.disabled
     ? '<span class="pill pill-warn" data-rtr-conn="' + esc(r.id) + '">Disabled</span>'
     : '<span class="pill pill-dot ' + badgeCls + '" data-rtr-conn="' + esc(r.id) + '">' + badgeTxt + '</span>';
@@ -202,11 +203,11 @@ export function renderRouterTable(
 
 /** The delete confirmation, which names what is about to be destroyed. */
 export function deleteSwitchPrompt(label: string): string {
-  return 'Delete switch "' + label + '"?\n\nIts traffic history, alerts and connectivity events will be permanently deleted. Nothing on the switch itself is changed.\n\nThis cannot be undone.';
+  return pilotText('Delete switch "', "¿Eliminar el conmutador «") + label + '"?\n\nIts traffic history, alerts and connectivity events will be permanently deleted. Nothing on the switch itself is changed.\n\nThis cannot be undone.';
 }
 
 export function deleteRouterPrompt(label: string): string {
-  return 'Delete router "' + label + '"?\n\nAll accumulated data (traffic history, ping history, bandwidth, alerts, and connectivity events) for this router will be permanently deleted.\n\nThis cannot be undone.';
+  return pilotText('Delete router "', "¿Eliminar el router «") + label + '"?\n\nAll accumulated data (traffic history, ping history, bandwidth, alerts, and connectivity events) for this router will be permanently deleted.\n\nThis cannot be undone.';
 }
 
 /**
@@ -249,7 +250,7 @@ export function updateRouterStatusBadge(routerId: string, connected: boolean): v
   const badge = document.querySelector('[data-rtr-conn="' + routerId + '"]');
   if (!badge) return;
   badge.className = 'pill pill-dot ' + (connected ? 'pill-ok' : 'pill-err');
-  badge.textContent = connected ? 'Online' : 'Offline';
+  badge.textContent = connected ? pilotText('Online', "En línea") : pilotText('Offline', "Sin conexión");
 }
 
 export interface RouterTableDeps {
@@ -378,7 +379,7 @@ export function initSettingsRoutersTable(d: RouterTableDeps): void {
     if (action === 'delete') {
       const label = btn.dataset.rtrLabel || id;
       void confirmAction({
-        title: sw ? 'Delete the switch?' : 'Delete the router?',
+        title: sw ? pilotText('Delete the switch?', "¿Eliminar el conmutador?") : pilotText('Delete the router?', "¿Eliminar el router?"),
         message: (sw ? deleteSwitchPrompt(label) : deleteRouterPrompt(label)).replace(/\s*\n+\s*/g, ' '),
         confirmLabel: 'Delete', danger: true,
       }).then((yes) => {
@@ -388,8 +389,8 @@ export function initSettingsRoutersTable(d: RouterTableDeps): void {
           credentials: 'same-origin',
         })
           .then((r) => r.json())
-          .then((r) => { if (!r.ok) void notice('Delete failed', 'Delete failed: ' + (r.error || 'Unknown error')); })
-          .catch((e) => void notice('Delete failed', 'Request failed: ' + e));
+          .then((r) => { if (!r.ok) void notice('Delete failed', pilotText('Delete failed: ', "No se pudo eliminar: ") + (r.error || 'Unknown error')); })
+          .catch((e) => void notice('Delete failed', pilotText('Request failed: ', "Falló la solicitud: ") + e));
       });
     }
   });

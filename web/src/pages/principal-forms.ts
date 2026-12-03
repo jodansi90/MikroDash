@@ -32,6 +32,7 @@
  */
 
 /** A request the form wants to make, or the message it wants to show instead. */
+import { uiText as pilotText } from '../language';
 export interface SavePlan {
   /** Set when the form refuses before any request. */
   error?: string;
@@ -119,7 +120,7 @@ export function groupSavePlan(f: {
     description: f.description.trim(),
     memberUserIds: f.memberUserIds,
   };
-  if (!body.name) return { error: 'Name is required' };
+  if (!body.name) return { error: pilotText('Name is required', "El nombre es obligatorio") };
   return id
     ? { method: 'PUT', url: '/api/groups/' + encodeURIComponent(id), body }
     : { method: 'POST', url: '/api/groups', body };
@@ -154,7 +155,7 @@ export function roleSavePlan(f: {
     // gets an empty array and the revocation lands.
     pages: f.pages,
   };
-  if (!body.name) return { error: 'Name is required' };
+  if (!body.name) return { error: pilotText('Name is required', "El nombre es obligatorio") };
   return id
     ? { method: 'PUT', url: '/api/roles/' + encodeURIComponent(id), body }
     : { method: 'POST', url: '/api/roles', body };
@@ -312,13 +313,13 @@ export function grantOutcome(
 // user-visible change even though nothing about the request differs.
 
 export function userDeletePrompt(username: string): string {
-  return 'Delete user "' + username + '"? This cannot be undone.';
+  return pilotText('Delete user "', "¿Eliminar al usuario «") + username + '"? This cannot be undone.';
 }
 
 export function groupDeletePrompt(name: string): string {
-  return 'Delete group "' + name + '"?\n\nIts members keep any access granted to them directly.';
+  return pilotText('Delete group "', "¿Eliminar el grupo «") + name + '"?\n\nIts members keep any access granted to them directly.';
 }
 
 export function roleDeletePrompt(name: string): string {
-  return 'Delete the role "' + name + '"?';
+  return pilotText('Delete the role "', "¿Eliminar el rol «") + name + '"?';
 }

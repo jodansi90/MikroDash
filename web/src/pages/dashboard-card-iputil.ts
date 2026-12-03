@@ -18,6 +18,7 @@
 // With no pool the label is the bare word `used` - not `0 / 0 used`, which would
 // read as a fact rather than an absence.
 
+import { uiText as pilotText } from '../language';
 import { el } from '../dom';
 import { dcDrawGauge } from './dashboard-cards-util';
 import type { LanPayload } from '../gen/payloads';
@@ -28,5 +29,5 @@ export function renderIpUtilCard(data: LanPayload): void {
   const pct = totalPool > 0 ? Math.round((totalUsed / totalPool) * 100) : 0;
   dcDrawGauge(pct);
   const lbl = el('dc-dhcpGaugeLbl');
-  if (lbl) lbl.textContent = totalPool > 0 ? (totalUsed + ' / ' + totalPool + ' used') : 'used';
+  if (lbl) lbl.textContent = totalPool > 0 ? (totalUsed + ' / ' + totalPool + pilotText(' used', " en uso")) : 'used';
 }

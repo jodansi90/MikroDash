@@ -6,6 +6,8 @@
  * missing.
  */
 
+import { alertDetail, alertTitle } from '../alertas-es';
+import { uiText } from '../language';
 import { el, esc } from '../dom';
 import type { Socket } from '../socket';
 // An alert row is the Go struct internal/alert.Row, generated - the bell and
@@ -65,10 +67,10 @@ export function ackAlerts(
 /** `just now` / `5m ago` / `3h ago` / `2d ago`. */
 export function alertAge(ts: number, now: number): string {
   const age = now - ts;
-  if (age < 60000) return 'just now';
-  if (age < 3600000) return `${Math.floor(age / 60000)}m ago`;
-  if (age < 86400000) return `${Math.floor(age / 3600000)}h ago`;
-  return `${Math.floor(age / 86400000)}d ago`;
+  if (age < 60000) return uiText('just now', 'Ahora mismo');
+  if (age < 3600000) return uiText(`${Math.floor(age / 60000)}m ago`, `Hace ${Math.floor(age / 60000)} min`);
+  if (age < 86400000) return uiText(`${Math.floor(age / 3600000)}h ago`, `Hace ${Math.floor(age / 3600000)} h`);
+  return uiText(`${Math.floor(age / 86400000)}d ago`, `Hace ${Math.floor(age / 86400000)} d`);
 }
 
 /**
@@ -84,9 +86,10 @@ export function alertAge(ts: number, now: number): string {
  * operator said they had seen it. Filtering on `isOpen` instead would leave it
  * on screen and make the button appear to do nothing.
  */
+
 export function panelHTML(alerts: AlertRow[], now: number): string {
   const shown = alerts.filter((a) => !a.acknowledgedAt);
-  if (!shown.length) return '<div class="notif-empty">No alerts</div>';
+  if (!shown.length) return `<div class="notif-empty">${uiText('No alerts', 'Sin alertas')}</div>`;
 
   const open = shown.filter(isOpen);
   const done = shown.filter((a) => !isOpen(a));
@@ -106,20 +109,23 @@ export function panelHTML(alerts: AlertRow[], now: number): string {
     // RESOLVED. Showing the fired time for a resolved alert would say "3h ago"
     // about something that ended a minute ago.
     const when = isOpen(a) ? a.firedAt : (a.resolvedAt || a.firedAt);
+    const original = a.detail || '';
+    const detail = alertDetail(a.alertType, original);
+    const source = detail !== original ? ` title="${esc(original)}"` : '';
     return `<div class="${cls}" data-alert-id="${id}">` +
-      `<div class="notif-item-title">${esc(a.label || a.alertType)}` +
+      `<div class="notif-item-title">${esc(alertTitle(a.alertType, a.label))}` +
       `${a.subject ? ` - ${esc(a.subject)}` : ''}</div>` +
-      `<div class="notif-item-body">${esc(a.detail || '')}</div>` +
+      `<div class="notif-item-body"${source}>${esc(detail)}</div>` +
       `<div class="notif-item-time">` +
       `${a.routerName ? `<span class="notif-item-router">${esc(a.routerName)}</span> · ` : ''}` +
       `${alertAge(when, now)}</div>` +
       (isOpen(a)
-        ? `<button class="sbtn sbtn-outline is-sm notif-ack-btn" data-ack="${id}">Acknowledge</button>` : '') +
+        ? `<button class="sbtn sbtn-outline is-sm notif-ack-btn" data-ack="${id}">${uiText('Acknowledge', 'Confirmar')}</button>` : '') +
       `</div>`;
   };
 
   return open.map(row).join('') +
-    (open.length && done.length ? '<div class="notif-sep">Recently resolved</div>' : '') +
+    (open.length && done.length ? `<div class="notif-sep">${uiText('Recently resolved', 'Resueltas recientemente')}</div>` : '') +
     done.map(row).join('');
 }
 

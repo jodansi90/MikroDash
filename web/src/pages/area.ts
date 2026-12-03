@@ -38,6 +38,7 @@
 // styles. `PillKind` is generated from Go's list, so `PILLS` below missing a
 // kind, or naming one Go does not have, fails tsc.
 
+import { uiText as pilotText } from '../language';
 import type { PillTone } from '../palette';
 import { el, esc, resRow, renderSortHeader, sortRows, debounce, pill, type SortCol, type SortState } from '../dom';
 import { mountAdds, mountRows } from '../resource';
@@ -341,7 +342,7 @@ function renderGrouped(area: Area, at: number, table: AreaTable, body: HTMLEleme
       : list;
     const rows = shown.map(({ grp }) =>
       '<tr data-areagroup="' + esc(grp.name) + '" data-areagroupof="' + esc(area.key) + '" style="cursor:pointer"' +
-      ' title="Show the entries in ' + esc(grp.name) + '">' +
+      pilotText(' title="Show the entries in ', " title=\"Mostrar las entradas de ") + esc(grp.name) + '">' +
       '<td>' + pill(grp.name, 'rx') + '</td><td>' + grp.count.toLocaleString() + '</td>' +
       '<td>' + grp.dynamic.toLocaleString() + '</td><td>' + grp.disabled.toLocaleString() + '</td></tr>').join('');
     const declared = area.tables[at]!;
@@ -353,7 +354,7 @@ function renderGrouped(area: Area, at: number, table: AreaTable, body: HTMLEleme
     groupDrawn[k] = { col: sort.col, dir: sort.dir };
     renderSortHeader('areaThead-' + area.key, [
       { key: 'name', label: esc(noun) }, { key: 'count', label: 'Entries' },
-      { key: 'dynamic', label: 'Dynamic' }, { key: 'disabled', label: 'Disabled' },
+      { key: 'dynamic', label: pilotText('Dynamic', "Dinámico") }, { key: 'disabled', label: 'Disabled' },
     ], sort, () => {
       const was = groupDrawn[k];
       if (was && was.col === sort.col && was.dir === 'desc') sort.col = '';
@@ -437,7 +438,7 @@ function drawRows(area: Area, at: number, list: AreaPayload['tables'][number]['r
     '<thead><tr id="areaThead-' + esc(area.key) + '"></tr></thead>' +
     '<tbody data-res-rows="' + esc(declared.resource) + '">' +
     (rows || '<tr><td colspan="' + (declared.columns.length + (arrows ? 1 : 0)) + '" class="empty-state">' +
-      'Nothing here yet.' + (writable[declared.resource] && creatable[declared.resource] !== false
+      pilotText('Nothing here yet.', "Aún no hay entradas.") + (writable[declared.resource] && creatable[declared.resource] !== false
         ? ' Use <strong>Add</strong> to create one.' : '') +
       '</td></tr>') +
     '</tbody></table>';

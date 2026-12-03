@@ -34,6 +34,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"mime"
 	"net/http"
 	"strconv"
 	"strings"
@@ -951,8 +952,9 @@ func (s *Server) writeExport(
 			tz, _ = cfg["displayTimezone"].(string)
 		}
 	}
+	spanish := r.URL.Query().Get("lang") == "es"
 	if wantPDF {
-		s.writePDF(w, kind, q, tz)
+		s.writePDF(w, kind, q, tz, spanish)
 		return
 	}
 
@@ -980,6 +982,10 @@ func (s *Server) writeExport(
 	// an interface — a header built from router-controlled text is how a response
 	// header gets split.
 	w.Header().Set("Content-Disposition", `attachment; filename="`+spec.Filename+`"`)
+	if spanish {
+		_, _ = w.Write([]byte(reports.SpanishCSV(rows, spec.Columns)))
+		return
+	}
 	_, _ = w.Write([]byte(reports.ToCSV(rows, spec.Columns)))
 }
 
@@ -997,11 +1003,14 @@ func (s *Server) writeExport(
 // The document is bounded before it is built — `CapRows` caps the table at 5,000
 // rows and `Thin` caps each series at 150 points — so the buffer cannot grow with
 // the range the caller asked for.
-func (s *Server) writePDF(w http.ResponseWriter, kind string, q reportReq, tz string) {
+func (s *Server) writePDF(w http.ResponseWriter, kind string, q reportReq, tz string, spanish bool) {
 	build, err := s.buildPDF(kind, q, tz)
 	if err != nil {
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
+	}
+	if spanish {
+		build = reports.SpanishPDF(build)
 	}
 	writeRenderedPDF(w, build, tz, s.reportBrand())
 }
@@ -1024,7 +1033,11 @@ func writeRenderedPDF(w http.ResponseWriter, build reports.PDFBuild, tz string, 
 	// the same reason: a header built from router-controlled text is how a
 	// response header gets split.
 	w.Header().Set("Content-Type", "application/pdf")
-	w.Header().Set("Content-Disposition", `attachment; filename="`+build.Title+`.pdf"`)
+	filename := `attachment; filename="` + build.Title + `.pdf"`
+	if build.Meta.Spanish {
+		filename = mime.FormatMediaType("attachment", map[string]string{"filename": build.Title + ".pdf"})
+	}
+	w.Header().Set("Content-Disposition", filename)
 	_, _ = w.Write(buf.Bytes())
 }
 

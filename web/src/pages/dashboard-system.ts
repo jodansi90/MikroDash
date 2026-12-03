@@ -30,6 +30,7 @@
 // being updated forever, and the temperature would disappear on router switch
 // and never come back.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, fmtBytes, parseUptime } from '../dom';
 import { gauge } from './dashboard-gauge';
 import type { SystemPayload } from '../gen/payloads';
@@ -80,7 +81,7 @@ export function flushSysUpdate(): void {
 
   const ut = parseUptime(d.uptimeRaw);
   const uptimeDisplay = el('uptimeDisplay');
-  if (uptimeDisplay) uptimeDisplay.textContent = 'Uptime: ' + ut;
+  if (uptimeDisplay) uptimeDisplay.textContent = pilotText('Uptime: ', "Tiempo activo: ") + ut;
 
   // Storage only when the router HAS storage. `totalHdd > 0` and not merely
   // truthy: a router reporting 0 draws two gauges, not three with an empty one.

@@ -2,6 +2,7 @@
 // config-management.ts owns the wiring; everything here is testable without a
 // socket, a fetch or a page.
 
+import { uiText as pilotText } from '../language';
 import { esc } from '../dom';
 import type { PillTone } from '../palette';
 import { tokenizeRouterOS } from '../markdown';
@@ -26,9 +27,9 @@ export interface LibTemplate {
 
 export const CATEGORIES: { key: string; label: string }[] = [
   { key: 'all', label: 'All' },
-  { key: 'home', label: 'Home' },
-  { key: 'office', label: 'Office' },
-  { key: 'security', label: 'Security' },
+  { key: 'home', label: pilotText('Home', "Inicio") },
+  { key: 'office', label: pilotText('Office', "Oficina") },
+  { key: 'security', label: pilotText('Security', "Seguridad") },
   { key: 'monitoring', label: 'Monitoring' },
   { key: 'network', label: 'Network' },
   { key: 'custom', label: 'Custom' },
@@ -86,7 +87,7 @@ export function templateCard(t: LibTemplate): string {
       'log back in, the router puts itself back.">May cut MikroDash off · auto-revert</span>'
     : '';
   const vars = t.variables
-    ? '<span class="cfg-meta">' + t.variables + (t.variables === 1 ? ' setting' : ' settings') + '</span>'
+    ? '<span class="cfg-meta">' + t.variables + (t.variables === 1 ? pilotText(' setting', " parámetro") : pilotText(' settings', " parámetros")) + '</span>'
     : '<span class="cfg-meta">No settings</span>';
   return '<article class="cfg-tpl cfg-cat-' + esc(t.category) + '" data-cfg-id="' + esc(t.id) + '">' +
     '<div class="cfg-tpl-rail"></div>' +
@@ -116,7 +117,7 @@ export function generatorCard(): string {
     '<div class="cfg-tpl-titles"><h4 class="cfg-tpl-name">MikroTik config generator</h4>' +
     '<div class="cfg-tpl-pills"><span class="pill pill-pink">External site</span></div></div></header>' +
     '<p class="cfg-tpl-desc">Describe a setup in plain words and get a RouterOS configuration to start from. ' +
-    'It opens in a new tab and needs internet access. MikroDash has not reviewed it: paste what it gives you ' +
+    pilotText('It opens in a new tab and needs internet access. MikroDash has not reviewed it: paste what it gives you ', "Se abre en una pestaña nueva y requiere Internet. Pega el resultado ") +
     'into a new template, and the editor checks every line before anything reaches a router.</p>' +
     '<footer class="cfg-tpl-foot"><span class="cfg-meta">Nothing is sent to it from here</span>' +
     '<span class="cfg-tpl-actions"><a class="sbtn sbtn-primary is-sm" href="' + GENERATOR_URL + '" target="_blank" ' +
@@ -130,8 +131,8 @@ export function libraryGrid(all: LibTemplate[], category: string, query: string)
     (!q || (t.name + ' ' + t.description + ' ' + t.tags.join(' ') + ' ' + t.scope.join(' ')).toLowerCase().includes(q)));
   const cards = shown.map(templateCard).join('');
   const empty = shown.length ? '' : '<div class="cfg-empty">' +
-    (category === 'custom' && !q ? 'No custom templates yet. Customise a canned one, capture one from a router, ' +
-      'or start a new one.' : 'Nothing matches.') + '</div>';
+    (category === 'custom' && !q ? pilotText('No custom templates yet. Customise a canned one, capture one from a router, ', "Aún no hay plantillas personalizadas. Personaliza una plantilla incluida, captura una desde un router ") +
+      pilotText('or start a new one.', "o crea una nueva.") : pilotText('Nothing matches.', "No hay coincidencias.")) + '</div>';
   return '<div class="cfg-grid">' + cards + generatorCard() + '</div>' + empty;
 }
 

@@ -1,3 +1,4 @@
+import { alertDetail, alertTitle } from '../alertas-es';
 // The Alerts tab: what fired, whether it resolved, and who acknowledged it.
 //
 // ── ACKNOWLEDGE IS NOT RESOLVE ──────────────────────────────────────────────
@@ -11,6 +12,7 @@
 //
 // The button POSTs to `/api/alerts/:id/ack` (internal/server/alerts_api.go).
 
+import { uiText as pilotText } from '../language';
 import { esc, el, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import { fmtTs, fmtDuration, statCard } from './reports';
 
@@ -29,13 +31,13 @@ export interface AlertRow {
 }
 
 const ALERT_COLS: SortCol[] = [
-  { key: 'fired_at', label: 'Fired At', style: '' },
-  { key: 'alert_type', label: 'Type', style: '' },
-  { key: 'subject', label: 'Subject', style: '' },
-  { key: 'detail', label: 'Detail', style: '' },
-  { key: 'resolved_at', label: 'Resolved At', style: '' },
+  { key: 'fired_at', label: pilotText('Fired At', "Hora de activación"), style: '' },
+  { key: 'alert_type', label: pilotText('Type', "Tipo"), style: '' },
+  { key: 'subject', label: pilotText('Subject', "Asunto"), style: '' },
+  { key: 'detail', label: pilotText('Detail', "Detalle"), style: '' },
+  { key: 'resolved_at', label: pilotText('Resolved At', "Hora de resolución"), style: '' },
   { key: 'acknowledged_at', label: 'Acknowledged', style: '' },
-  { key: 'downtime_ms', label: 'Down Time', style: 'text-align:right' },
+  { key: 'downtime_ms', label: pilotText('Down Time', "Tiempo de interrupción"), style: 'text-align:right' },
 ];
 
 let alertRaw: AlertRow[] = [];
@@ -63,11 +65,11 @@ function applyAlertSort(): void {
         return '<tr>' +
           '<td style="color:var(--text-muted)">' +
           esc(fmtTs(r.fired_at)) + '</td>' +
-          '<td>' + esc(r.alert_label || r.alert_type || '') + '</td>' +
+          '<td>' + esc(alertTitle(r.alert_type, r.alert_label)) + '</td>' +
           '<td style="color:var(--text-muted)">' +
           esc(r.subject || '-') + '</td>' +
           '<td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
-          esc(r.detail || '-') + '</td>' +
+          esc(alertDetail(r.alert_type, r.detail || '-')) + '</td>' +
           '<td>' + res + '</td>' +
           '<td style="color:var(--text-muted)">' + ack + '</td>' +
           '<td style="text-align:right">' +

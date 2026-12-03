@@ -32,6 +32,7 @@
 // panel. It does not persist, so a reset followed by Discard puts the old layout
 // back. That is the live behaviour and it is the forgiving one.
 
+import { uiText as pilotText } from '../language';
 import { el } from '../dom';
 import { cloneLayout, findFreeSlot } from './dashboard-grid-layout';
 import { applyLayout, saveLayout } from './dashboard-grid-store';
@@ -169,7 +170,7 @@ export function createGridEditor(
     if (hidden.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'dash-add-empty';
-      empty.textContent = 'All cards are visible';
+      empty.textContent = pilotText('All cards are visible', "Todas las tarjetas son visibles");
       panel.appendChild(empty);
     } else {
       const chips = document.createElement('div');
@@ -195,7 +196,7 @@ export function createGridEditor(
     const resetLink = document.createElement('a');
     resetLink.className = 'dash-reset-link';
     resetLink.href = '#';
-    resetLink.textContent = 'Reset to default layout';
+    resetLink.textContent = pilotText('Reset to default layout', "Reiniciar el diseño predeterminado");
     resetLink.addEventListener('click', (e) => {
       e.preventDefault();
       // Applied, NOT saved - see the header. Discard still puts the old one back.

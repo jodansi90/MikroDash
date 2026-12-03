@@ -42,6 +42,7 @@
 // clicked out corner by corner. Afterwards a corner can be dragged on its own,
 // the whole outline moved, or scaled from its box's corner like a rectangle.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, lsGet, lsSet, svgEl, attr, text, pill, bandTone } from '../dom';
 import { askText } from '../confirm';
 import { paletteCss, paletteColour, monoFont, type PaletteToken, type PillTone } from '../palette';
@@ -175,7 +176,7 @@ export const TILE_SOURCES: Record<string, TileSource> = {
     maxZoom: 19, credit: '© OpenStreetMap contributors',
   },
   esri: {
-    label: 'Satellite (Esri World Imagery)',
+    label: pilotText('Satellite (Esri World Imagery)', "Satélite (Esri World Imagery)"),
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     maxZoom: 17, credit: 'Imagery © Esri, Maxar, Earthstar Geographics',
   },
@@ -702,7 +703,7 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
       if (b.rotation) attr(g, 'transform', 'rotate(' + b.rotation + ' ' + pivot.x + ' ' + pivot.y + ')');
       if (b.kind === 'tiles') {
         const src = TILE_SOURCES[b.provider];
-        credit = src ? src.credit : 'Map tiles: ' + (b.url.split('/')[2] || '');
+        credit = src ? src.credit : pilotText('Map tiles: ', "Teselas del mapa: ") + (b.url.split('/')[2] || '');
         // One screen pixel of overlap hides the seams between tiles.
         tilesFor(b, view, rect.width, rect.height).forEach((t) =>
           g.appendChild(image(t.href, t.x, t.y, t.size + 1 / view.k, t.size + 1 / view.k)));
@@ -1093,7 +1094,7 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
         ? [c.name || c.mac, c.comment, c.ip, c.mac, c.signal + ' dBm', c.ssid,
           ring && !fixed ? '≈' + metresFromRssi(c.signal).toFixed(1) + ' m (estimate)' : '']
           .filter(Boolean).join(' · ')
-        : (lines[0] || mac) + ' · not connected now');
+        : (lines[0] || mac) + pilotText(' · not connected now', " · sin conexión"));
       g.appendChild(title);
       gClients.appendChild(g);
     });
@@ -1183,50 +1184,50 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
     set('wmStatClients', String((wireless?.clients || []).length - unplacedCount));
     set('wmStatUnplaced', String(unplacedCount));
     set('wmStatScale', doc.metresPerUnit > 0
-      ? doc.metresPerUnit.toFixed(2) + ' m/unit' : 'not set');
+      ? doc.metresPerUnit.toFixed(2) + ' m/unit' : pilotText('not set', "Sin configurar"));
     const foot = el('wmFoot');
     if (foot) {
       const bits: string[] = [];
       if (unplacedCount) {
-        bits.push(unplacedCount + ' client' + (unplacedCount === 1 ? '' : 's') +
+        bits.push(unplacedCount + pilotText(' client', " cliente") + (unplacedCount === 1 ? '' : 's') +
           ' on an access point that is not on the map');
       }
       if (measuring) {
         bits.push(measureFrom
-          ? 'Click the other end of the distance you are measuring.'
-          : 'Click one end of something you know the length of.');
+          ? pilotText('Click the other end of the distance you are measuring.', "Haz clic en el otro extremo de la distancia que estás midiendo.")
+          : pilotText('Click one end of something you know the length of.', "Haz clic en un extremo de un tramo cuya longitud conozcas."));
       }
       if (drawing) {
         bits.push(drawing.length < 3
-          ? 'Click each corner of the ' + (drawKind === 'building' ? 'building' : 'area') + '. Three at least.'
-          : drawing.length + ' corners. Click the first one again, double-click ' +
-            'or press Enter to close it; Esc throws it away.');
+          ? pilotText('Click each corner of the ', "Haz clic en al menos tres vértices ") + (drawKind === 'building' ? 'building' : 'area') + '. Three at least.'
+          : drawing.length + pilotText(' corners. Click the first one again, double-click ', " vértices. Haz clic de nuevo en el primero, haz doble clic ") +
+            pilotText('or press Enter to close it; Esc throws it away.', "o pulsa Intro para cerrar el contorno. Pulsa Esc para descartarlo."));
       }
       if (clientMode === 'ring' && doc.metresPerUnit <= 0) {
-        bits.push('Signal ring needs a scale - set one in Edit mode. ' +
+        bits.push(pilotText('Signal ring needs a scale - set one in Edit mode. ', "El anillo de señal necesita una escala. Defínela en el modo de edición. ") +
           'Drawing at a fixed radius until then.');
       }
       if (clientMode === 'ring' && doc.metresPerUnit > 0) {
-        bits.push('Radius is a distance ESTIMATE from the signal. The direction ' +
-          'is arbitrary: a router reports one reading per client, never three.');
+        bits.push(pilotText('Radius is a distance ESTIMATE from the signal. The direction ', "El radio estima la distancia a partir de la señal. La dirección ") +
+          pilotText('is arbitrary: a router reports one reading per client, never three.', "es arbitraria porque el router informa una sola medición por cliente."));
       }
       if (mode === 'view' && search.length >= 2) {
         const n = (wireless?.clients || []).filter(matches).length;
-        bits.push(n ? n + ' client' + (n === 1 ? '' : 's') + ' match "' + search + '"; Enter goes to the next'
-          : 'No client matches "' + search + '"');
+        bits.push(n ? n + pilotText(' client', " cliente") + (n === 1 ? '' : 's') + ' match "' + search + '"; Enter goes to the next'
+          : pilotText('No client matches "', "Ningún cliente coincide con «") + search + '"');
       }
       if (mode === 'view' && hiddenLabels) {
         bits.push(hiddenLabels + ' label' + (hiddenLabels === 1 ? '' : 's') +
-          ' left off where they would overlap; click a dot for its card');
+          pilotText(' left off where they would overlap; click a dot for its card', " para evitar solapamientos. Haz clic en un punto para ver su ficha."));
       }
       if (mode === 'view' && coverage) {
         bits.push(doc.metresPerUnit > 0
-          ? 'Coverage is an ESTIMATE from a typical indoor model: inner ring ' + COVER_GOOD_DBM +
-            ' dBm, outer ' + WEAK_DBM + ' dBm. Walls and floors cut it short.'
-          : 'Coverage needs a scale: measure one in Edit, or place a map.');
+          ? pilotText('Coverage is an ESTIMATE from a typical indoor model: inner ring ', "La cobertura se estima con un modelo típico de interiores. Anillo interior de ") + COVER_GOOD_DBM +
+            pilotText(' dBm, outer ', " dBm y exterior de ") + WEAK_DBM + pilotText(' dBm. Walls and floors cut it short.', " dBm. Las paredes y los pisos reducen el alcance.")
+          : pilotText('Coverage needs a scale: measure one in Edit, or place a map.', "Para estimar la cobertura, mide la escala en el modo de edición o añade un mapa."));
       }
       if (featureOn('wifiWeakSpotsEnabled') && weakClients.length) {
-        bits.push(weakClients.length + ' below ' + WEAK_DBM + ' dBm: ' + weakClients.slice(0, 5).map((w) =>
+        bits.push(weakClients.length + pilotText(' below ', " por debajo de ") + WEAK_DBM + ' dBm: ' + weakClients.slice(0, 5).map((w) =>
           (w.c.comment || w.c.name || w.c.mac) + ' on ' + w.ap + ' ' + w.c.signal).join(', ') +
           (weakClients.length > 5 ? ', …' : ''));
       }
@@ -1241,8 +1242,8 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
     e.classList.toggle('show', blank);
     if (blank) {
       e.innerHTML = mode === 'edit'
-        ? 'Draw the site: add a building, then place your access points on it.'
-        : 'Nothing has been drawn for this router yet. Switch to Edit to start.';
+        ? pilotText('Draw the site: add a building, then place your access points on it.', "Dibujar el sitio: añadir un edificio, luego colocar sus puntos de acceso en él.")
+        : pilotText('Nothing has been drawn for this router yet. Switch to Edit to start.', "Aún no se ha dibujado nada para este router. Cambiar a Editar para empezar.");
     }
   }
 
@@ -1328,7 +1329,7 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
           row('Name', c.name) + row('Comment', c.comment) + row('IP', c.ip) + row('MAC', c.mac) +
           row('SSID', c.ssid) + row('Access point', pin ? pin.label || pin.ap || key : '') +
           row('Interface', c.iface) +
-          row('Distance', '≈' + metresFromRssi(c.signal).toFixed(1) + ' m from its AP (an estimate)') +
+          row('Distance', '≈' + metresFromRssi(c.signal).toFixed(1) + pilotText(' m from its AP (an estimate)', " m hasta su punto de acceso (estimación)")) +
           row('Tx / Rx', c.txRate || c.rxRate ? parseTxRate(c.txRate) + ' / ' + parseTxRate(c.rxRate) : '') +
           row('Uptime', c.uptime) +
         '</dl>' +
@@ -1350,9 +1351,9 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
       const tone: Record<string, PillTone> = { '--accent-err': 'err', '--accent-warn': 'warn', '--accent-ok': 'ok' };
       return cardHead(pin.label || pin.ap || pin.ifaces[0] || '?', 'var(--accent-rx)') +
         (pin.ap && pin.ap !== pin.label ? '<div class="wm-panel-sub">' + esc(pin.ap) + '</div>' : '') +
-        '<div class="topo-badges">' + pill(clients.length + ' client' + (clients.length === 1 ? '' : 's'), 'rx') +
+        '<div class="topo-badges">' + pill(clients.length + pilotText(' client', " cliente") + (clients.length === 1 ? '' : 's'), 'rx') +
           (sig ? pill('avg ' + sig.avg + ' dBm', tone[sig.tone] || 'muted') +
-            (sig.weak ? pill(sig.weak + ' below ' + WEAK_DBM, 'err') : '') : '') +
+            (sig.weak ? pill(sig.weak + pilotText(' below ', " por debajo de ") + WEAK_DBM, 'err') : '') : '') +
           (pin.floor > 1 ? pill('floor ' + pin.floor, 'muted') : '') + '</div>' +
         (radios.length ? '<div class="topo-panel-sec">Radios</div><dl class="topo-kv">' +
           radios.map((r) => row(r.name, [r.band, r.frequency, r.channelWidth].filter(Boolean).join(' · ') +
@@ -1417,7 +1418,7 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
     }
     const p = drawnAt.get(c.mac.toUpperCase());
     if (!p) {
-      note((c.comment || c.name || c.mac) + ' is on an access point that is not on the map.');
+      note((c.comment || c.name || c.mac) + pilotText(' is on an access point that is not on the map.', " está en un punto de acceso que no está en el mapa."));
       return;
     }
     // Left of the middle, because its card is about to cover the right side.
@@ -1437,8 +1438,8 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
     let body: string;
     if (!b) {
       body = '<div class="wm-panel-note">' + (floor
-        ? 'A plan of this floor, drawn over the site\'s backdrop while this floor is shown.'
-        : 'A site plan or photo, or a map, drawn under every floor. A map also sets the scale.') + '</div>' +
+        ? pilotText('A plan of this floor, drawn over the site\'s backdrop while this floor is shown.', "Al mostrar este piso, su plano aparece sobre el fondo general del sitio.")
+        : pilotText('A site plan or photo, or a map, drawn under every floor. A map also sets the scale.', "Usa un plano, una foto o un mapa como fondo de todos los pisos. Si usas un mapa, la escala se calcula automáticamente.")) + '</div>' +
         '<div class="wm-bd-actions">' +
           '<button class="sbtn sbtn-outline is-sm" id="wmfBdUpload" type="button">Upload image</button>' +
           (floor === 0 ? '<button class="sbtn sbtn-outline is-sm" id="wmfBdMap" type="button">Use a map</button>' : '') +
@@ -1446,7 +1447,7 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
     } else {
       const sources: Array<[string, string]> = [
         ...Object.entries(TILE_SOURCES).map(([key, src]): [string, string] => [key, src.label]),
-        ['custom', 'Custom tile URL'],
+        ['custom', pilotText('Custom tile URL', "URL personalizada de teselas")],
       ];
       body = (b.kind === 'tiles'
         ? fields(
@@ -1456,23 +1457,23 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
               '</option>').join('') + '</select>'),
           b.provider === 'custom'
             ? fieldHtml({
-              id: 'wmfBdUrl', label: 'Tile URL',
-              help: 'An https template with {z}, {x} and {y}, Web Mercator tiles. Use a source whose terms ' +
-                'allow it: every viewer\'s browser fetches from it.',
+              id: 'wmfBdUrl', label: pilotText('Tile URL', "URL de teselas"),
+              help: pilotText('An https template with {z}, {x} and {y}, Web Mercator tiles. Use a source whose terms ', "Una plantilla https con {z}, {x} y {y}, fichas Web Mercator. Utilice una fuente cuyos términos ") +
+                pilotText('allow it: every viewer\'s browser fetches from it.', "permitímoslo: el navegador de todos los espectadores se estremece de él."),
             }, '<input class="sform-input" id="wmfBdUrl" value="' + esc(b.url) +
               '" placeholder="https://…/{z}/{x}/{y}.png">')
             : '',
           fieldHtml({
-            id: 'wmfBdZoom', label: 'Deepest zoom',
-            help: 'Past this level the map is stretched rather than fetched. Default for the ' +
-              'satellite is as deep as Esri has imagery at this place; set a level if it still says "no data".',
+            id: 'wmfBdZoom', label: pilotText('Deepest zoom', "Zoom máximo"),
+            help: pilotText('Past this level the map is stretched rather than fetched. Default for the ', "A partir de este nivel el mapa amplía las teselas disponibles. Para las imágenes de ") +
+              pilotText('satellite is as deep as Esri has imagery at this place; set a level if it still says "no data".', "satélite se usa el máximo disponible de Esri. Elige un nivel menor si aparece «Sin datos»."),
           }, '<select class="sform-input" id="wmfBdZoom"><option value="0"' + (b.maxZoom ? '' : ' selected') +
             '>Default</option>' + [15, 16, 17, 18, 19, 20, 21].map((z) => '<option value="' + z + '"' +
             (b.maxZoom === z ? ' selected' : '') + '>' + z + '</option>').join('') + '</select>'),
           fieldHtml({
-            id: 'wmfBdWhere', label: 'Location',
-            help: 'Coordinates as "55.7539, 37.6208", or an address, looked up at nominatim.openstreetmap.org. ' +
-              'The point is put in the middle of the screen.',
+            id: 'wmfBdWhere', label: pilotText('Location', "Ubicación"),
+            help: pilotText('Coordinates as "55.7539, 37.6208", or an address, looked up at nominatim.openstreetmap.org. ', "Las coordenadas como \"55.7539, 37.6208\", o una dirección, miraban hacia arriba nominatim.openstreetmap.org. ") +
+              pilotText('The point is put in the middle of the screen.', "El punto se pone en el medio de la pantalla."),
           }, '<input class="sform-input" id="wmfBdWhere" value="' + b.lat.toFixed(6) + ', ' + b.lon.toFixed(6) + '">'))
         : '<div class="wm-panel-note">An image, ' + Math.round(b.w) + ' × ' + Math.round(b.h) + ' units.</div>') +
         fields(
@@ -1480,9 +1481,9 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
             '<input class="sform-input" id="wmfBdOpacity" type="range" min="0.1" max="1" step="0.05" value="' +
             String(b.opacity) + '">'),
           fieldHtml({
-            id: 'wmfBdTurn', label: 'Rotation, degrees',
-            help: 'Turn the ' + (b.kind === 'tiles' ? 'map about its anchor' : 'image about its centre') +
-              ' until the buildings sit square to the plan.',
+            id: 'wmfBdTurn', label: pilotText('Rotation, degrees', "Rotación, grados"),
+            help: 'Turn the ' + (b.kind === 'tiles' ? pilotText('map about its anchor', "mapa sobre su ancla") : 'image about its centre') +
+              pilotText(' until the buildings sit square to the plan.', " hasta que los edificios se sientan cuadrados al plan."),
           }, '<div class="wm-bd-turn"><input class="sform-input" id="wmfBdTurn" type="range" min="-180" max="180" ' +
             'step="0.5" value="' + String(b.rotation || 0) + '">' +
             '<input class="sform-input" id="wmfBdTurnN" type="number" min="-180" max="180" step="0.5" value="' +
@@ -1490,16 +1491,16 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
         ) +
         '<div class="wm-bd-actions">' +
           '<button class="sbtn sbtn-outline is-sm" id="wmfBdAlign" type="button">' +
-            (aligning ? 'Done' : b.kind === 'image' ? 'Move and size' : 'Move') + '</button>' +
+            (aligning ? 'Done' : b.kind === 'image' ? pilotText('Move and size', "Mover y cambiar tamaño") : 'Move') + '</button>' +
           (b.kind === 'image' ? '<button class="sbtn sbtn-outline is-sm" id="wmfBdUpload" type="button">Replace</button>' : '') +
           '<button class="sbtn sbtn-danger is-sm" id="wmfBdRemove" type="button">Remove</button>' +
         '</div>' +
         (aligning ? '<div class="wm-panel-note">' + (b.kind === 'image'
-          ? 'Drag the image to move it, and its corner to size it.'
-          : 'Drag the map until the plan sits on it.') + ' The plan takes no clicks until Done.</div>' : '');
+          ? pilotText('Drag the image to move it, and its corner to size it.', "Arrastra la imagen para moverla o una esquina para cambiar su tamaño.")
+          : pilotText('Drag the map until the plan sits on it.', "Arrastra el mapa hasta alinearlo con el plano.")) + ' The plan takes no clicks until Done.</div>' : '');
     }
     return '<div class="wm-panel-title" style="margin-top:.9rem">Backdrop</div>' +
-      '<div class="wm-panel-sub">' + (floor ? 'Floor ' + floor : 'Site, under every floor') + '</div>' + body +
+      '<div class="wm-panel-sub">' + (floor ? 'Floor ' + floor : pilotText('Site, under every floor', "Sitio, en todos los pisos")) + '</div>' + body +
       '<input type="file" id="wmfBdFile" accept="image/png,image/jpeg" hidden>';
   }
 
@@ -1509,8 +1510,8 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
     el('wmfBdUpload')?.addEventListener('click', () => file?.click());
     file?.addEventListener('change', () => { const f = file.files?.[0]; if (f) upload(f); });
     el('wmfBdMap')?.addEventListener('click', () => {
-      void askText({ title: 'Place the site on a map', message: 'Where is the site? Coordinates as "55.7539, 37.6208", or an address.',
-        label: 'Coordinates or address', value: '', confirmLabel: 'Place' })
+      void askText({ title: pilotText('Place the site on a map', "Ubicar el sitio en el mapa"), message: pilotText('Where is the site? Coordinates as "55.7539, 37.6208", or an address.', "¿Dónde está el sitio? Escribe una dirección o coordenadas como «55.7539, 37.6208»."),
+        label: pilotText('Coordinates or address', "Coordenadas o dirección"), value: '', confirmLabel: 'Place' })
         .then((where) => { if (where) placeMap(where, null); });
     });
     if (!b) return;
@@ -1576,7 +1577,7 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
   /** Puts the place asked for in the middle of the screen, as the map's anchor. */
   function placeMap(where: string, b: MapBackdrop | null): void {
     locate(where).then((ll) => {
-      if (!ll) { note('Nothing found for "' + where + '".'); return; }
+      if (!ll) { note(pilotText('Nothing found for "', "Nada encontrado para \"") + where + '".'); return; }
       const c = centre();
       if (!b) {
         doc.backdrops = doc.backdrops.filter((x) => x.floor !== 0);
@@ -1619,7 +1620,7 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
         dirty = true;
         syncChrome(); render();
       })
-      .catch((e: Error) => note('Not uploaded: ' + e.message));
+      .catch((e: Error) => note(pilotText('Not uploaded: ', "No se pudo subir la imagen. ") + e.message));
   }
 
   function objectPanel(o: MapObject): string {
@@ -1637,9 +1638,9 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
           : '',
         poly
           ? ''
-          : fieldHtml({ id: 'wmfW', label: 'Width' },
+          : fieldHtml({ id: 'wmfW', label: pilotText('Width', "Ancho") },
             '<input class="sform-input" id="wmfW" type="number" value="' + String(Math.round(o.w)) + '">') +
-            fieldHtml({ id: 'wmfH', label: 'Height' },
+            fieldHtml({ id: 'wmfH', label: pilotText('Height', "Alto") },
               '<input class="sform-input" id="wmfH" type="number" value="' + String(Math.round(o.h)) + '">'),
         fieldHtml({ label: 'Colour' }, '<div class="wm-swatches" id="wmfColours">' +
           PALETTE.map(([c, tok]) => '<button type="button" class="wm-swatch' +
@@ -1650,8 +1651,8 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
       // A note about the shape as a whole, not about one field, so it stays
       // outside the grid.
       (poly
-        ? '<div class="wm-panel-note">' + o.points.length + ' corners. Drag one to ' +
-          'move it, the outline to move the whole shape, or the hollow square at the corner of its ' +
+        ? '<div class="wm-panel-note">' + o.points.length + pilotText(' corners. Drag one to ', " vértices. Arrastra un vértice para moverlo, ") +
+          pilotText('move it, the outline to move the whole shape, or the hollow square at the corner of its ', "el contorno para mover toda la figura o el cuadrado de la esquina ") +
           'box to scale it.</div>'
         : '') +
       '<button class="sbtn sbtn-danger wm-panel-btn" id="wmfDelete">Delete</button>';
@@ -1757,10 +1758,10 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
     const map = !!siteMap();
     return '<div class="wm-panel-title">Site</div>' +
       fields(fieldHtml({
-        id: 'wmfScale', label: 'Metres per canvas unit',
+        id: 'wmfScale', label: pilotText('Metres per canvas unit', "Metros por unidad del plano"),
         help: map
-          ? 'Set by the map. Size the buildings to match it.'
-          : 'Draw a wall you know the length of, read its Width, and divide: ' +
+          ? pilotText('Set by the map. Size the buildings to match it.', "El tamaño de los edificios para que coincida con él.")
+          : pilotText('Draw a wall you know the length of, read its Width, and divide: ', "Dibuja una pared que conoces la longitud, lee su anchura, y divide: ") +
             '40 m across 160 units is 0.25. The Signal ring and the coverage estimate use it.',
       }, '<input class="sform-input" id="wmfScale" type="number" step="0.01" min="0" value="' +
         String(doc.metresPerUnit ? +doc.metresPerUnit.toFixed(4) : '') + '" placeholder="e.g. 0.25"' +
@@ -1830,7 +1831,7 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
       // are swapped, not stacked, because -outline is declared after -primary.
       btn.classList.toggle('sbtn-primary', dirty);
       btn.classList.toggle('sbtn-outline', !dirty);
-      btn.textContent = dirty ? 'Save *' : 'Save';
+      btn.textContent = dirty ? pilotText('Save *', "Guardar *") : pilotText('Save', "Guardar");
     }
   }
 
@@ -1997,7 +1998,7 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
     a.download = 'wifi-map-' + (routerID || 'site') + (floor ? '-floor-' + floor : '') + '.png';
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    if (missed) note(missed + ' map tile' + (missed === 1 ? ' was' : 's were') + ' left out: the provider does not allow copying them.');
+    if (missed) note(missed + pilotText(' map tile', " mapa azulejos") + (missed === 1 ? ' was' : 's were') + pilotText(' left out: the provider does not allow copying them.', " dejado fuera: el proveedor no permite copiarlos."));
   }
 
   // ── interaction ───────────────────────────────────────────────────────────
@@ -2079,7 +2080,7 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
         if (units < 2) { render(); return; }
         // The plan measured; another plan loaded while the dialog was open is not scaled by it.
         const measured = doc;
-        void askText({ title: 'Set the scale', message: 'How many metres is that?', label: 'Metres', value: '',
+        void askText({ title: pilotText('Set the scale', "Definir la escala"), message: pilotText('How many metres is that?', "¿Cuántos metros mide?"), label: 'Metres', value: '',
           confirmLabel: 'Set scale' }).then((said) => {
           const metres = parseFloat(said || '');
           if (doc === measured && Number.isFinite(metres) && metres > 0) {

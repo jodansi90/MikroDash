@@ -33,6 +33,7 @@
 // slot and the move arrows are the engine's, and the self-throttle warning is the
 // `queueThrottle` guard answered in the engine's own prompt. This module renders.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, renderSortHeader, fmtBytes, resRow, pill, type SortCol, mutedDash, sparkPoints } from '../dom';
 import { mountAdds, mountRows } from '../resource';
 import type { Socket } from '../socket';
@@ -50,13 +51,13 @@ import type { QueuesPayload } from '../gen/payloads';
 // Making them sortable is not the fix. A simple queue is first-match-wins, so
 // position IS semantics, and a sorted view would misrepresent which rule wins.
 const SIMPLE_COLS: SortCol[] = [
-  { key: '', label: '#' }, { key: '', label: 'Name' }, { key: '', label: 'Target' },
-  { key: '', label: 'Limits' }, { key: '', label: 'Rate' }, { key: '', label: '' },
+  { key: '', label: '#' }, { key: '', label: pilotText('Name', "Nombre") }, { key: '', label: pilotText('Target', "Destino") },
+  { key: '', label: pilotText('Limits', "Límites") }, { key: '', label: pilotText('Rate', "Velocidad") }, { key: '', label: '' },
 ];
 const TREE_COLS: SortCol[] = [
-  { key: '', label: 'Name' }, { key: '', label: 'Parent' },
-  { key: '', label: 'Packet Mark' },
-  { key: '', label: 'Max Limit' }, { key: '', label: 'Rate' }, { key: '', label: '' },
+  { key: '', label: pilotText('Name', "Nombre") }, { key: '', label: pilotText('Parent', "Cola superior") },
+  { key: '', label: pilotText('Packet Mark', "Marca de paquete") },
+  { key: '', label: pilotText('Max Limit', "Límite máximo") }, { key: '', label: pilotText('Rate', "Velocidad") }, { key: '', label: '' },
 ];
 
 const HIST_MAX = 40;
@@ -153,12 +154,12 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
   function rateCell(key: string, up: number | null, down: number | null,
                     source: string | null, windowMs: number | null): string {
     if (up === null && down === null) {
-      return mutedDash(source === null ? 'No measurement yet'
-                                  : 'The router reported no rate for this queue');
+      return mutedDash(source === null ? pilotText('No measurement yet', "Aún no hay mediciones")
+                                  : pilotText('The router reported no rate for this queue', "El router no informó la velocidad de esta cola"));
     }
     const h = hist[key] || { up: [], down: [] };
     const title = source === 'router'
-      ? 'Router-reported average (bytes/sec), shown until a window is measured'
+      ? pilotText('Router-reported average (bytes/sec), shown until a window is measured', "Promedio que informa el router (bytes/s) hasta que se mida un intervalo")
       : 'Measured over ' + ((windowMs || 0) / 1000).toFixed(1) + ' s';
     return '<div class="q-rate" title="' + esc(title) + '">' +
       rateLine('tx', up, h.up) +
@@ -191,13 +192,13 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
    * both wrong and unhelpful, so it explains what the tab is for.
    */
   function emptyState(term: string, menu: string): string {
-    if (term) return 'No queues match that search.';
+    if (term) return pilotText('No queues match that search.', "Ninguna cola coincide con la búsqueda.");
     if (!data) return 'Waiting for queue data&hellip;';
-    if (data.denied) return 'This router\'s MikroDash account cannot read queues.';
+    if (data.denied) return pilotText('This router\'s MikroDash account cannot read queues.', "La cuenta de MikroDash carece de permiso para consultar las colas de este router.");
     return menu === 'simple'
-      ? 'No simple queues on this router. A simple queue caps the bandwidth of one target - an address, a subnet, or an interface.' +
+      ? pilotText('No simple queues on this router. A simple queue caps the bandwidth of one target - an address, a subnet, or an interface.', "Este router no tiene colas simples. Una cola simple limita el ancho de banda de una dirección, subred o interfaz.") +
         (writable.simpleQueue ? ' Use <strong>Add</strong> to create one.' : '')
-      : 'No queue trees on this router. A tree shapes traffic that firewall mangle rules have marked, which makes it the tool for shaping by protocol or application rather than by address.';
+      : pilotText('No queue trees on this router. A tree shapes traffic that firewall mangle rules have marked, which makes it the tool for shaping by protocol or application rather than by address.', "Este router no tiene árboles de colas. Un árbol regula el tráfico que marcan las reglas Mangle del firewall y permite limitar el ancho de banda por protocolo o aplicación.");
   }
 
   function renderSimple(): void {
@@ -281,9 +282,9 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
     // all traffic, so the honest claim is "some of it bypasses these queues".
     banner.innerHTML = '<strong>FastTrack is active on this router.</strong> ' +
       'FastTracked connections bypass simple queues and any queue tree parented to <code>global</code>, so a queue here ' +
-      'only shapes the traffic FastTrack did not take' +
+      pilotText('only shapes the traffic FastTrack did not take', "Estas colas solo regulan el tráfico que FastTrack no procesa") +
       (ft.scoped ? ' - and this rule is narrowed, so it takes only part of it.' : ', which can be a small fraction of the total.') +
-      ' If a limit looks like it is having no effect, this is usually why. ' +
+      pilotText(' If a limit looks like it is having no effect, this is usually why. ', " Si un límite parece no surtir efecto, revisa la regla FastTrack. ") +
       'To shape that traffic too, disable the FastTrack rule in <em>IP &rarr; Firewall &rarr; Filter</em>, or exclude the traffic from it.';
   }
 
@@ -307,8 +308,8 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
     renderSimple(); renderTree(); renderFasttrack(); renderSummary();
     const note = el('qActionNote');
     if (note) {
-      note.textContent = !writable[resKey(tab)] ? 'read-only - you do not have write access to this router'
-        : (data && data.stats === 'none') ? 'this router reports no queue statistics' : '';
+      note.textContent = !writable[resKey(tab)] ? pilotText('read-only - you do not have write access to this router', "sólo lectura - no tiene acceso a este router")
+        : (data && data.stats === 'none') ? pilotText('this router reports no queue statistics', "este router no reporta estadísticas de cola") : '';
     }
   }
 

@@ -24,6 +24,7 @@
  * would interleave two replies with no way to tell which answered what.
  */
 
+import { uiText as pilotText } from '../language';
 import type { Socket } from '../socket';
 import { el } from '../dom';
 import { paletteCss } from '../palette';
@@ -41,24 +42,24 @@ type Role = 'you' | 'assistant' | 'error';
  */
 const PUNS: readonly string[] = [
   'Wiring bits', 'Sorting Frames', 'Handling Packets', 'Hauling Bytes', 'Routing Crumbs',
-  'Counting Collisions', 'Bending Light', 'Surfing Radio Waves', 'Chasing Broadcasts',
-  'Flooding Unknowns', 'Aging MAC Tables', 'Poisoning Routes', 'Splitting Horizons',
+  'Counting Collisions', 'Bending Light', pilotText('Surfing Radio Waves', "Curvando la luz"), pilotText('Chasing Broadcasts', "Navegando ondas de radio"),
+  'Flooding Unknowns', 'Aging MAC Tables', 'Poisoning Routes', pilotText('Splitting Horizons', "Envenenando rutas"),
   'Summarizing Prefixes', 'Electing Root Bridges', 'Converging Topology',
-  'Reconverging Anyway', 'Trunking VLANs', 'Untagging Frames', 'Decrementing TTL',
-  'Fragmenting Packets', 'Reassembling Packets', 'Shaping Traffic', 'Dropping Tail',
-  'Queueing Politely', 'Buffering Bloat', 'Herding Datagrams', 'Draining Buckets',
-  'Marking DSCP', 'Hopping Channels', 'Dodging Interference', 'Negotiating Beacons',
+  'Reconverging Anyway', 'Trunking VLANs', pilotText('Untagging Frames', "Quitando etiquetas de tramas"), pilotText('Decrementing TTL', "Reduciendo el TTL"),
+  'Fragmenting Packets', 'Reassembling Packets', pilotText('Shaping Traffic', "Modelando el tráfico"), pilotText('Dropping Tail', "Descartando al final de la cola"),
+  'Queueing Politely', pilotText('Buffering Bloat', "Llenando búferes"), 'Herding Datagrams', 'Draining Buckets',
+  'Marking DSCP', pilotText('Hopping Channels', "Saltando de canal"), 'Dodging Interference', 'Negotiating Beacons',
   'Roaming Aimlessly', 'Measuring RSSI', 'Blaming Microwaves', 'Surviving 2.4GHz',
-  'Steering Bands', 'Counting Retries', 'Deauthing Nobody', 'Polishing Fiber',
-  'Terminating Cables', 'Untangling Patch Leads', 'Crimping RJ45s', 'Reversing Polarity',
-  'Warming Transceivers', 'Wiggling SFPs', 'Blowing Dust', 'Chasing Attenuation',
+  'Steering Bands', 'Counting Retries', 'Deauthing Nobody', pilotText('Polishing Fiber', "Puliendo la fibra"),
+  'Terminating Cables', 'Untangling Patch Leads', 'Crimping RJ45s', pilotText('Reversing Polarity', "Invirtiendo la polaridad"),
+  'Warming Transceivers', pilotText('Wiggling SFPs', "Ajustando módulos SFP"), pilotText('Blowing Dust', "Soplando el polvo"), pilotText('Chasing Attenuation', "Rastreando la atenuación"),
   'Blaming DNS', 'Asking Upstream', 'Leasing Addresses', 'Renewing Leases', 'Shouting ARP',
-  'Resolving Eventually', 'Caching Negatively', 'Expiring TTLs', 'Doing Kessel Runs',
+  pilotText('Resolving Eventually', "Anunciando por ARP"), pilotText('Caching Negatively', "Resolviendo por fin"), 'Expiring TTLs', pilotText('Doing Kessel Runs', "Dejando vencer el TTL"),
   'Pinging the Void', 'Consulting the Oracle', 'Rerouting Auxiliary Power',
-  'Engaging Warp Cores', 'Finding the Way', 'Dividing by Zero Safely', 'Turning It Off And On',
-  'Waiting on SNMP', 'Politely Polling', 'Counting Octets', 'Averaging Nonsense',
-  'Interpolating Gaps', 'Arguing With RouterOS', 'Reading Winbox Tea Leaves', 'Tailing Logs',
-  'Ignoring Warnings',
+  pilotText('Engaging Warp Cores', "Activando núcleos de curvatura"), pilotText('Finding the Way', "Buscando el camino"), pilotText('Dividing by Zero Safely', "Dividiendo por cero con cuidado"), 'Turning It Off And On',
+  'Waiting on SNMP', pilotText('Politely Polling', "Consultando con cortesía"), 'Counting Octets', 'Averaging Nonsense',
+  'Interpolating Gaps', 'Arguing With RouterOS', pilotText('Reading Winbox Tea Leaves', "Leyendo las hojas de té de WinBox"), pilotText('Tailing Logs', "Siguiendo los registros"),
+  pilotText('Ignoring Warnings', "Pasando por alto advertencias"),
 ];
 
 
@@ -312,7 +313,7 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
       // "Change the Filter Rule" for a reorder is exactly the sentence that
       // makes a position edit read as a field edit.
       const verb = d.action === 'create' ? 'Create a '
-        : d.action === 'delete' ? 'Delete the '
+        : d.action === 'delete' ? pilotText('Delete the ', "Eliminar · ")
         : d.action === 'move' ? 'Move the '
         : 'Change the ';
       // AN UNDO names what it takes back ("edit of 192.0.2.10"), the page's
@@ -324,7 +325,7 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
         // A RAW COMMAND is not a row either: it is run, not "changed", and a
         // read is said to be one.
         : d.kind === 'command' ? (d.action === 'plan' ? d.label
-          : (d.action === 'read' ? 'Read with a RouterOS command' : 'Run a RouterOS command') +
+          : (d.action === 'read' ? pilotText('Read with a RouterOS command', "Consultar con un comando de RouterOS") : pilotText('Run a RouterOS command', "Ejecutar un comando de RouterOS")) +
             (d.name ? ' \u2014 ' + d.name : ''))
         : verb + d.label + (d.name ? ' \u201c' + d.name + '\u201d' : '');
     }
@@ -368,12 +369,12 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
       approve.textContent = d.action === 'delete' ? 'Delete it'
         : d.action === 'move' ? 'Move it'
         : d.action === 'undo' ? 'Undo it'
-        : d.kind === 'plan' ? 'Apply the plan'
-        : d.typedReason === 'code' ? 'Apply this code change'
-        : d.typedReason === 'run' ? 'Run the script'
-        : d.typedReason === 'command' ? (d.action === 'plan' ? 'Run the commands' : 'Run the command')
-        : d.typedName ? 'Run it and reboot'
-        : isAction ? 'Run it' : 'Apply this change';
+        : d.kind === 'plan' ? pilotText('Apply the plan', "Aplicar el plan")
+        : d.typedReason === 'code' ? pilotText('Apply this code change', "Aplicar este cambio de código")
+        : d.typedReason === 'run' ? pilotText('Run the script', "Corre el guión")
+        : d.typedReason === 'command' ? (d.action === 'plan' ? pilotText('Run the commands', "Ejecute los comandos") : pilotText('Run the command', "Corre el comando"))
+        : d.typedName ? pilotText('Run it and reboot', "Ejecutar y reiniciar")
+        : isAction ? pilotText('Run it', "¡Corre!") : pilotText('Apply this change', "Aplicar este cambio");
     }
 
     // ── THE SECOND GATE, FOR AN ACTION THAT REBOOTS ────────────────────────
@@ -390,12 +391,12 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
       // WHY a name is asked for is part of the prompt: a code change does not
       // reboot anything, and saying it does would train people to skim both.
       label.textContent = (d.typedReason === 'code'
-        ? 'This changes code the router runs. Type its name \u2014 '
+        ? pilotText('This changes code the router runs. Type its name \u2014 ', "Esto cambia el código del router corre. Escriba su nombre — ")
         : d.typedReason === 'run'
-          ? 'This runs code on the router. Type its name \u2014 '
+          ? pilotText('This runs code on the router. Type its name \u2014 ', "Esto ejecuta código en el router. Escriba su nombre — ")
           : d.typedReason === 'command'
-          ? 'This runs a RouterOS command that MikroDash does not check. Type its name \u2014 '
-          : 'This reboots the router. Type its name \u2014 ') + proposalTyped + ' \u2014 to confirm.';
+          ? pilotText('This runs a RouterOS command that MikroDash does not check. Type its name \u2014 ', "Esto ejecuta un comando RouterOS que MikroDash no comprueba. Escriba su nombre — ")
+          : pilotText('This reboots the router. Type its name \u2014 ', "Esto reinicia el router. Escriba su nombre — ")) + proposalTyped + ' \u2014 to confirm.';
     }
     syncApprove();
 

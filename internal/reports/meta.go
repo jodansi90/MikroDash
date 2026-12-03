@@ -14,6 +14,7 @@ type Meta struct {
 	To        float64
 	Stats     []Stat
 	ChartData *Chart
+	Spanish   bool `json:"-"`
 }
 
 // Stat is one of the boxes across the top. SIX IS THE MAXIMUM the layout can

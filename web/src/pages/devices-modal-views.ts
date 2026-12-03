@@ -2,6 +2,7 @@
 // be asserted without a DOM. `devices-modal.ts` owns the lifecycle and the
 // socket; this owns what is drawn.
 
+import { uiText as pilotText } from '../language';
 import { esc, fmtMbps, pill } from '../dom';
 import { fmtTs } from '../timefmt';
 import type { RouterStatsRow, Live, LiveClient, TrafficPoint } from '../gen/payloads';
@@ -57,8 +58,8 @@ export function connectivityHtml(o: DeviceOverview | undefined, range: Range): s
     const at = (t: number): string => esc(longW ? fmtTs(t, false).slice(5, 10) : fmtTs(t, false).slice(11));
     const downs = outages(o.spans).slice().reverse();
     const monitored = o.monitoredMs > 0
-      ? 'Watched for ' + fmtDuration(o.monitoredMs) + ' of the last ' + RANGE_WORD[range]
-      : 'Not watched in the last ' + RANGE_WORD[range];
+      ? 'Watched for ' + fmtDuration(o.monitoredMs) + pilotText(' of the last ', " en el período de ") + RANGE_WORD[range]
+      : pilotText('Not watched in the last ', "Sin supervisión en el período de ") + RANGE_WORD[range];
     body = '<div class="dvm-strip">' + stripHtml(o.spans, from, to,
       { uptimePct: o.uptimePct, windowWord: RANGE_WORD[range] }) + '</div>'
       + (to > from ? '<div class="dv-axis"><span>' + at(from) + '</span><span>' + at(mid) + '</span><span>now</span></div>' : '')
@@ -91,7 +92,7 @@ export function usageHeadHtml(live: Live | null, last: TrafficPoint | undefined)
   if (!live) return head + '<div class="dvm-skel" style="height:56px"></div>';
   if (!last) {
     return head + '<div class="dvm-none">' + (live.connected
-      ? 'Waiting for the first throughput sample\u2026' : 'Offline: no live throughput.') + '</div>';
+      ? pilotText('Waiting for the first throughput sample\u2026', "Esperando la primera muestra de tráfico…") : pilotText('Offline: no live throughput.', "Sin conexión. No hay datos de tráfico en vivo.")) + '</div>';
   }
   return head + '<div class="dvm-rates">'
     + '<div><span class="dvm-rate-lbl">Rx</span><span class="dvm-rate" style="color:var(--accent-rx)">'
@@ -107,7 +108,7 @@ export function resourcesHtml(live: Live | null): string {
     + '</div>';
   if (!live) return head + '<div class="dvm-skel" style="height:96px"></div>';
   if (live.cpu == null) {
-    return head + '<div class="dvm-none">' + (live.connected ? 'Waiting for a reading…' : 'Offline: no reading.') + '</div>';
+    return head + '<div class="dvm-none">' + (live.connected ? 'Waiting for a reading…' : pilotText('Offline: no reading.', "Sin conexión. No hay datos.")) + '</div>';
   }
   return head + '<div class="dvm-gauges">' + gauge('CPU', live.cpu, 'cpu')
     + gauge('RAM', live.memPct ?? 0, 'mem') + gauge('Disk', live.hddPct ?? 0, 'hdd') + '</div>';
@@ -119,7 +120,7 @@ export function portsSectionHtml(live: Live | null): string {
   const head = '<div class="dvm-sec-head"><h3>Ports</h3>'
     + (live && live.portsRead && live.ports.length
       ? pill(up + ' of ' + live.ports.length + ' up', 'muted') : '')
-    + (live && live.leases != null ? pill(live.leases + ' client' + (live.leases === 1 ? '' : 's'), 'muted') : '')
+    + (live && live.leases != null ? pill(live.leases + pilotText(' client', " cliente") + (live.leases === 1 ? '' : 's'), 'muted') : '')
     + '</div>';
   if (!live || !live.portsRead) {
     return head + (live && !live.connected
@@ -166,7 +167,7 @@ export function clientsBodyHtml(rows: readonly ClientRow[] | null, connected: bo
   }
   if (!rows.length) {
     return '<tr><td colspan="4" class="dvm-none">' + (connected
-      ? 'No active DHCP leases on this device.' : 'Offline: no lease reading.') + '</td></tr>';
+      ? pilotText('No active DHCP leases on this device.', "Este dispositivo no tiene concesiones DHCP activas.") : pilotText('Offline: no lease reading.', "Sin conexión. No hay datos de concesiones DHCP.")) + '</td></tr>';
   }
   const dash = '<span class="text-muted">-</span>';
   return rows.map((c) => '<tr>'

@@ -8,6 +8,7 @@
 // certificate), which are the router's text, so every one goes through esc().
 // The catalogue's own words (title, why, fix) are ours, and escaped anyway.
 
+import { uiText as pilotText } from '../language';
 import { esc, pill } from '../dom';
 import { scoreGrade } from './tools-ping-cards';
 import type { Finding, Report, CategoryScore } from '../gen/payloads';
@@ -101,7 +102,7 @@ export function surfaceCard(r: Report): string {
   const svc = r.facts.services;
   const pills = svc.length ? svc.map((s) => {
     const tone = !s.enabled ? 'muted' : s.plaintext ? 'err' : s.restricted ? 'ok' : 'warn';
-    const tip = !s.enabled ? 'disabled' : s.plaintext ? 'plaintext' : s.restricted ? 'restricted' : 'open to any address';
+    const tip = !s.enabled ? 'disabled' : s.plaintext ? 'plaintext' : s.restricted ? 'restricted' : pilotText('open to any address', "abierto a cualquier dirección");
     return '<span class="pill pill-' + tone + ' sec-svc" title="' + esc(s.name + ': ' + tip) + '">' + esc(s.name) +
       (s.port ? ' <small>' + esc(s.port) + '</small>' : '') + '</span>';
   }).join('') : '<div class="sec-empty">The service list could not be read.</div>';

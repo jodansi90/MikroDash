@@ -5,6 +5,7 @@
 // acceptance criterion for this page is that it renders identically, not that
 // it renders correctly.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, resRow, debounce, renderSortHeader, sortMul, sortRows, pill, type SortCol, type SortState, kv } from '../dom';
 import type { Socket } from '../socket';
 import { mountAdds, mountRows, openResource } from '../resource';
@@ -16,24 +17,24 @@ import { onFeatures } from '../caps';
 import type { DNSStaticEntry, DNSPayload } from '../gen/payloads';
 
 const COLS_S: SortCol[] = [
-  { key: 'name', label: 'Name' },
+  { key: 'name', label: pilotText('Name', "Nombre") },
   { key: 'address', label: 'Value' },
-  { key: 'type', label: 'Type' },
-  { key: 'addressList', label: 'Address List' },
+  { key: 'type', label: pilotText('Type', "Tipo") },
+  { key: 'addressList', label: pilotText('Address List', "Lista de direcciones") },
   { key: 'ttl', label: 'TTL' },
   { key: 'comment', label: 'Comment' },
 ];
 
 const COLS_F: SortCol[] = [
-  { key: 'name', label: 'Name' },
+  { key: 'name', label: pilotText('Name', "Nombre") },
   { key: 'dnsServers', label: 'DNS Servers' },
   { key: 'dohServers', label: 'DoH Servers' },
-  { key: 'usedBy', label: 'Used By' },
+  { key: 'usedBy', label: pilotText('Used By', "Usado por") },
   { key: 'comment', label: 'Comment' },
 ];
 
 const COLS_A: SortCol[] = [
-  { key: 'source', label: 'Source' },
+  { key: 'source', label: pilotText('Source', "Origen") },
   { key: 'nameCount', label: 'Names', cls: 'text-end' },
   { key: 'matchCount', label: 'Matches', cls: 'text-end' },
   { key: 'certificate', label: 'Certificate' },
@@ -136,7 +137,7 @@ export function initDnsPage(socket: Socket, isVisible: (page: string) => boolean
       '<td style="color:var(--text-muted)">' + esc(e.comment || '') + '</td>' +
       '</tr>').join('')
       : '<tr><td colspan="' + (picking ? 7 : 6) + '" class="empty-state">' +
-        (q ? 'No entries match that search.' : 'No static DNS entries.') + '</td></tr>';
+        (q ? pilotText('No entries match that search.', "Ninguna entrada coincide con la búsqueda.") : pilotText('No static DNS entries.', "No hay registros DNS estáticos.")) + '</td></tr>';
   }
 
   /** Forwarders and adlists: a card each, shown only where the router has the menu. */

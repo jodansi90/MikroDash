@@ -11,6 +11,7 @@
 // Reading a file (`files:read`) returns its text, capped and with every
 // credential value masked by the server; it is set as text, never markup.
 
+import { uiText as pilotText } from '../language';
 import { el, esc, pill } from '../dom';
 import { fieldHtml } from '../form';
 import type { Socket } from '../socket';
@@ -23,7 +24,7 @@ export function initFilesTransfer(socket: Socket): void {
   function note(text: string, ok: boolean): void {
     const n = el('filesFetchNote');
     if (!n) return;
-    n.innerHTML = text ? pill(ok ? 'done' : 'not downloaded', ok ? 'ok' : 'warn') + ' ' + esc(text) : '';
+    n.innerHTML = text ? pill(ok ? 'done' : pilotText('not downloaded', "Error al descargar"), ok ? 'ok' : 'warn') + ' ' + esc(text) : '';
   }
 
   function layout(h: HTMLElement): void {
@@ -31,7 +32,7 @@ export function initFilesTransfer(socket: Socket): void {
       '<div class="files-transfer">' +
         '<h4 class="card-title" style="font-size:.9rem;margin-bottom:.3rem">Router downloads a URL</h4>' +
         '<p class="muted-note" style="margin:0 0 .6rem">The router fetches the file itself, over its own ' +
-          'connection, and saves it under the address\'s file name. Scripts that run on arrival ' +
+          pilotText('connection, and saves it under the address\'s file name. Scripts that run on arrival ', "conexión y lo guarda con el nombre de la URL. Los scripts de ejecución automática ") +
           '(<code>*.auto.*</code>) and packages are refused.</p>' +
         '<form id="filesFetchForm" class="ff-inline" autocomplete="off">' +
           fieldHtml({ id: 'filesFetchUrl', label: 'URL' },
@@ -44,7 +45,7 @@ export function initFilesTransfer(socket: Socket): void {
         '<p class="muted-note" style="margin:0 0 .6rem">Text files up to 64 KiB. Passwords, secrets and ' +
           'keys are shown as «hidden»; a file holding a private key is not shown.</p>' +
         '<form id="filesReadForm" class="ff-inline" autocomplete="off">' +
-          fieldHtml({ id: 'filesReadName', label: 'File' },
+          fieldHtml({ id: 'filesReadName', label: pilotText('File', "Archivo") },
             '<input id="filesReadName" class="sform-input" type="text" required size="48" ' +
             'placeholder="flash/notes.txt">') +
           '<button class="sbtn sbtn-ghost" type="submit">Show</button>' +
@@ -73,7 +74,7 @@ export function initFilesTransfer(socket: Socket): void {
       if (btn) btn.disabled = true;
       note('', true);
       const n = el('filesFetchNote');
-      if (n) n.textContent = 'The router is downloading…';
+      if (n) n.textContent = pilotText('The router is downloading…', "El router está descargando...");
       socket.emit('files:fetch', { url });
     });
   }

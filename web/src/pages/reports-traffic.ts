@@ -18,6 +18,7 @@
 // silently under-count a long range. The summary is computed in SQL over the
 // whole range and is right regardless of either.
 
+import { uiText as pilotText } from '../language';
 import {
   esc, el, fmtDataMB, fmtMbps, renderSortHeader, sortRows,
   type SortCol, type SortState,
@@ -95,14 +96,14 @@ const mbpsOrDash = (v: number | null | undefined): string => (v == null ? '-' : 
  * would have had, which is a minute.
  */
 export function peakNoun(resolution: string | undefined): string {
-  return resolution === 'hour' ? 'Hour' : 'Minute';
+  return resolution === 'hour' ? pilotText('Hour', "hora") : 'Minute';
 }
 
 // ── Traffic ─────────────────────────────────────────────────────────────────
 
 const TRAFFIC_COLS: SortCol[] = [
-  { key: 'ts', label: 'Time', style: '' },
-  { key: 'interface', label: 'Interface', style: '' },
+  { key: 'ts', label: pilotText('Time', "Hora"), style: '' },
+  { key: 'interface', label: pilotText('Interface', "Interfaz"), style: '' },
   { key: 'rx_mbps', label: 'RX (Mbps)', style: 'text-align:right' },
   { key: 'tx_mbps', label: 'TX (Mbps)', style: 'text-align:right' },
 ];
@@ -133,7 +134,7 @@ function applyTrafficSort(): void {
 /** The Traffic History tab. `agg` is the aggregate dropdown's current value. */
 export function renderTraffic(rows: TrafficRow[], summary: IfaceSummary | null, agg: string): void {
   const s = summary || {};
-  const sampleLabel = agg ? 'Buckets' : 'Samples';
+  const sampleLabel = agg ? pilotText('Buckets', "Grupos de muestras") : 'Samples';
   // OVER 100% IS A SIGNAL, NOT AN ERROR. The utilisation is deliberately
   // unclamped - see UtilPct on the server - so a link reporting 177% is telling
   // you the configured capacity is wrong. The warning triangle says so without
@@ -143,14 +144,14 @@ export function renderTraffic(rows: TrafficRow[], summary: IfaceSummary | null, 
   const stats = el('rptTrafficStats');
   if (stats) {
     stats.innerHTML =
-      statCard(mbpsOrDash(s.rxMaxMbps), 'Peak RX') +
-      statCard(mbpsOrDash(s.txMaxMbps), 'Peak TX') +
+      statCard(mbpsOrDash(s.rxMaxMbps), pilotText('Peak RX', "Pico de recepción")) +
+      statCard(mbpsOrDash(s.txMaxMbps), pilotText('Peak TX', "Pico de transmisión")) +
       statCard(mbpsOrDash(s.rxAvgMbps), 'Avg RX') +
       statCard(mbpsOrDash(s.txAvgMbps), 'Avg TX') +
       statCard(mbpsOrDash(s.rxP95Mbps), '95th %ile RX') +
       statCard(mbpsOrDash(s.txP95Mbps), '95th %ile TX') +
       statCard(utilPct(s.rxPeakPct ?? null) + ' / ' + utilPct(s.txPeakPct ?? null),
-        'Peak Util RX/TX' + (over ? ' ⚠' : '')) +
+        pilotText('Peak Util RX/TX', "Pico de utilización RX/TX") + (over ? ' ⚠' : '')) +
       // THE COUNT SWITCHES SOURCE with the aggregation: bucket count from the
       // rows, sample count from the summary. `rows.length` is the number of
       // buckets drawn, while the summary count is every sample behind them - and
@@ -171,10 +172,10 @@ export function renderTraffic(rows: TrafficRow[], summary: IfaceSummary | null, 
 // ── Bandwidth ───────────────────────────────────────────────────────────────
 
 const BW_COLS: SortCol[] = [
-  { key: 'ts', label: 'Time', style: '' },
-  { key: 'interface', label: 'Interface', style: '' },
-  { key: 'rx_mb', label: 'Download (MB)', style: 'text-align:right' },
-  { key: 'tx_mb', label: 'Upload (MB)', style: 'text-align:right' },
+  { key: 'ts', label: pilotText('Time', "Hora"), style: '' },
+  { key: 'interface', label: pilotText('Interface', "Interfaz"), style: '' },
+  { key: 'rx_mb', label: pilotText('Download (MB)', "Descarga (MB)"), style: 'text-align:right' },
+  { key: 'tx_mb', label: pilotText('Upload (MB)', "Subida (MB)"), style: 'text-align:right' },
 ];
 
 let bwRaw: BandwidthRow[] = [];
@@ -208,7 +209,7 @@ export function renderBwPage(): void {
   if (pager) pager.style.display = total > BW_PAGE_SIZE ? '' : 'none';
   const info = el('rptBwPageInfo');
   if (info) {
-    info.textContent = 'Page ' + (bwPage + 1) + ' of ' + pages +
+    info.textContent = pilotText('Page ', "Página ") + (bwPage + 1) + ' of ' + pages +
       ' (' + total.toLocaleString() + ' rows)';
   }
   const prev = el<HTMLButtonElement>('rptBwPrev');
@@ -229,17 +230,17 @@ export function renderBandwidth(
   rows: BandwidthRow[], summary: IfaceSummary | null, agg: string,
 ): void {
   const s = summary || {};
-  const countLabel = agg ? 'Buckets' : 'Samples';
+  const countLabel = agg ? pilotText('Buckets', "Grupos de muestras") : 'Samples';
 
   const stats = el('rptBwStats');
   if (stats) {
     stats.innerHTML =
-      statCard(fmtDataMB(s.rxTotalMb), 'Total Download') +
-      statCard(fmtDataMB(s.txTotalMb), 'Total Upload') +
+      statCard(fmtDataMB(s.rxTotalMb), pilotText('Total Download', "Descarga total")) +
+      statCard(fmtDataMB(s.txTotalMb), pilotText('Total Upload', "Subida total")) +
       statCard(s.rxMaxMb == null ? '-' : fmtDataMB(s.rxMaxMb),
-        'Busiest ' + peakNoun(s.resolution) + ' ↓') +
+        pilotText('Busiest ', "Mayor tráfico por ") + peakNoun(s.resolution) + ' ↓') +
       statCard(s.txMaxMb == null ? '-' : fmtDataMB(s.txMaxMb),
-        'Busiest ' + peakNoun(s.resolution) + ' ↑') +
+        pilotText('Busiest ', "Mayor tráfico por ") + peakNoun(s.resolution) + ' ↑') +
       // `bandwidthSamples`: this card is under the VOLUME chart.
       statCard((agg ? rows.length : (s.bandwidthSamples || 0)).toLocaleString(), countLabel);
   }

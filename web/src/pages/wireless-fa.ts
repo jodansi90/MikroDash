@@ -12,6 +12,7 @@
  * fleet-wide cap of three and a per-operator cooldown.
  */
 
+import { uiText as pilotText } from '../language';
 import type { WifiscanRow } from '../gen/payloads';
 import type { HandEvents } from '../events-hand';
 import { paletteCss, paletteColour, toRgba, type PaletteToken } from '../palette';
@@ -169,11 +170,11 @@ export function gridHTML(rows: WifiscanRow[], currentChannelMhz: number | null):
  */
 export function warningHTML(ifaces: FaIface[], selected: string): string {
   const rec = ifaces.filter((i) => i.name === selected)[0];
-  if (!rec) return 'Scanning takes the selected radio off the air.';
+  if (!rec) return pilotText('Scanning takes the selected radio off the air.', "El análisis interrumpe temporalmente la señal de la radio seleccionada.");
   const n = rec.clients || 0;
   if (n === 0) {
     return 'This radio has <b>no clients connected</b>, so scanning it should ' +
-      'interrupt nobody. Other radios on this router are unaffected.';
+      pilotText('interrupt nobody. Other radios on this router are unaffected.', "no debería interrumpir ninguna conexión. Las demás radios del router siguen funcionando.");
   }
   return `Scanning takes this radio off the air. Its <b>${n} connected ` +
     `${n === 1 ? 'client' : 'clients'} will be disconnected</b> for the duration of the ` +
@@ -401,8 +402,8 @@ export function initFrequencyAnalyser(socket: Socket): void {
     if (keep && ifaces.some((i) => i.name === keep)) ifaceSel.value = keep;
     scanBtn.disabled = !ifaces.length;
     if (!ifaces.length) {
-      emptyEl!.textContent = 'This router reports no radio that can be scanned. ' +
-        'Virtual APs, CAPsMAN-managed radios and the legacy wireless package are not supported.';
+      emptyEl!.textContent = pilotText('This router reports no radio that can be scanned. ', "Este router no reporta radio que pueda ser escaneado. ") +
+        pilotText('Virtual APs, CAPsMAN-managed radios and the legacy wireless package are not supported.', "Los AP virtuales, las radios gestionadas por CAPsMAN y el paquete inalámbrico heredado no son compatibles.");
     }
     updateWarning();
   });
@@ -434,7 +435,7 @@ export function initFrequencyAnalyser(socket: Socket): void {
     const n = d.sampleCount || 0;
     setStatus(d.reason === 'complete'
       ? `Done - ${rows.length} channels from ${n} samples`
-      : d.reason === 'disconnected' ? 'Router disconnected mid-scan'
+      : d.reason === 'disconnected' ? pilotText('Router disconnected mid-scan', "El router se desconectó durante el análisis")
         : d.reason === 'aborted' ? 'Stopped' : `Ended: ${d.reason || 'unknown'}`, false);
   });
 
@@ -480,14 +481,14 @@ export function initFrequencyAnalyser(socket: Socket): void {
 export function scanErrorText(d: Pick<HandEvents['wifiscan:error'], 'code' | 'message' | 'iface'>): string {
   switch (d.code) {
     case 'busy': return `Already scanning ${d.iface || 'this router'}`;
-    case 'fleet-busy': return 'Too many scans running across the fleet - try again shortly';
-    case 'cooldown': return 'Scanned very recently - wait a few seconds';
-    case 'denied': return 'Not permitted to scan this router';
-    case 'router-offline': return 'Router is offline';
+    case 'fleet-busy': return pilotText('Too many scans running across the fleet - try again shortly', "Hay demasiados análisis en curso. Inténtalo en unos instantes.");
+    case 'cooldown': return pilotText('Scanned very recently - wait a few seconds', "Ya se realizó un análisis hace poco. Espera unos segundos.");
+    case 'denied': return pilotText('Not permitted to scan this router', "No tienes permiso para analizar este router.");
+    case 'router-offline': return pilotText('Router is offline', "El router está desconectado.");
     case 'capsman-managed': return 'That radio is managed by CAPsMAN';
-    case 'not-a-radio': return 'That interface is not a radio';
-    case 'no-such-interface': return 'No such radio on this router';
-    case 'unavailable': return 'Radio list not ready yet - try again in a moment';
+    case 'not-a-radio': return pilotText('That interface is not a radio', "Esa interfaz no corresponde a una radio.");
+    case 'no-such-interface': return pilotText('No such radio on this router', "No se encontró esa radio en el router.");
+    case 'unavailable': return pilotText('Radio list not ready yet - try again in a moment', "La lista de radios aún no está disponible. Inténtalo en unos instantes.");
     default: return d.message || 'Scan failed';
   }
 }
@@ -513,9 +514,9 @@ export function spectrumTooltipLines(
   const out: string[] = [];
   if (row.load != null) out.push('Load        ' + row.load + '%');
   if (row.nets != null) out.push('Networks    ' + row.nets);
-  if (row.nf != null) out.push('Noise floor ' + row.nf + ' dBm');
-  if (row.maxSig != null) out.push('Max signal  ' + row.maxSig + ' dBm');
-  if (row.minSig != null) out.push('Min signal  ' + row.minSig + ' dBm');
+  if (row.nf != null) out.push(pilotText('Noise floor ', "Nivel de ruido ") + row.nf + ' dBm');
+  if (row.maxSig != null) out.push(pilotText('Max signal  ', "Señal máxima  ") + row.maxSig + ' dBm');
+  if (row.minSig != null) out.push(pilotText('Min signal  ', "Señal mínima  ") + row.minSig + ' dBm');
   if (row.ch === currentChannelMhz) out.push('- this radio -');
   return out;
 }
@@ -605,10 +606,10 @@ export function spectrumConfig(deps: {
         // Congestion stays on the chart as the bar colour and is readable as a
         // number in the tooltip and the grid above - it does not need a line of
         // its own competing with the signal trace.
-        { label: 'Signal power', data: [], yAxisID: 'y', order: 3,
+        { label: pilotText('Signal power', "Potencia de señal"), data: [], yAxisID: 'y', order: 3,
           backgroundColor: [], borderRadius: 2, borderSkipped: false },
         // The reference the signal is measured against.
-        { label: 'Noise floor', type: 'line', data: [], yAxisID: 'y', order: 2,
+        { label: pilotText('Noise floor', "Nivel de ruido"), type: 'line', data: [], yAxisID: 'y', order: 2,
           borderColor: paletteColour('--text-muted', 0.75), borderDash: [4, 3],
           borderWidth: 1.5, pointRadius: 0, tension: 0.25, fill: false, spanGaps: true },
       ],

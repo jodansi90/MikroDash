@@ -9,6 +9,7 @@
 //
 // `followJob` is shared: the fleet sync follows its jobs with it.
 
+import { uiText as pilotText } from '../language';
 import { esc, el } from '../dom';
 import { confirmAction } from '../confirm';
 import { featureOn, onFeatures } from '../caps';
@@ -54,7 +55,7 @@ export function jobSummary(j: BulkJob): string {
 /** A running job's progress, in one line. */
 export function jobProgress(j: BulkJob, now = Date.now()): string {
   const wait = j.waitingUntil > now
-    ? ', waiting ' + Math.ceil((j.waitingUntil - now) / 1000) + ' s for the write limit' : '';
+    ? ', waiting ' + Math.ceil((j.waitingUntil - now) / 1000) + pilotText(' s for the write limit', " s por el límite de escrituras") : '';
   return j.done + ' of ' + j.total + ' commands' + wait;
 }
 
@@ -199,7 +200,7 @@ export function initDnsBulk(activeRouter: () => string, rerender: () => void): D
     note('starting…');
     runBulkJob({ ...body, routerId }, (j) => note(jobProgress(j)))
       .then((j) => { note(jobSummary(j)); picked.clear(); })
-      .catch((e: Error) => note('refused: ' + e.message))
+      .catch((e: Error) => note(pilotText('refused: ', "Operación rechazada: ") + e.message))
       .then(() => { busy = false; syncBar(); rerender(); });
   }
 
@@ -221,10 +222,10 @@ export function initDnsBulk(activeRouter: () => string, rerender: () => void): D
   el('dnsBulkDisable')?.addEventListener('click', () => patch({ disabled: true }, chosen(), 'disable'));
   el('dnsBulkRemove')?.addEventListener('click', async () => {
     const rows = chosen();
-    if (!rows.length || !(await confirmAction({ title: 'Remove the DNS entries?',
-      message: 'Remove ' + rows.length + ' static DNS entries from this router?',
+    if (!rows.length || !(await confirmAction({ title: pilotText('Remove the DNS entries?', "¿Quitar los registros DNS?"),
+      message: pilotText('Remove ', "Quitar ") + rows.length + pilotText(' static DNS entries from this router?', " registros DNS estáticos de este router?"),
       confirmLabel: 'Remove', danger: true }))) return;
-    submit({ label: 'remove ' + rows.length + ' entries', remove: rows.map((e) => e.id) });
+    submit({ label: pilotText('remove ', "Quitar ") + rows.length + ' entries', remove: rows.map((e) => e.id) });
   });
   el('dnsBulkClear')?.addEventListener('click', () => { picked.clear(); syncBar(); rerender(); });
 
@@ -273,7 +274,7 @@ export function initDnsBulk(activeRouter: () => string, rerender: () => void): D
         }
         note(rows.length + ' entries exported');
       })
-      .catch((e: Error) => note('export failed: ' + e.message));
+      .catch((e: Error) => note(pilotText('export failed: ', "No se pudo exportar: ") + e.message));
   }
   el('dnsExportRsc')?.addEventListener('click', () => exportRows('rsc'));
   el('dnsExportCsv')?.addEventListener('click', () => exportRows('csv'));

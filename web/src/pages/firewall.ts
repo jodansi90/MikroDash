@@ -18,6 +18,7 @@
 // position survives. Only a structural change - a different rule count, a
 // different id order, or a queued pulse - takes the full path.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, resRow, debounce, fmtBytes, pill } from '../dom';
 import { paletteCss, TONE_TOKEN, type PaletteToken, type PillTone } from '../palette';
 import type { Socket } from '../socket';
@@ -301,7 +302,7 @@ export function initFirewallPage(socket: Socket, isVisible: (page: string) => bo
     }
     if (!rules.length) {
       firewallTable.innerHTML = '<tr><td colspan="9" class="empty-state">' +
-        (search ? 'No rules match search' : 'No rules') + '</td></tr>';
+        (search ? pilotText('No rules match search', "Ninguna regla coincide con la búsqueda") : 'No rules') + '</td></tr>';
       pulse = null;
       return;
     }

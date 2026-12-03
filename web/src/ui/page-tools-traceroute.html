@@ -13,13 +13,13 @@
         <div class="card-body">
           <form class="ff-inline mb-3" id="traceForm">
             <div class="ff">
-              <label class="sform-label" for="traceAddress">Address</label>
+              <label class="sform-label" for="traceAddress"><!--es:Direcci%C3%B3n-->Address</label>
               <input class="sform-input" id="traceAddress" type="text" maxlength="253"
                 placeholder="IP address or host name" autocomplete="off" spellcheck="false" required>
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="traceHops">Max hops</label>
+              <label class="sform-label" for="traceHops"><!--es:M%C3%A1ximo%20de%20saltos-->Max hops</label>
               <select class="sform-input" id="traceHops">
                 <option>5</option><option>10</option><option selected>15</option>
                 <option>20</option><option>25</option><option>30</option>
@@ -32,14 +32,14 @@
           <!-- The route on a map, drawn as it is found: tools-trace-map.ts. -->
           <div class="trace-card" id="traceMapCard">
             <div class="trace-map-wrap" id="traceMapWrap">
-              <svg class="trace-map" id="traceMap" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" aria-label="The route on a world map"></svg>
-              <div class="trace-map-empty" id="traceMapEmpty">Run a trace to draw its route</div>
+              <svg class="trace-map" id="traceMap" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" aria-label="The route on a world map" data-es-aria-label="Ruta en el mapa mundial"></svg>
+              <div class="trace-map-empty" id="traceMapEmpty"><!--es:Ejecuta%20Traceroute%20para%20ver%20la%20ruta-->Run a trace to draw its route</div>
               <!-- Wheel, drag and these: the Connections map's zoom. Fit hands the
                    view back to the route. -->
               <div class="trace-map-ctrls">
                 <button class="sbtn sbtn-outline is-sm" id="traceZoomIn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
                 <button class="sbtn sbtn-outline is-sm" id="traceZoomOut" type="button" title="Zoom out" aria-label="Zoom out">−</button>
-                <button class="sbtn sbtn-outline is-sm" id="traceZoomFit" type="button" title="Fit the route" aria-label="Fit the route">⤢</button>
+                <button class="sbtn sbtn-outline is-sm" id="traceZoomFit" type="button" title="Fit the route" aria-label="Fit the route" data-es-title="Ajustar a la ruta" data-es-aria-label="Ajustar a la ruta">⤢</button>
               </div>
               <div class="trace-tip" id="traceTip"></div>
             </div>
@@ -49,8 +49,8 @@
           <div class="tool-panel">
             <div class="data-scroll">
               <table class="table table-vcenter mb-0">
-                <thead><tr><th>Hop</th><th>Address</th><th>Loss</th><th>Last</th><th>Best</th><th>Worst</th><th>Status</th></tr></thead>
-                <tbody id="traceRows"><tr><td colspan="7" class="empty-state">Not run yet</td></tr></tbody>
+                <thead><tr><th>Hop</th><th><!--es:Direcci%C3%B3n-->Address</th><th><!--es:P%C3%A9rdida-->Loss</th><th><!--es:%C3%9Altimo-->Last</th><th>Best</th><th>Worst</th><th><!--es:Estado-->Status</th></tr></thead>
+                <tbody id="traceRows"><tr><td colspan="7" class="empty-state"><!--es:A%C3%BAn%20no%20se%20ha%20ejecutado-->Not run yet</td></tr></tbody>
               </table>
             </div>
           </div>

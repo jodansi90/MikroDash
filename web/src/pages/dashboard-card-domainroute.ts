@@ -5,6 +5,7 @@
 // server's feature loop sends once a minute, cut to what this viewer may read
 // (internal/server/dnsrouting_api.go).
 
+import { uiText as pilotText } from '../language';
 import type { Socket } from '../socket';
 import type { DomainRoutingStatus } from '../gen/payloads';
 import type { PillTone } from '../palette';
@@ -16,9 +17,9 @@ const latest: Record<string, DomainRoutingStatus> = {};
 /** The card's headline: a pill and a line. */
 export function domainRouteVerdict(d: DomainRoutingStatus): { word: string; tone: PillTone; text: string } {
   if (d.error) return { word: 'off', tone: 'muted', text: d.error };
-  if (!d.feeding) return { word: 'not used', tone: 'muted', text: 'No static DNS entry here feeds ' + d.list + '.' };
-  if (d.ok) return { word: 'routed', tone: 'ok', text: 'Traffic to ' + d.list + ' has its route.' };
-  return { word: 'down', tone: 'err', text: d.why || 'Traffic to ' + d.list + ' has no way out.' };
+  if (!d.feeding) return { word: 'not used', tone: 'muted', text: pilotText('No static DNS entry here feeds ', "Ninguna entrada DNS estática alimenta la lista ") + d.list + '.' };
+  if (d.ok) return { word: 'routed', tone: 'ok', text: pilotText('Traffic to ', "El tráfico de ") + d.list + pilotText(' has its route.', " tiene una ruta activa.") };
+  return { word: 'down', tone: 'err', text: d.why || pilotText('Traffic to ', "El tráfico de ") + d.list + ' has no way out.' };
 }
 
 function draw(d: DomainRoutingStatus): void {
@@ -29,7 +30,7 @@ function draw(d: DomainRoutingStatus): void {
   if (facts) {
     facts.innerHTML = d.feeding
       ? '<span class="mono">' + esc(d.list) + '</span> · fed by ' + d.feeding + ' DNS entries' +
-        (d.withheld.includes('Address Lists') ? '' : ' · ' + d.entries + ' addresses on it')
+        (d.withheld.includes('Address Lists') ? '' : ' · ' + d.entries + pilotText(' addresses on it', " direcciones en la lista"))
       : '';
   }
   const rows = el('dc-drRules');

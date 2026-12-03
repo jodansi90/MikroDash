@@ -3,25 +3,25 @@
       <div class="card au-main">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Apps Usage</h3>
-            <span id="appsBadge" class="card-badge" title="Apps with traffic">0</span>
+            <h3 class="card-title mb-0"><!--es:Uso%20de%20aplicaciones-->Apps Usage</h3>
+            <span id="appsBadge" class="card-badge" title="Apps with traffic" data-es-title="Aplicaciones con tráfico">0</span>
             <span id="appsTabs" class="stab-bar rttab-bar" role="tablist">
-              <button class="stab active" type="button" role="tab" aria-selected="true" data-appstab="hour">Last hour</button>
+              <button class="stab active" type="button" role="tab" aria-selected="true" data-appstab="hour"><!--es:%C3%9Altima%20hora-->Last hour</button>
               <button class="stab" type="button" role="tab" aria-selected="false" data-appstab="day">24 hours</button>
-              <button class="stab" type="button" role="tab" aria-selected="false" data-appstab="week">7 days</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-appstab="week"><!--es:7%20d%C3%ADas-->7 days</button>
               <button class="stab" type="button" role="tab" aria-selected="false" data-appstab="month">30 days</button>
             </span>
           </div>
           <div class="hdr-actions au-hdr-actions d-flex align-items-center gap-2">
-            <span class="au-view" id="appsView" role="group" aria-label="View by">
+            <span class="au-view" id="appsView" role="group" aria-label="View by" data-es-aria-label="Ver por">
               <button type="button" class="chip is-on" data-appsview="apps" aria-pressed="true">Applications</button>
-              <button type="button" class="chip" data-appsview="categories" aria-pressed="false">Categories</button>
+              <button type="button" class="chip" data-appsview="categories" aria-pressed="false"><!--es:Categor%C3%ADas-->Categories</button>
             </span>
             <input id="appsSearch" class="sform-input sform-sm au-search" type="search" placeholder="Search apps"
               aria-label="Search apps" autocomplete="off">
             <select id="appsClient" class="sform-input sform-sm au-client" aria-label="Client"
               title="Show one client's traffic. The last hour only: stored usage keeps no clients.">
-              <option value="">All clients</option>
+              <option value=""><!--es:Todos%20los%20clientes-->All clients</option>
             </select>
             <button type="button" class="sbtn sbtn-outline is-sm" id="appsManageBtn" hidden
               title="Your own apps, and domains, networks or ports added to built-in ones">Manage apps</button>
@@ -35,11 +35,11 @@
             <div class="tool-card"><div class="tool-card-label">Apps</div>
               <div class="tool-card-value" id="appsCount">-</div>
               <div class="tool-card-foot" id="appsCountFoot">&nbsp;</div></div>
-            <div class="tool-card tool-card-text"><div class="tool-card-label">Top app</div>
+            <div class="tool-card tool-card-text"><div class="tool-card-label"><!--es:Aplicaci%C3%B3n%20principal-->Top app</div>
               <div class="tool-card-value" id="appsTop">-</div>
               <div class="tool-card-foot" id="appsTopFoot">&nbsp;</div></div>
             <button type="button" class="tool-card au-unnamed-card" id="appsUnnamedCard"
-              title="Where the traffic no app was found for went"><div class="tool-card-label">Unnamed</div>
+              title="Where the traffic no app was found for went"><div class="tool-card-label"><!--es:Sin%20nombre-->Unnamed</div>
               <div class="tool-card-value" id="appsUnnamed">-</div>
               <div class="tool-card-foot" id="appsUnnamedFoot">&nbsp;</div></button>
           </div>
@@ -49,7 +49,7 @@
               <svg class="au-ring" id="appsRing" viewBox="0 0 200 200" aria-hidden="true"></svg>
               <div class="au-ring-centre">
                 <div class="au-ring-value" id="appsRingValue">-</div>
-                <div class="au-ring-label" id="appsRingLabel">all traffic</div>
+                <div class="au-ring-label" id="appsRingLabel"><!--es:Todo%20el%20tr%C3%A1fico-->all traffic</div>
               </div>
               <div class="au-orbit" id="appsOrbit"></div>
             </div>
@@ -62,8 +62,8 @@
 
           <div class="data-scroll au-table-wrap">
             <table class="table table-vcenter mb-0">
-              <thead><tr id="appsThead"><th>App</th><th>Category</th><th class="text-end">Devices</th><th class="text-end">Rx</th><th class="text-end">Tx</th><th class="text-end">Total</th><th>Share</th></tr></thead>
-              <tbody id="appsTable"><tr><td colspan="7" class="empty-state">Waiting for traffic</td></tr></tbody>
+              <thead><tr id="appsThead"><th>App</th><th><!--es:Categor%C3%ADa-->Category</th><th class="text-end">Devices</th><th class="text-end">Rx</th><th class="text-end">Tx</th><th class="text-end">Total</th><th>Share</th></tr></thead>
+              <tbody id="appsTable"><tr><td colspan="7" class="empty-state"><!--es:Esperando%20tr%C3%A1fico-->Waiting for traffic</td></tr></tbody>
             </table>
           </div>
 
@@ -79,7 +79,7 @@
         <div class="rtr-modal pmodal au-modal">
           <div class="rtr-modal-hdr">
             <span class="rtr-modal-title" id="appsModalTitle">App</span>
-            <button class="rtr-modal-close" data-modal-close="appsModal" aria-label="Close">&#10005;</button>
+            <button class="rtr-modal-close" data-modal-close="appsModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
           </div>
           <div class="rtr-modal-body" id="appsModalBody"></div>
         </div>
@@ -89,17 +89,17 @@
         <div class="rtr-modal au-manage-modal">
           <div class="rtr-modal-hdr">
             <span class="rtr-modal-title">Manage apps</span>
-            <button class="rtr-modal-close" data-modal-close="appsManageModal" aria-label="Close">&#10005;</button>
+            <button class="rtr-modal-close" data-modal-close="appsManageModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
           </div>
           <div class="rtr-modal-body au-manage" id="appsManage">
             <div class="ff-inline au-manage-bar">
               <div class="ff">
-                <label class="sform-label" for="appsManageSearch">Search</label>
+                <label class="sform-label" for="appsManageSearch"><!--es:B%C3%BAsqueda-->Search</label>
                 <input id="appsManageSearch" class="sform-input" type="search" placeholder="apps" autocomplete="off">
                 <div class="ff-help"></div>
               </div>
-              <button type="button" class="sbtn sbtn-outline" id="appsNewCategory">New category</button>
-              <button type="button" class="sbtn sbtn-primary" id="appsNewApp">New app</button>
+              <button type="button" class="sbtn sbtn-outline" id="appsNewCategory"><!--es:Nueva%20categor%C3%ADa-->New category</button>
+              <button type="button" class="sbtn sbtn-primary" id="appsNewApp"><!--es:Nueva%20aplicaci%C3%B3n-->New app</button>
             </div>
           <div class="muted-note au-manage-note">
             Your rules come first: a domain, network or port you add is checked before the built-in catalogue's, on every router.
@@ -111,10 +111,10 @@
               <tbody id="appsManageTable"><tr><td colspan="6" class="empty-state">Loading</td></tr></tbody>
             </table>
           </div>
-          <h4 class="au-manage-h">Categories</h4>
+          <h4 class="au-manage-h"><!--es:Categor%C3%ADas-->Categories</h4>
           <div class="data-scroll au-table-wrap">
             <table class="table table-vcenter mb-0">
-              <thead><tr><th>Category</th><th class="text-end">Apps</th><th></th></tr></thead>
+              <thead><tr><th><!--es:Categor%C3%ADa-->Category</th><th class="text-end">Apps</th><th></th></tr></thead>
               <tbody id="appsCategoryTable"></tbody>
             </table>
           </div>
@@ -125,18 +125,18 @@
       <div class="rtr-modal-bg" id="appsUnnamedModal">
         <div class="rtr-modal au-unnamed-modal">
           <div class="rtr-modal-hdr">
-            <span class="rtr-modal-title" id="appsUnnamedTitle">Unnamed traffic</span>
-            <button class="rtr-modal-close" data-modal-close="appsUnnamedModal" aria-label="Close">&#10005;</button>
+            <span class="rtr-modal-title" id="appsUnnamedTitle"><!--es:Tr%C3%A1fico%20sin%20nombre-->Unnamed traffic</span>
+            <button class="rtr-modal-close" data-modal-close="appsUnnamedModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
           </div>
           <div class="rtr-modal-body">
             <div class="ff-inline au-unnamed-bar">
               <div class="ff">
-                <label class="sform-label" for="appsUnnamedSearch">Search</label>
-                <input id="appsUnnamedSearch" class="sform-input" type="search" placeholder="client, address, owner" autocomplete="off">
+                <label class="sform-label" for="appsUnnamedSearch"><!--es:B%C3%BAsqueda-->Search</label>
+                <input id="appsUnnamedSearch" class="sform-input" type="search" placeholder="client, address, owner" autocomplete="off" data-es-placeholder="cliente, dirección, propietario">
                 <div class="ff-help"></div>
               </div>
               <div class="ff" id="appsUnnamedTargetField" hidden>
-                <label class="sform-label" for="appsUnnamedTarget">Assign the picked rows</label>
+                <label class="sform-label" for="appsUnnamedTarget"><!--es:Asignar%20las%20filas%20escogidas-->Assign the picked rows</label>
                 <select id="appsUnnamedTarget" class="sform-input"></select>
                 <div class="ff-help"></div>
               </div>
@@ -156,8 +156,8 @@
       <div class="rtr-modal-bg" id="appsRuleModal">
         <div class="rtr-modal au-rule-modal">
           <div class="rtr-modal-hdr">
-            <span class="rtr-modal-title" id="appsRuleTitle">New app</span>
-            <button class="rtr-modal-close" data-modal-close="appsRuleModal" aria-label="Close">&#10005;</button>
+            <span class="rtr-modal-title" id="appsRuleTitle"><!--es:Nueva%20aplicaci%C3%B3n-->New app</span>
+            <button class="rtr-modal-close" data-modal-close="appsRuleModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
           </div>
           <div class="rtr-modal-body">
             <div class="ff-grid" id="appsRuleFields"></div>
@@ -165,8 +165,8 @@
           </div>
           <div class="rtr-modal-footer">
             <span class="au-rule-err" id="appsRuleErr" role="alert"></span>
-            <button type="button" class="sbtn sbtn-outline" data-modal-close="appsRuleModal">Cancel</button>
-            <button type="button" class="sbtn sbtn-primary" id="appsRuleSave">Save</button>
+            <button type="button" class="sbtn sbtn-outline" data-modal-close="appsRuleModal"><!--es:Cancelar-->Cancel</button>
+            <button type="button" class="sbtn sbtn-primary" id="appsRuleSave"><!--es:Guardar-->Save</button>
           </div>
         </div>
       </div>
@@ -174,16 +174,16 @@
       <div class="rtr-modal-bg" id="appsCategoryModal">
         <div class="rtr-modal pmodal">
           <div class="rtr-modal-hdr">
-            <span class="rtr-modal-title" id="appsCategoryTitle">New category</span>
-            <button class="rtr-modal-close" data-modal-close="appsCategoryModal" aria-label="Close">&#10005;</button>
+            <span class="rtr-modal-title" id="appsCategoryTitle"><!--es:Nueva%20categor%C3%ADa-->New category</span>
+            <button class="rtr-modal-close" data-modal-close="appsCategoryModal" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
           </div>
           <div class="rtr-modal-body">
             <div class="ff-grid" id="appsCategoryFields"></div>
           </div>
           <div class="rtr-modal-footer">
             <span class="au-rule-err" id="appsCategoryErr" role="alert"></span>
-            <button type="button" class="sbtn sbtn-outline" data-modal-close="appsCategoryModal">Cancel</button>
-            <button type="button" class="sbtn sbtn-primary" id="appsCategorySave">Save</button>
+            <button type="button" class="sbtn sbtn-outline" data-modal-close="appsCategoryModal"><!--es:Cancelar-->Cancel</button>
+            <button type="button" class="sbtn sbtn-primary" id="appsCategorySave"><!--es:Guardar-->Save</button>
           </div>
         </div>
       </div>

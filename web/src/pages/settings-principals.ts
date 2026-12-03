@@ -26,6 +26,7 @@
  * Unknown caps count as NO: the flash is absence rather than exposure.
  */
 
+import { uiText as pilotText } from '../language';
 import { el, esc } from '../dom';
 import { confirmAction, notice } from '../confirm';
 import {
@@ -217,13 +218,13 @@ function showUserForm(user: UserView | null): void {
     // alone - without it, somebody editing a username would reasonably think
     // they had to retype the password, and typing one re-hashes the account.
     pass.value = '';
-    pass.placeholder = user ? 'leave blank to keep current' : 'password';
+    pass.placeholder = user ? pilotText('leave blank to keep current', "Déjala vacía para conservarla") : 'password';
   }
   formError('uf_error', '');
   renderGrants('uf_grants', 'user', user ? user.id : '', user?.grants,
     'Save the user first, then grant them access');
   const title = el('uf_title');
-  if (title) title.textContent = user ? 'Edit User' : 'Add User';
+  if (title) title.textContent = user ? pilotText('Edit User', "Editar usuario") : pilotText('Add User', "Agregar usuario");
   openForm('userFormWrap', true);
   (el('uf_username') as HTMLInputElement | null)?.focus();
 }
@@ -256,7 +257,7 @@ async function saveUser(): Promise<void> {
         'Save the user first, then grant them access');
     }
     const pass = el('uf_password') as HTMLInputElement | null;
-    if (pass) pass.placeholder = 'leave blank to keep current';
+    if (pass) pass.placeholder = pilotText('leave blank to keep current', "Déjala vacía para conservarla");
     return;
   }
   if (outcome.close) openForm('userFormWrap', false);
@@ -277,7 +278,7 @@ function showGroupForm(group: GroupView | null): void {
   renderGrants('gf_grants', 'group', group ? group.id : '', group?.grants,
     'Save the group first, then grant it access');
   const title = el('gf_title');
-  if (title) title.textContent = group ? 'Edit Group' : 'Add Group';
+  if (title) title.textContent = group ? pilotText('Edit Group', "Editar Grupo") : pilotText('Add Group', "Agregar grupo");
   openForm('groupFormWrap', true);
   (el('gf_name') as HTMLInputElement | null)?.focus();
 }
@@ -389,7 +390,7 @@ function showRoleForm(role: RoleView | null): void {
       .map((p) => rolePageRowHtml(p, access[p.key], writeCapablePages)).join('');
   }
   const title = el('rf_title');
-  if (title) title.textContent = role ? 'Edit Role' : 'Add Role';
+  if (title) title.textContent = role ? pilotText('Edit Role', "Editar rol") : pilotText('Add Role', "Agregar rol");
   openForm('roleFormWrap', true);
 }
 
@@ -584,7 +585,7 @@ function wireForms(): void {
     const user = usersCache.find((u) => u.id === id);
     if (!user) return;
     if (btn.getAttribute('data-action') === 'edit') { showUserForm(user); return; }
-    if (!(await confirmAction({ title: 'Delete the user?', message: userDeletePrompt(user.username),
+    if (!(await confirmAction({ title: pilotText('Delete the user?', "¿Eliminar el usuario?"), message: userDeletePrompt(user.username),
       confirmLabel: 'Delete', danger: true }))) return;
     void remove('/api/users/' + encodeURIComponent(id), loadUsers);
   });
@@ -597,7 +598,7 @@ function wireForms(): void {
     const group = groupsCache.find((g) => g.id === id);
     if (!group) return;
     if (btn.getAttribute('data-group-action') === 'edit') { showGroupForm(group); return; }
-    if (!(await confirmAction({ title: 'Delete the group?', message: groupDeletePrompt(group.name).replace(/\s*\n+\s*/g, ' '),
+    if (!(await confirmAction({ title: pilotText('Delete the group?', "¿Eliminar el grupo?"), message: groupDeletePrompt(group.name).replace(/\s*\n+\s*/g, ' '),
       confirmLabel: 'Delete', danger: true }))) return;
     void remove('/api/groups/' + encodeURIComponent(id), loadGroups);
   });
@@ -614,7 +615,7 @@ function wireForms(): void {
     if (!del) return;
     const id = del.getAttribute('data-role-del') || '';
     const role = roles.find((r) => r.id === id);
-    if (!(await confirmAction({ title: 'Delete the role?', message: roleDeletePrompt(role ? role.name : id),
+    if (!(await confirmAction({ title: pilotText('Delete the role?', "¿Eliminar el rol?"), message: roleDeletePrompt(role ? role.name : id),
       confirmLabel: 'Delete', danger: true }))) return;
     void remove('/api/roles/' + encodeURIComponent(id), loadRoles);
   });

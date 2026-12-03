@@ -17,6 +17,7 @@
 // mark instead of vanishing. That is the one place the strip is deliberately not
 // to scale, and the tooltip carries the true time.
 
+import { uiText as pilotText } from '../language';
 import { esc } from '../dom';
 import { fmtTime, fmtTs } from '../timefmt';
 
@@ -66,7 +67,7 @@ function fmtMoment(ms: number, longWindow: boolean): string {
 
 /** The uptime figure drawn beside a strip. "No data" when nothing was watched. */
 export function uptimeLabel(pct: number | null): string {
-  if (pct == null) return 'No data';
+  if (pct == null) return pilotText('No data', "Sin datos");
   // 99.98 reads as 100.0 at one decimal and lies; the server already rounds to
   // one decimal, so this only drops a trailing ".0" on a clean number.
   return (Number.isInteger(pct) ? String(pct) : pct.toFixed(1)) + '%';
@@ -79,10 +80,10 @@ export function outages(spans: readonly StripSpan[]): StripSpan[] {
 
 /** What a screen reader hears instead of the colours. */
 export function stripSummary(spans: readonly StripSpan[], uptimePct: number | null, windowWord: string): string {
-  if (uptimePct == null) return 'Not monitored over the last ' + windowWord;
+  if (uptimePct == null) return pilotText('Not monitored over the last ', "Sin monitoreo durante el período de ") + windowWord;
   const n = outages(spans).length;
-  return uptimeLabel(uptimePct) + ' up over the last ' + windowWord
-    + (n ? ', ' + n + (n === 1 ? ' outage' : ' outages') : ', no outages');
+  return uptimeLabel(uptimePct) + pilotText(' up over the last ', " en línea durante las últimas ") + windowWord
+    + (n ? ', ' + n + (n === 1 ? pilotText(' outage', " interrupción") : ' outages') : ', no outages');
 }
 
 /**

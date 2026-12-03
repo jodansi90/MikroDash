@@ -6,6 +6,7 @@
 // re-render, or sorting or typing in the search box would forge samples the
 // router never sent.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, resRow, debounce, renderSortHeader, sortMul, fmtMbps, pill, type SortCol, type SortState, sparkPoints } from '../dom';
 import type { Socket } from '../socket';
 import { mountAdds, mountRows } from '../resource';
@@ -13,8 +14,8 @@ import type { Vlan, VlansPayload } from '../gen/payloads';
 
 const COLS: SortCol[] = [
   { key: 'vlanId', label: 'VLAN' },
-  { key: 'name', label: 'Interface' },
-  { key: 'parent', label: 'Parent' },
+  { key: 'name', label: pilotText('Interface', "Interfaz") },
+  { key: 'parent', label: pilotText('Parent', "Cola superior") },
   { key: 'mtu', label: 'MTU' },
   { key: 'tagged', label: 'Tagged Ports' },
   { key: 'untagged', label: 'Untagged Ports' },

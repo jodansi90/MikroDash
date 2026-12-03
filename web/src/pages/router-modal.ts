@@ -19,6 +19,7 @@
 // dialog before that guard existed would have wiped a hand-set location on every
 // unrelated edit, with nothing on screen to say so.
 
+import { uiText as pilotText } from '../language';
 import { el, esc } from '../dom';
 import {
   // `cityListHtml`, `shouldSearchCity`, `formatPlace` and `CITY_DEBOUNCE_MS` were
@@ -203,14 +204,14 @@ export function initRouterModal(opts: {
         box.value = j.name || '';
         identityLoaded = j.name || '';
         box.disabled = false;
-        if (hint) hint.textContent = 'The name the router gives itself. Saving writes it to the router.';
+        if (hint) hint.textContent = pilotText('The name the router gives itself. Saving writes it to the router.', "El nombre que el router se da a sí mismo. Salvar lo escribe al router.");
       } else if (hint) {
         hint.textContent = r.status === 403
           ? 'You may not change this router.'
-          : 'The router cannot be reached, so its identity cannot be read or changed now.';
+          : pilotText('The router cannot be reached, so its identity cannot be read or changed now.', "El router no puede ser alcanzado, por lo que su identidad no puede ser leída o cambiada ahora.");
       }
     } catch {
-      if (hint) hint.textContent = 'The device identity could not be read.';
+      if (hint) hint.textContent = pilotText('The device identity could not be read.', "La identidad del dispositivo no se podía leer.");
     }
   }
 
@@ -225,7 +226,7 @@ export function initRouterModal(opts: {
     };
     if (j.error) return '✗ Device saved, identity not changed: ' + j.error;
     return '✗ Device saved. ' + (codes[j.code || ''] ||
-      (status === 403 ? 'You may not change this router.' : 'The device identity was not changed.'));
+      (status === 403 ? 'You may not change this router.' : pilotText('The device identity was not changed.', "Se conservó la identidad del dispositivo.")));
   }
 
   // ── open ──────────────────────────────────────────────────────────────────
@@ -427,7 +428,7 @@ export function initRouterModal(opts: {
     if (btn) { btn.disabled = true; btn.textContent = 'Testing…'; }
     hideTestResult();
     try { await runTest(data); } catch (e) { showTestResult(false, '✗ Request failed: ' + String(e)); }
-    if (btn) { btn.disabled = false; btn.textContent = 'Test Connection'; }
+    if (btn) { btn.disabled = false; btn.textContent = pilotText('Test Connection', "Probar conexión"); }
   });
 
   v<HTMLButtonElement>('rtrModalSaveBtn')?.addEventListener('click', async () => {
@@ -468,7 +469,7 @@ export function initRouterModal(opts: {
     } catch (e) {
       showTestResult(false, '✗ Request failed: ' + String(e));
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = 'Save'; }
+      if (btn) { btn.disabled = false; btn.textContent = pilotText('Save', "Guardar"); }
     }
   });
 
@@ -522,8 +523,8 @@ export function initRouterModal(opts: {
       // RESTORED, not assumed: a previous success HID this button and renamed
       // Cancel, so reopening without resetting both leaves a dialog whose only
       // action is gone.
-      if (go) { go.textContent = 'Switch to API-SSL'; go.style.display = ''; }
-      if (cancel) cancel.textContent = 'Cancel';
+      if (go) { go.textContent = pilotText('Switch to API-SSL', "Cambiar a API-SSL"); go.style.display = ''; }
+      if (cancel) cancel.textContent = pilotText('Cancel', "Cancelar");
       dlg()?.classList.add('open');
     });
 
@@ -556,7 +557,7 @@ export function initRouterModal(opts: {
             // server just moved rather than patched here.
             if (go) go.style.display = 'none';
             const cancel = el<HTMLButtonElement>('apiSslCancel');
-            if (cancel) cancel.textContent = 'Close';
+            if (cancel) cancel.textContent = pilotText('Close', "Cerrar");
             opts.onSaved();
             el('rtrModalBg')?.classList.remove('open');
             return;
@@ -564,13 +565,13 @@ export function initRouterModal(opts: {
           result(false, d.error || 'The switch did not complete. The device is unchanged.');
           // RETRYABLE: the enrolment picks up whatever it already finished, so
           // a second press is cheap rather than two more keys.
-          if (go) go.textContent = 'Try again';
+          if (go) go.textContent = pilotText('Try again', "Inténtalo de nuevo");
         })
         .catch((e) => {
           show('apiSslBusy', false);
           enable(true);
           result(false, 'Request failed: ' + String(e));
-          if (go) go.textContent = 'Try again';
+          if (go) go.textContent = pilotText('Try again', "Inténtalo de nuevo");
         });
     });
   }

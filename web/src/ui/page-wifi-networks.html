@@ -31,7 +31,7 @@
         <!-- Four readings of one list. The default is unchanged: one row per
              interface, grouped by radio, which is RouterOS's own model. -->
         <div class="d-flex align-items-center gap-2 ms-auto flex-wrap">
-          <span style="font-size:.7rem;color:var(--text-muted)">View:</span>
+          <span style="font-size:.7rem;color:var(--text-muted)"><!--es:Vista%3A-->View:</span>
           <div class="d-flex gap-1" id="wnViewBtns">
             <button class="wl-sort-btn active" type="button" data-wnview="radio"
                     title="One group per radio, virtual APs beneath it">Radio</button>
@@ -64,7 +64,7 @@
                  view to add the sort indicators and click handlers. The static
                  contents are the pre-render fallback and must match the Radio
                  view's column list. -->
-            <thead><tr id="wnThead"><th>SSID</th><th>Interface</th><th>Band</th><th>Security</th><th>VLAN</th><th>Clients</th><th>State</th></tr></thead>
+            <thead><tr id="wnThead"><th>SSID</th><th><!--es:Interfaz-->Interface</th><th>Band</th><th><!--es:Seguridad-->Security</th><th>VLAN</th><th>Clients</th><th><!--es:Estado-->State</th></tr></thead>
             <tbody id="wnTable" data-res-rows="wifiNet"></tbody>
           </table>
         </div>
@@ -75,16 +75,16 @@
          separate menu, so the profile is a first-class row rather than a field. -->
     <div class="card" id="wnSecCard" style="margin-top:.85rem;display:none">
       <div class="card-header d-flex align-items-center flex-wrap gap-2">
-        <h3 class="card-title mb-0">Security Profiles</h3>
+        <h3 class="card-title mb-0"><!--es:Perfiles%20de%20seguridad-->Security Profiles</h3>
         <span class="card-badge" id="wnSecBadge">0</span>
-        <span class="muted-note">Legacy wireless keeps the passphrase here, not on the interface.</span>
+        <span class="muted-note"><!--es:Legacy%20inal%C3%A1mbrico%20mantiene%20la%20contrase%C3%B1a%20aqu%C3%AD%2C%20no%20en%20la%20interfaz.-->Legacy wireless keeps the passphrase here, not on the interface.</span>
         <div class="hdr-actions" id="wnSecActions"><span data-res-add="wlSecProfile"></span></div>
       </div>
       <div class="card-body p-0">
         <div class="data-scroll">
           <table class="table table-vcenter mb-0">
             <colgroup><col style="width:30%"><col style="width:25%"><col style="width:45%"></colgroup>
-            <thead><tr><th>Name</th><th>Mode</th><th>Authentication</th></tr></thead>
+            <thead><tr><th><!--es:Nombre-->Name</th><th><!--es:Modo-->Mode</th><th><!--es:Autenticaci%C3%B3n-->Authentication</th></tr></thead>
             <tbody id="wnSecTable" data-res-rows="wlSecProfile"></tbody>
           </table>
         </div>

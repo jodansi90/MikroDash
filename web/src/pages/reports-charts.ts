@@ -19,6 +19,7 @@
 // smooth away the spikes the chart exists to show, and the peak datasets below
 // exist precisely because averaging already happened server-side.
 
+import { uiText as pilotText } from '../language';
 import { el, fmtMbps, fmtDataMB } from '../dom';
 import { chartLabel } from './reports';
 import type { PingRow } from './reports-ping';
@@ -124,7 +125,7 @@ export function renderPingChart(rows: PingRow[]): void {
           borderWidth: 1.5, pointRadius: 0, tension: 0.2, fill: true, spanGaps: true, yAxisID: 'yR',
         },
         {
-          label: 'Loss %', data: losses, borderColor: paletteColour('--accent-err', 0.8),
+          label: pilotText('Loss %', "Pérdida (%)"), data: losses, borderColor: paletteColour('--accent-err', 0.8),
           backgroundColor: 'transparent', borderWidth: 1.5, pointRadius: 0, tension: 0.2,
           fill: false, yAxisID: 'yL',
         },
@@ -241,13 +242,13 @@ export function renderTrafficChart(
   const first = sub[0];
   if (agg && sub.length && first && first.rx_max_mbps != null) {
     sets.push({
-      label: 'Peak RX in bucket',
+      label: pilotText('Peak RX in bucket', "Pico de recepción en el intervalo"),
       data: sub.map((r) => +(+(r.rx_max_mbps as number)).toFixed(3)),
       borderColor: rx(0.35), borderDash: [3, 3], borderWidth: 1,
       pointRadius: 0, tension: 0.2, fill: false,
     });
     sets.push({
-      label: 'Peak TX in bucket',
+      label: pilotText('Peak TX in bucket', "Pico de transmisión en el intervalo"),
       data: sub.map((r) => +(+(r.tx_max_mbps as number)).toFixed(3)),
       borderColor: tx(0.35), borderDash: [3, 3], borderWidth: 1,
       pointRadius: 0, tension: 0.2, fill: false,
@@ -256,7 +257,7 @@ export function renderTrafficChart(
 
   if (showCapacity() && s.capacityDownMbps && labels.length) {
     sets.push({
-      label: 'Capacity RX (' + s.capacityDownMbps + ' Mbps)',
+      label: pilotText('Capacity RX (', "Capacidad de descarga (") + s.capacityDownMbps + ' Mbps)',
       data: labels.map(() => s.capacityDownMbps),
       borderColor: muted(0.55), borderDash: [6, 4], borderWidth: 1,
       pointRadius: 0, fill: false,
@@ -265,7 +266,7 @@ export function renderTrafficChart(
     // on a symmetric link just thicken one of them.
     if (s.capacityUpMbps && s.capacityUpMbps !== s.capacityDownMbps) {
       sets.push({
-        label: 'Capacity TX (' + s.capacityUpMbps + ' Mbps)',
+        label: pilotText('Capacity TX (', "Capacidad de subida (") + s.capacityUpMbps + ' Mbps)',
         data: labels.map(() => s.capacityUpMbps),
         borderColor: muted(0.35), borderDash: [2, 4], borderWidth: 1,
         pointRadius: 0, fill: false,
@@ -336,12 +337,12 @@ export function renderBandwidthChart(
 
   const sets: Record<string, unknown>[] = [
     {
-      label: 'Download', data: sub.map((r) => +(+r.rx_mb).toFixed(3)),
+      label: pilotText('Download', "Descarga"), data: sub.map((r) => +(+r.rx_mb).toFixed(3)),
       borderColor: rx(0.85), backgroundColor: rx(0.07),
       borderWidth: 1.5, pointRadius: 0, tension: 0.2, fill: true,
     },
     {
-      label: 'Upload', data: sub.map((r) => +(+r.tx_mb).toFixed(3)),
+      label: pilotText('Upload', "Subida"), data: sub.map((r) => +(+r.tx_mb).toFixed(3)),
       borderColor: tx(0.8), backgroundColor: tx(0.06),
       borderWidth: 1.5, pointRadius: 0, tension: 0.2, fill: true,
     },
@@ -350,13 +351,13 @@ export function renderBandwidthChart(
   const first = sub[0];
   if (agg && sub.length && first && first.rx_max_mb != null) {
     sets.push({
-      label: 'Busiest ' + peakNoun(resolution).toLowerCase() + ' ↓',
+      label: pilotText('Busiest ', "Mayor tráfico por ") + peakNoun(resolution).toLowerCase() + ' ↓',
       data: sub.map((r) => +(+(r.rx_max_mb as number)).toFixed(3)),
       borderColor: rx(0.35), borderDash: [3, 3], borderWidth: 1,
       pointRadius: 0, tension: 0.2, fill: false,
     });
     sets.push({
-      label: 'Busiest ' + peakNoun(resolution).toLowerCase() + ' ↑',
+      label: pilotText('Busiest ', "Mayor tráfico por ") + peakNoun(resolution).toLowerCase() + ' ↑',
       data: sub.map((r) => +(+(r.tx_max_mb as number)).toFixed(3)),
       borderColor: tx(0.35), borderDash: [3, 3], borderWidth: 1,
       pointRadius: 0, tension: 0.2, fill: false,

@@ -6,6 +6,7 @@
 // re-render, with no second data path to keep in step and no request behind a
 // tab.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, resRow, debounce, renderSortHeader, sortMul, fmtMbps, pill,
          type SortCol, type SortState } from '../dom';
 import type { Socket } from '../socket';
@@ -13,9 +14,9 @@ import { mountAdds, mountRows } from '../resource';
 import type { Bridge, BridgesPayload } from '../gen/payloads';
 
 const COLS_B: SortCol[] = [
-  { key: 'name', label: 'Bridge' },
+  { key: 'name', label: pilotText('Bridge', "Puente") },
   { key: 'proto', label: 'Protocol' },
-  { key: 'vlan', label: 'VLAN Filter' },
+  { key: 'vlan', label: pilotText('VLAN Filter', "Filtro VLAN") },
   { key: 'igmp', label: 'IGMP' },
   { key: 'mac', label: 'MAC' },
   { key: 'mtu', label: 'MTU' },
@@ -23,20 +24,20 @@ const COLS_B: SortCol[] = [
   { key: 'rate', label: 'RX / TX' },
 ];
 const COLS_P: SortCol[] = [
-  { key: 'interface', label: 'Interface' },
-  { key: 'bridge', label: 'Bridge' },
+  { key: 'interface', label: pilotText('Interface', "Interfaz") },
+  { key: 'bridge', label: pilotText('Bridge', "Puente") },
   { key: 'pvid', label: 'PVID' },
   { key: 'role', label: 'STP Role' },
   { key: 'edge', label: 'Edge' },
   { key: 'horizon', label: 'Horizon' },
-  { key: 'state', label: 'State' },
+  { key: 'state', label: pilotText('State', "Estado") },
 ];
 const COLS_H: SortCol[] = [
-  { key: 'mac', label: 'MAC Address' },
-  { key: 'port', label: 'On Interface' },
-  { key: 'bridge', label: 'Bridge' },
+  { key: 'mac', label: pilotText('MAC Address', "Dirección MAC") },
+  { key: 'port', label: pilotText('On Interface', "Interfaz") },
+  { key: 'bridge', label: pilotText('Bridge', "Puente") },
   { key: 'vid', label: 'VLAN' },
-  { key: 'type', label: 'Type' },
+  { key: 'type', label: pilotText('Type', "Tipo") },
 ];
 
 function onOff(v: boolean, label: string): string {
@@ -106,7 +107,7 @@ export function initBridgesPage(socket: Socket, isVisible: (page: string) => boo
       '<td>' + b.portCount + '</td>' +
       '<td>' + rate(b) + '</td>' +
       '</tr>').join('') : '<tr><td colspan="8" class="empty-state">' +
-      (data.available ? 'No bridges configured on this router.' : 'This router has no bridge menu.') +
+      (data.available ? pilotText('No bridges configured on this router.', "Este router no tiene puentes configurados.") : pilotText('This router has no bridge menu.', "El menú de puentes no está disponible en este router.")) +
       '</td></tr>';
 
     // ── Ports ──
@@ -158,7 +159,7 @@ export function initBridgesPage(socket: Socket, isVisible: (page: string) => boo
     const note = el('bridgesHostNote');
     if (note) {
       note.textContent = !data.hostsAvailable
-        ? 'the RouterOS user cannot read the host table'
+        ? pilotText('the RouterOS user cannot read the host table', "el usuario de RouterOS no puede leer la tabla de host")
         : (data.hostTotal > (data.hostCap || 0)
           ? 'showing ' + data.hostCap + ' of ' + data.hostTotal
           : '');
@@ -178,7 +179,7 @@ export function initBridgesPage(socket: Socket, isVisible: (page: string) => boo
           '<td>' + type + '</td>' +
           '</tr>';
       }).join('') : '<tr><td colspan="5" class="empty-state">' +
-        (hq ? 'No hosts match that search.' : 'No learned hosts.') + '</td></tr>';
+        (hq ? pilotText('No hosts match that search.', "Ningún equipo coincide con la búsqueda.") : 'No learned hosts.') + '</td></tr>';
     }
   }
 

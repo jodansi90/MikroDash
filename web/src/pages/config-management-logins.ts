@@ -23,6 +23,7 @@
  * value there changes the password on EVERY linked device, all or nothing.
  */
 
+import { uiText as pilotText } from '../language';
 import { el, esc } from '../dom';
 import { confirmAction } from '../confirm';
 import { mountPicker, type Picker } from '../device-picker';
@@ -62,7 +63,7 @@ export function opStatus(op: LoginOp | null, devices = 0): string {
   const failed = vals.filter((r) => r.state === 'failed').length;
   if (op.running) {
     const done = vals.filter((r) => r.state === 'done' || r.state === 'failed').length;
-    const what = op.kind === 'password' ? 'Changing password' : 'Linking';
+    const what = op.kind === 'password' ? pilotText('Changing password', "Cambiando contraseña") : 'Linking';
     return `<span class="pill pill-rx">${what} ${done}/${vals.length}</span>`;
   }
   // SHORT, in the table's own state words; the sentence is the tooltip. The
@@ -109,9 +110,9 @@ export function linkTargets(picked: readonly string[], devices: readonly Pick<De
 
 /** Checks the form before anything is sent. "" when it is fine. */
 export function formError(pass: string, pass2: string, creating: boolean): string {
-  if (creating && !pass) return 'A password is required.';
-  if (pass && pass.length < 12) return 'The password needs at least 12 characters.';
-  if (pass !== pass2) return 'The two passwords differ.';
+  if (creating && !pass) return pilotText('A password is required.', "Introduce una contraseña.");
+  if (pass && pass.length < 12) return pilotText('The password needs at least 12 characters.', "La contraseña debe tener al menos 12 caracteres.");
+  if (pass !== pass2) return pilotText('The two passwords differ.', "Las contraseñas no coinciden.");
   return '';
 }
 
@@ -184,14 +185,14 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
     set('lpPass', '');
     set('lpPass2', '');
     const lbl = el('lpPassLabel');
-    if (lbl) lbl.textContent = p ? 'New password' : 'Password';
+    if (lbl) lbl.textContent = p ? pilotText('New password', "Nueva contraseña") : pilotText('Password', "Contraseña");
     const note = el('lpPassNote');
     if (note) {
       note.textContent = p && p.devices.length
         ? `A new password is changed on all ${p.devices.length} linked device(s) at once, or on none: if any `
-          + 'device is offline or refuses it, nothing changes.'
-        : 'At least 12 characters. It signs in to every linked device with every permission, so treat it '
-          + "like the devices' admin password.";
+          + pilotText('device is offline or refuses it, nothing changes.', "El dispositivo está fuera de línea o lo rechaza, nada cambia.")
+        : pilotText('At least 12 characters. It signs in to every linked device with every permission, so treat it ', "Al menos 12 caracteres. Se firma a cada dispositivo conectado con cada permiso, así que tratarlo ")
+          + pilotText("like the devices' admin password.", "como la contraseña de administración de los dispositivos.");
     }
     open('lpModal', true);
   }
@@ -210,7 +211,7 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
       open('lpModal', false);
       await load();
     } catch (e) {
-      showErr('lpError', e instanceof Error ? e.message : 'The password could not be saved');
+      showErr('lpError', e instanceof Error ? e.message : pilotText('The password could not be saved', "No se pudo guardar la contraseña"));
     }
   }
 
@@ -239,10 +240,10 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
           const kind = r.state === 'failed' ? 'bad' : r.state === 'done' ? 'ok' : 'wait';
           return { kind, text: r.state, title: r.message };
         }
-        if (d && d.loginProfileId) return { kind: 'wait', text: 'other login', title: 'Signs in with another login; linking moves it' };
+        if (d && d.loginProfileId) return { kind: 'wait', text: pilotText('other login', "Otro perfil de acceso"), title: pilotText('Signs in with another login; linking moves it', "Usa otro perfil de acceso. Si lo vinculas, cambiará a este perfil.") };
         return undefined;
       },
-      placeholder: 'Search devices or sites',
+      placeholder: pilotText('Search devices or sites', "Buscar dispositivos o sitios"),
       emptyText: 'No devices sign in with this login yet. Search to add some.',
       onChange: drawDevices,
     });
@@ -252,7 +253,7 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
   function drawDevices(): void {
     const p = list.find((x) => x.id === devFor);
     const t = el('lpDevTitle');
-    if (t) t.textContent = 'Devices signing in with the MikroDash login';
+    if (t) t.textContent = pilotText('Devices signing in with the MikroDash login', "Dispositivos que usan la cuenta de MikroDash");
     const n = linkTargets(picker?.get().items ?? [], devices, devFor).length;
     const btn = el<HTMLButtonElement>('lpDevApply');
     const running = !!(p && p.op && p.op.running);
@@ -291,7 +292,7 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
       picker?.set({ items: [], sites: [] });
       await load();
     } catch (e) {
-      showErr('lpDevError', e instanceof Error ? e.message : 'Linking could not start');
+      showErr('lpDevError', e instanceof Error ? e.message : pilotText('Linking could not start', "No se pudo iniciar la vinculación"));
     }
   }
 
@@ -315,7 +316,7 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
       open('lpOwnModal', false);
       await load();
     } catch (e) {
-      showErr('lpOwnError', e instanceof Error ? e.message : 'The device could not be switched');
+      showErr('lpOwnError', e instanceof Error ? e.message : pilotText('The device could not be switched', "No se pudo cambiar el perfil de acceso del dispositivo"));
     }
   }
 

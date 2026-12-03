@@ -8,6 +8,7 @@
 //
 // Rx is var(--accent-rx) and Tx var(--accent-tx), as everywhere.
 
+import { uiText as pilotText } from '../language';
 import { esc, fmtBps, pill } from '../dom';
 import { portSvg, sfpSvg } from './port-svg';
 import type { Live, SwitchPortLive } from '../gen/payloads';
@@ -55,7 +56,7 @@ export function switchSummaryHtml(live: Live | null): string {
 function statusPill(p: SwitchPortLive): string {
   if (!p.enabled) return pill('Disabled', 'muted');
   if (!p.up) return pill('Down', 'err');
-  return pill('Up' + (p.speed ? ' ' + p.speed : '') + (p.fullDuplex ? '' : ' half'), 'ok');
+  return pill('Up' + (p.speed ? ' ' + p.speed : '') + (p.fullDuplex ? '' : pilotText(' half', " semidúplex")), 'ok');
 }
 
 function poeCell(p: SwitchPortLive): string {
@@ -81,7 +82,7 @@ export function switchPortsHtml(live: Live | null): string {
   const head = '<div class="dvm-sec-head"><h3>Ports list</h3>'
     + (ports.length ? pill(up + ' of ' + ports.length + ' up', 'muted') : '') + '</div>';
   if (!live || !sw) return head + '<div class="dvm-skel" style="height:64px"></div>';
-  if (!ports.length) return head + '<div class="dvm-none">' + (live.connected ? 'No ports reported.' : 'Offline: no port reading.') + '</div>';
+  if (!ports.length) return head + '<div class="dvm-none">' + (live.connected ? pilotText('No ports reported.', "El dispositivo no informó puertos.") : pilotText('Offline: no port reading.', "Sin conexión. No hay datos de puertos.")) + '</div>';
   const rate = (v: number | null, cls: string) => v == null
     ? '<span class="text-muted">-</span>'
     : '<span style="color:var(' + cls + ')">' + esc(fmtBps(v)) + '</span>';
@@ -149,7 +150,7 @@ export function switchFaceplateHtml(live: Live | null): string {
   const head = '<div class="dvm-sec-head"><h3>Ports</h3>'
     + (ports.length ? pill(up + ' of ' + ports.length + ' up', 'muted') : '') + '</div>';
   if (!live || !sw) return head + '<div class="dvm-skel" style="height:64px"></div>';
-  if (!ports.length) return head + '<div class="dvm-none">' + (live.connected ? 'No ports reported.' : 'Offline: no port reading.') + '</div>';
+  if (!ports.length) return head + '<div class="dvm-none">' + (live.connected ? pilotText('No ports reported.', "El dispositivo no informó puertos.") : pilotText('Offline: no port reading.', "Sin conexión. No hay datos de puertos.")) + '</div>';
   const groups = switchFaceplate(ports);
   const total = groups.reduce((n, g) => n + Math.max(...g.rows.map((r) => r.length)), 0);
   const sz = total <= 12 ? 40 : total <= 18 ? 34 : 28;

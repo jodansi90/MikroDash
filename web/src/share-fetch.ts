@@ -12,10 +12,11 @@
 //   ask the moment it is shown, a moment before the server has moved the
 //   socket to it.
 
+import { uiText as pilotText } from './language';
 type Fetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 function refused(): Promise<Response> {
-  return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'not available in a shared view' }),
+  return Promise.resolve(new Response(JSON.stringify({ ok: false, error: pilotText('not available in a shared view', "No disponible en la vista compartida") }),
     { status: 403, headers: { 'Content-Type': 'application/json' } }));
 }
 

@@ -21,6 +21,7 @@
 // capsman can override a value on one interface and cannot edit the shared
 // profile every CAP follows.
 
+import { uiText as pilotText } from '../language';
 import { esc, el, resRow, debounce, renderSortHeader, sortMul, pill, bandTone,
   type SortCol, type SortState } from '../dom';
 import type { Socket } from '../socket';
@@ -33,10 +34,10 @@ import { initCapVersions } from './caps-versions';
 const COLS: SortCol[] = [
   { key: 'identity', label: 'Identity' },
   { key: 'board', label: 'Board' },
-  { key: 'version', label: 'Version' },
+  { key: 'version', label: pilotText('Version', "Versión") },
   { key: 'serial', label: 'Serial' },
-  { key: 'state', label: 'State' },
-  { key: 'connected', label: 'Connected' },
+  { key: 'state', label: pilotText('State', "Estado") },
+  { key: 'connected', label: pilotText('Connected', "Conectado") },
   { key: 'radios', label: 'Radios' },
   { key: 'clients', label: 'Clients' },
 ];
@@ -167,11 +168,11 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
       // ToDo #20; the fix landed live on 2026-08-25 and is adopted here, in the
       // same order.
       const msg = !st.available
-        ? 'This router has neither CAPsMAN menu - no manager and no CAP mode here.'
+        ? pilotText('This router has neither CAPsMAN menu - no manager and no CAP mode here.', "Este router no dispone de los menús de administrador de CAPsMAN ni de modo CAP.")
         : (st.role === 'cap'
-          ? 'This router is a CAP, not a manager - it has no CAPs of its own.'
-          : (q ? 'No CAPs match that search.'
-            : 'No CAPs are connected to this manager.'));
+          ? pilotText('This router is a CAP, not a manager - it has no CAPs of its own.', "Este router está en modo CAP y no administra otros CAP.")
+          : (q ? pilotText('No CAPs match that search.', "Ningún CAP coincide con la búsqueda.")
+            : pilotText('No CAPs are connected to this manager.', "No hay CAP conectados a este administrador.")));
       tbody.innerHTML = '<tr><td colspan="8" class="empty-state">' + msg + '</td></tr>';
     } else {
       tbody.innerHTML = rows.map((c) => {
@@ -364,7 +365,7 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
 
     if (!rows.length) {
       tbody.innerHTML = '<tr><td colspan="' + String(COLSPAN[t] || 0) + '" class="empty-state">' +
-        (data ? 'Nothing configured here yet.' : 'Waiting for CAPsMAN data&hellip;') + '</td></tr>';
+        (data ? pilotText('Nothing configured here yet.', "Aún no hay configuración.") : 'Waiting for CAPsMAN data&hellip;') + '</td></tr>';
       return;
     }
 
@@ -395,9 +396,9 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
     // rather than showing five empty tables that look like a failure.
     if (note) {
       note.textContent = (data && data.role === 'cap')
-        ? 'This router is a CAP - these are set on its manager.'
+        ? pilotText('This router is a CAP - these are set on its manager.', "Este router es un CAP - estos se establecen en su manager.")
         : (data && data.legacyManager
-          ? 'Rows marked v1 belong to the legacy /caps-man tree and are read-only here.'
+          ? pilotText('Rows marked v1 belong to the legacy /caps-man tree and are read-only here.', "Las filas marcadas v1 pertenecen al árbol hereditario /caps-man y son sólo leídas aquí.")
           : '');
     }
   }

@@ -16,6 +16,7 @@
 // with write on Containers); without it the cards show what is installed and
 // how to open it, and no buttons.
 
+import { uiText as pilotText } from '../language';
 import { copyText, el, esc } from '../dom';
 import type { Socket } from '../socket';
 import type { AppsPayload } from '../gen/payloads';
@@ -73,8 +74,8 @@ export function initContainersApps(socket: Socket): void {
       return '<div class="apps-hero-card"><div class="apps-hero-text"><h4>App store</h4>' +
         '<p>One click installs an app: RouterOS pulls its images and sets up its network and firewall. ' +
         'Apps are stored on <b>' + esc(s.disk) + '</b>' + (s.lanBridge ? ', joined to <b>' + esc(s.lanBridge) + '</b>' : '') +
-        '. ' + (s.httpsLinks ? 'Each app gets an HTTPS link through IP Cloud.'
-          : 'Apps get plain HTTP links: HTTPS links need IP Cloud (IP › Cloud) to give this router a DNS name.') +
+        '. ' + (s.httpsLinks ? pilotText('Each app gets an HTTPS link through IP Cloud.', "Cada aplicación recibe un enlace HTTPS mediante IP Cloud.")
+          : pilotText('Apps get plain HTTP links: HTTPS links need IP Cloud (IP › Cloud) to give this router a DNS name.', "Las aplicaciones reciben enlaces HTTP. Para usar HTTPS, IP Cloud (IP › Cloud) debe asignarle un nombre DNS a este router.")) +
         '</p></div>' + stats + '</div>';
     }
     // NOT SET UP: the disk (and bridge) apps live on.
@@ -86,8 +87,8 @@ export function initContainersApps(socket: Socket): void {
       : !s.disks.length
         ? '<p>Apps need a formatted, mounted disk (ext4 or btrfs). Add one under System › Disks, then come back.</p>'
         : '<div class="apps-setup-form ff-inline">' +
-          fieldHtml({ id: 'appsDisk', label: 'Store apps on' }, '<select class="sform-input" id="appsDisk">' + disks + '</select>') +
-          fieldHtml({ id: 'appsBridge', label: 'LAN bridge' }, '<select class="sform-input" id="appsBridge">' + bridges + '</select>') +
+          fieldHtml({ id: 'appsDisk', label: pilotText('Store apps on', "Disco para las aplicaciones") }, '<select class="sform-input" id="appsDisk">' + disks + '</select>') +
+          fieldHtml({ id: 'appsBridge', label: pilotText('LAN bridge', "Puente de la LAN") }, '<select class="sform-input" id="appsBridge">' + bridges + '</select>') +
           '<button type="button" class="sbtn sbtn-primary" data-apps-setup>Set up apps</button></div>';
     return '<div class="apps-hero-card is-setup"><div class="apps-hero-text"><h4>Set up the app store</h4>' +
       '<p>Choose where apps are stored. RouterOS then handles each app’s containers, network and firewall.</p>' +
@@ -170,7 +171,7 @@ export function initContainersApps(socket: Socket): void {
   }
 
   function act(name: string, verb: string, confirm = ''): void {
-    pending[name] = { verb, status: verb === 'install' ? 'Starting install…' : '', error: '' };
+    pending[name] = { verb, status: verb === 'install' ? pilotText('Starting install…', "Iniciando la instalación…") : '', error: '' };
     draw();
     socket.emit('apps:do', { name, verb, confirm });
   }

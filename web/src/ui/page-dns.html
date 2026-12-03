@@ -2,33 +2,33 @@
     <div class="container-fluid px-0" style="width:100%">
 
       <div class="wl-summary-row wl-summary-row-4">
-        <div class="wl-summary-card"><div class="wl-summary-title">Cache Used</div><div class="fa-stat-val" id="dnsSumCache">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Static Entries</div><div class="fa-stat-val" id="dnsSumStatic">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title"><!--es:Cach%C3%A9%20utilizada-->Cache Used</div><div class="fa-stat-val" id="dnsSumCache">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title"><!--es:Estad%C3%ADsticas-->Static Entries</div><div class="fa-stat-val" id="dnsSumStatic">-</div></div>
         <div class="wl-summary-card"><div class="wl-summary-title">Resolver</div><div class="fa-stat-val" id="dnsSumServers">-</div></div>
         <div class="wl-summary-card"><div class="wl-summary-title">Remote Requests</div><div class="fa-stat-val" id="dnsSumRemote">-</div></div>
       </div>
 
       <div class="card" id="dnsCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div class="stale-overlay"><!--es:%E2%97%8F%20Sin%20datos%20recientes-->&#9679; stale</div>
         <div class="card-header d-flex align-items-center justify-content-between gap-2">
           <h3 class="card-title mb-0">Resolver</h3>
-          <div class="hdr-actions"><button class="sbtn sbtn-outline is-sm" type="button" id="dnsSettingsEdit">Edit</button></div>
+          <div class="hdr-actions"><button class="sbtn sbtn-outline is-sm" type="button" id="dnsSettingsEdit"><!--es:Editar-->Edit</button></div>
         </div>
         <div class="card-body">
-          <div id="dnsSettingsBody" class="kv-grid"><span class="empty-state">Waiting for DNS data&hellip;</span></div>
+          <div id="dnsSettingsBody" class="kv-grid"><span class="empty-state"><!--es:Esperando%20datos%20del%20DNS%E2%80%A6-->Waiting for DNS data&hellip;</span></div>
         </div>
       </div>
 
       <div class="card" id="dnsStaticCard" style="margin-top:.85rem">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Static Entries</h3>
+            <h3 class="card-title mb-0"><!--es:Estad%C3%ADsticas-->Static Entries</h3>
             <span id="dnsStaticBadge" class="card-badge">0</span>
             <!-- One router, or the same records read across several. The second
                  is a question no collector can answer: a collector belongs to a
                  session and a session belongs to one router. -->
-            <span class="topo-tools" role="group" aria-label="Scope">
-              <button class="chip is-on" id="dnsScopeOne" type="button">This router</button>
+            <span class="topo-tools" role="group" aria-label="Scope" data-es-aria-label="Ámbito">
+              <button class="chip is-on" id="dnsScopeOne" type="button"><!--es:Este%20router-->This router</button>
               <button class="chip" id="dnsScopeFleet" type="button"
                       title="Compare these records across several routers">Fleet</button>
             </span>
@@ -36,7 +36,7 @@
           <div class="hdr-actions">
             <input id="dnsStaticSearch" class="sform-input sform-sm"
                    placeholder="Search name, value, list or comment&hellip;" style="flex:0 1 260px;width:260px"/>
-            <span class="topo-tools" id="dnsExportTools" style="display:none" role="group" aria-label="Export">
+            <span class="topo-tools" id="dnsExportTools" style="display:none" role="group" aria-label="Export" data-es-aria-label="Exportación">
               <button class="sbtn sbtn-outline is-sm" id="dnsExportRsc" type="button"
                       title="The selected entries, or every entry shown, as a RouterOS script">Export .rsc</button>
               <button class="sbtn sbtn-outline is-sm" id="dnsExportCsv" type="button"
@@ -48,19 +48,19 @@
         <!-- Bulk edit (Settings -> Features): one job for every ticked row. -->
         <div class="dns-bulk-bar" id="dnsBulkBar" style="display:none">
           <span class="muted-note" id="dnsBulkCount">0 selected</span>
-          <select class="sform-input sform-sm" id="dnsBulkField" style="width:190px;flex:0 0 auto" aria-label="Property to change">
-            <option value="addressList">Address list</option>
-            <option value="forwardTo">Forward to (FWD only)</option>
-            <option value="matchSubdomain">Match subdomains (yes/no)</option>
+          <select class="sform-input sform-sm" id="dnsBulkField" style="width:190px;flex:0 0 auto" aria-label="Property to change" data-es-aria-label="Propiedad para cambiar">
+            <option value="addressList"><!--es:Lista%20de%20direcciones-->Address list</option>
+            <option value="forwardTo"><!--es:Reenviar%20a%20%28solo%20FWD%29-->Forward to (FWD only)</option>
+            <option value="matchSubdomain"><!--es:Subdominios%20de%20partido%20%28s%C3%AD%2Fno%29-->Match subdomains (yes/no)</option>
             <option value="ttl">TTL (not FWD)</option>
             <option value="comment">Comment</option>
           </select>
-          <input class="sform-input sform-sm" id="dnsBulkValue" placeholder="empty clears it" style="width:180px;flex:0 0 auto" aria-label="New value">
-          <button class="sbtn sbtn-outline is-sm" id="dnsBulkApply" type="button">Apply</button>
-          <button class="sbtn sbtn-outline is-sm" id="dnsBulkEnable" type="button">Enable</button>
+          <input class="sform-input sform-sm" id="dnsBulkValue" placeholder="empty clears it" style="width:180px;flex:0 0 auto" aria-label="New value" data-es-placeholder="Deja el campo vacío para borrar el valor" data-es-aria-label="Nuevo valor">
+          <button class="sbtn sbtn-outline is-sm" id="dnsBulkApply" type="button"><!--es:Aplicar-->Apply</button>
+          <button class="sbtn sbtn-outline is-sm" id="dnsBulkEnable" type="button"><!--es:Habilitar-->Enable</button>
           <button class="sbtn sbtn-outline is-sm" id="dnsBulkDisable" type="button">Disable</button>
-          <button class="sbtn sbtn-danger is-sm" id="dnsBulkRemove" type="button">Remove</button>
-          <button class="sbtn sbtn-outline is-sm" id="dnsBulkClear" type="button">Clear selection</button>
+          <button class="sbtn sbtn-danger is-sm" id="dnsBulkRemove" type="button"><!--es:Quitar-->Remove</button>
+          <button class="sbtn sbtn-outline is-sm" id="dnsBulkClear" type="button"><!--es:Selecci%C3%B3n%20clara-->Clear selection</button>
           <span class="muted-note" id="dnsBulkNote"></span>
         </div>
         <div class="card-body p-0">
@@ -69,7 +69,7 @@
               <colgroup id="dnsStaticCols"><col style="width:28%"><col style="width:20%"><col style="width:8%"><col style="width:14%"><col style="width:8%"><col style="width:22%"></colgroup>
               <thead><tr id="dnsStaticThead"></tr></thead>
               <tbody id="dnsStaticTable" data-res-rows="dnsStatic">
-                <tr><td colspan="6" class="empty-state">Waiting for static entries&hellip;</td></tr>
+                <tr><td colspan="6" class="empty-state"><!--es:Esperando%20entradas%20est%C3%A1ticas%E2%80%A6-->Waiting for static entries&hellip;</td></tr>
               </tbody>
             </table>
           </div>
@@ -82,7 +82,7 @@
       <div class="card" id="dnsFleetCard" style="margin-top:.85rem;display:none">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Across the fleet</h3>
+            <h3 class="card-title mb-0"><!--es:A%20trav%C3%A9s%20de%20la%20flota-->Across the fleet</h3>
             <span id="dnsFleetBadge" class="card-badge">0</span>
           </div>
           <div class="hdr-actions">
@@ -93,7 +93,7 @@
                     title="Read every selected router again">Reload</button>
             <button class="sbtn sbtn-outline is-sm" id="dnsFleetSyncAll" type="button"
                     title="Copy every record to every router that is missing it">Sync all missing</button>
-            <span class="topo-tools" id="dnsFleetSyncTools" style="display:none" role="group" aria-label="Sync to a reference">
+            <span class="topo-tools" id="dnsFleetSyncTools" style="display:none" role="group" aria-label="Sync to a reference" data-es-aria-label="Sincronización a una referencia">
               <select class="sform-input sform-sm" id="dnsFleetRef" style="width:160px;flex:0 0 auto" aria-label="Reference router"
                       title="The router the others are made to match"></select>
               <button class="chip" id="dnsFleetRemoveExtra" type="button" aria-pressed="false"
@@ -109,7 +109,7 @@
             <table class="table table-vcenter mb-0" style="width:100%;min-width:720px">
               <thead><tr id="dnsFleetThead"></tr></thead>
               <tbody id="dnsFleetTable">
-                <tr><td class="empty-state">Pick the routers to compare.</td></tr>
+                <tr><td class="empty-state"><!--es:Elige%20los%20routers%20para%20comparar.-->Pick the routers to compare.</td></tr>
               </tbody>
             </table>
           </div>
@@ -130,7 +130,7 @@
             <table class="table table-vcenter mb-0" style="width:100%;min-width:720px">
               <thead><tr id="dnsFwdThead"></tr></thead>
               <tbody id="dnsFwdTable" data-res-rows="dnsForwarder">
-                <tr><td colspan="5" class="empty-state">No forwarders.</td></tr>
+                <tr><td colspan="5" class="empty-state"><!--es:Sin%20reenv%C3%ADos.-->No forwarders.</td></tr>
               </tbody>
             </table>
           </div>
@@ -150,7 +150,7 @@
             <table class="table table-vcenter mb-0" style="width:100%;min-width:720px">
               <thead><tr id="dnsAdlistThead"></tr></thead>
               <tbody id="dnsAdlistTable" data-res-rows="dnsAdlist">
-                <tr><td colspan="5" class="empty-state">No adlists.</td></tr>
+                <tr><td colspan="5" class="empty-state"><!--es:No%20hay%20adlistas.-->No adlists.</td></tr>
               </tbody>
             </table>
           </div>
@@ -162,12 +162,12 @@
       <div class="card" id="dnsListsCard" style="margin-top:.85rem;display:none">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Domain lists</h3>
+            <h3 class="card-title mb-0"><!--es:Listas%20de%20dominio-->Domain lists</h3>
             <span id="dnsListsBadge" class="card-badge active-blue">0</span>
           </div>
           <div class="hdr-actions">
             <span class="muted-note" id="dnsListsNote"></span>
-            <button class="sbtn sbtn-outline is-sm" id="dnsListAdd" type="button" title="Define a new list">+ List</button>
+            <button class="sbtn sbtn-outline is-sm" id="dnsListAdd" type="button" title="Define a new list" data-es-title="Define una nueva lista"><!--es:%2B%20Lista-->+ List</button>
           </div>
         </div>
         <div class="card-body" id="dnsListForm" style="display:none"></div>
@@ -176,7 +176,7 @@
             <table class="table table-vcenter mb-0" style="width:100%;min-width:860px">
               <thead><tr id="dnsListsThead"></tr></thead>
               <tbody id="dnsListsTable">
-                <tr><td colspan="8" class="empty-state">No domain lists.</td></tr>
+                <tr><td colspan="8" class="empty-state"><!--es:No%20hay%20listas%20de%20dominios.-->No domain lists.</td></tr>
               </tbody>
             </table>
           </div>
@@ -186,7 +186,7 @@
       <!-- Settings -> Features: read only when asked (internal/server/dnstools_api.go). -->
       <div class="card" id="dnsTraceCard" style="margin-top:.85rem;display:none">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <h3 class="card-title mb-0">Domain route trace</h3>
+          <h3 class="card-title mb-0"><!--es:Traza%20de%20ruta%20de%20dominio-->Domain route trace</h3>
           <div class="hdr-actions">
             <input id="dnsTraceName" class="sform-input sform-sm" placeholder="www.example.com"
                    style="flex:0 1 260px;width:260px" autocomplete="off"/>
@@ -195,21 +195,21 @@
           </div>
         </div>
         <div class="card-body">
-          <div id="dnsTraceOut" class="kv-grid"><span class="empty-state">Type a domain a client opened, then Trace.</span></div>
+          <div id="dnsTraceOut" class="kv-grid"><span class="empty-state"><!--es:Escriba%20un%20dominio%20que%20un%20cliente%20abri%C3%B3%2C%20luego%20Trace.-->Type a domain a client opened, then Trace.</span></div>
         </div>
       </div>
 
       <div class="card" id="dnsCacheCard" style="margin-top:.85rem;display:none">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Cache</h3>
+            <h3 class="card-title mb-0"><!--es:Cach%C3%A9-->Cache</h3>
             <span id="dnsCacheBadge" class="card-badge active-blue">-</span>
           </div>
           <div class="hdr-actions">
             <span class="muted-note" id="dnsCacheNote"></span>
             <input id="dnsCacheSearch" class="sform-input sform-sm" placeholder="Search name or answer&hellip;"
                    style="flex:0 1 220px;width:220px"/>
-            <button class="sbtn sbtn-outline is-sm" id="dnsCacheRead" type="button" title="Read the cache now">Read</button>
+            <button class="sbtn sbtn-outline is-sm" id="dnsCacheRead" type="button" title="Read the cache now" data-es-title="Lea el caché ahora">Read</button>
           </div>
         </div>
         <div class="card-body p-0">
@@ -217,7 +217,7 @@
             <table class="table table-vcenter mb-0" style="width:100%;min-width:620px">
               <thead><tr id="dnsCacheThead"></tr></thead>
               <tbody id="dnsCacheTable">
-                <tr><td colspan="4" class="empty-state">Not read yet: press Read.</td></tr>
+                <tr><td colspan="4" class="empty-state"><!--es:Todav%C3%ADa%20no%20se%20lee%3A%20presione%20Read.-->Not read yet: press Read.</td></tr>
               </tbody>
             </table>
           </div>

@@ -46,6 +46,7 @@
 // somebody presses Load on a date range. The tab bar asks for it when the tab is
 // opened, which is the live app's behaviour.
 
+import { uiText as pilotText } from '../language';
 import { fmtTs } from '../timefmt';
 import { esc, el, fmtBytes } from '../dom';
 import { confirmAction } from '../confirm';
@@ -135,8 +136,8 @@ export function renderSchedules(): void {
     notice.style.display = state.smtpReady ? 'none' : '';
     const nt = el('rptSchedNoticeText');
     if (nt) {
-      nt.textContent = 'SMTP is not configured, so these reports cannot be sent. ' +
-        'Set a mail server under Settings → Notifications.';
+      nt.textContent = pilotText('SMTP is not configured, so these reports cannot be sent. ', "Configura SMTP para enviar estos informes. ") +
+        pilotText('Set a mail server under Settings → Notifications.', "Configura un servidor de correo en Configuración → Notificaciones.");
     }
   }
 
@@ -150,8 +151,8 @@ export function renderSchedules(): void {
     // implies the reader could add one, and saying that to somebody who cannot is
     // an invitation to hunt for a button that is not there.
     body.innerHTML = '<tr><td colspan="6" class="tbl-empty">' +
-      (state.permitted ? 'No scheduled reports for this router yet.'
-        : 'No scheduled reports for this router.') + '</td></tr>';
+      (state.permitted ? pilotText('No scheduled reports for this router yet.', "Aún no hay informes programados para este router.")
+        : pilotText('No scheduled reports for this router.', "No hay informes programados para este router.")) + '</td></tr>';
     return;
   }
 
@@ -317,7 +318,7 @@ export function wireScheduleActions(): void {
       // a Node-era check (since deleted) rather than quietly diverging.
       if (!row || !router?.value) return;
       const routerId = router.value;
-      if (!(await confirmAction({ title: 'Remove the scheduled report?', message: 'This scheduled report stops being sent.',
+      if (!(await confirmAction({ title: pilotText('Remove the scheduled report?', "¿Eliminar el informe programado?"), message: pilotText('This scheduled report stops being sent.', "El informe programado dejará de enviarse."),
         subject: row.name, confirmLabel: 'Remove', danger: true }))) return;
       void fetch(API + '/' + encodeURIComponent(id) + '?routerId=' +
         encodeURIComponent(routerId), { method: 'DELETE', credentials: 'same-origin' })
@@ -455,7 +456,7 @@ function syncIfaceVisibility(): void {
 export function openSchedModal(row: ScheduleRow | null): void {
   editing = row;
   const title = el('rptSchedTitle');
-  if (title) title.textContent = row ? 'Edit scheduled report' : 'New scheduled report';
+  if (title) title.textContent = row ? pilotText('Edit scheduled report', "Editar el informe programado") : pilotText('New scheduled report', "Nuevo informe programado");
 
   const name = el<HTMLInputElement>('rs_name');
   if (name) name.value = row ? row.name : '';

@@ -15,6 +15,7 @@
 // MikroDash self-hosts its assets, so a tile is the app's initials on a gradient
 // picked from its category: the same app always looks the same.
 
+import { uiText as pilotText } from '../language';
 import { esc, fmtBytes, pill } from '../dom';
 import type { PillTone } from '../palette';
 import type { AppRow } from '../gen/payloads';
@@ -132,7 +133,7 @@ export function appCard(a: AppRow, may: boolean, pending: Pending | undefined): 
     statePill(state) + '</div></div></div>' +
     '<p class="apps-card-desc">' + esc(a.description || 'No description.') + '</p>' +
     '<div class="apps-card-meta">' +
-    (a.defaultNetwork ? pill(a.defaultNetwork === 'lan' ? 'On the LAN' : 'Behind NAT', 'muted') : '') +
+    (a.defaultNetwork ? pill(a.defaultNetwork === 'lan' ? pilotText('On the LAN', "En la LAN") : pilotText('Behind NAT', "Detrás de NAT"), 'muted') : '') +
     ps.slice(0, 3).map((p) => pill(p, 'muted')).join('') +
     (ps.length > 3 ? pill('+' + (ps.length - 3), 'muted') : '') + '</div>' +
     (state === 'installing' ? '<div class="apps-shimmer"></div>' : '') +
@@ -153,7 +154,7 @@ export function drawer(a: AppRow, may: boolean, pending: Pending | undefined): s
     '<p class="apps-drawer-desc">' + esc(a.description || '') + '</p>' +
     (page ? '<a class="apps-link" href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">Project page ↗</a>' : '') +
     '<div class="apps-kvs">' + row('State', STATE_WORD[a.state] || a.state) + row('Status', a.status) +
-    row('Network', a.defaultNetwork === 'lan' ? 'On the LAN' : a.defaultNetwork ? 'Behind NAT (internal)' : '') +
+    row('Network', a.defaultNetwork === 'lan' ? pilotText('On the LAN', "En la LAN") : a.defaultNetwork ? pilotText('Behind NAT (internal)', "Detrás de NAT (interna)") : '') +
     row('Ports', ports(a).join(', ')) + row('Default login', credentials(a)) + row('Memory', size(a.memory)) +
     row('CPU', a.cpu) + row('Image size', size(a.appSize)) + row('Data size', size(a.dataSize)) + '</div>' +
     '<div class="apps-card-actions">' + actions(a, may, pending) + '</div>';

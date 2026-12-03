@@ -27,6 +27,7 @@
  * and why the check below drives it rather than a browser.
  */
 
+import { uiText as pilotText } from '../language';
 import { el } from '../dom';
 import {
   collectSetupBody, flipPortForTls, SETUP_WATCH_FIELDS, setupTestResultText,
@@ -48,7 +49,7 @@ function setSaveReady(ready: boolean): void {
   if (!save) return;
   save.disabled = !ready;
   save.style.opacity = ready ? '' : '0.45';
-  save.title = ready ? '' : 'Run "Test Connection" successfully before saving';
+  save.title = ready ? '' : pilotText('Run "Test Connection" successfully before saving', "Pulsa «Probar conexión» y espera a que se confirme antes de continuar");
 }
 
 function showErr(msg: string): void {

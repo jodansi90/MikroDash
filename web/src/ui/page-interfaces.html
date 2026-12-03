@@ -5,7 +5,7 @@
 
         <!-- Interface Types card -->
         <div class="if-scard">
-          <div class="if-scard-title">Interface Types</div>
+          <div class="if-scard-title"><!--es:Tipos%20de%20interfaz-->Interface Types</div>
           <div class="if-type-grid" id="ifTypeGrid">
             <div class="if-type-item"><span class="if-type-label">-</span><span class="if-type-count">-</span></div>
           </div>
@@ -13,7 +13,7 @@
 
         <!-- Ports card -->
         <div class="if-scard">
-          <div class="if-scard-title">Physical Ports</div>
+          <div class="if-scard-title"><!--es:Puertos%20f%C3%ADsicos-->Physical Ports</div>
           <div class="if-ports-scroll" id="ifPortsPanel">
             <div class="empty-state" style="font-size:.72rem">Waiting&hellip;</div>
           </div>
@@ -22,18 +22,18 @@
       </div>
 
       <div class="card" id="ifStatusCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div class="stale-overlay"><!--es:%E2%97%8F%20Sin%20datos%20recientes-->&#9679; stale</div>
         <div class="card-header d-flex align-items-center gap-2">
           <h3 class="card-title">Interfaces</h3>
           <span id="ifaceCount" class="card-badge">0</span>
-          <select id="ifaceTypeFilter" class="sform-input sform-sm ms-auto" title="Filter by type" style="width:auto;min-width:120px">
-            <option value="">All Types</option>
+          <select id="ifaceTypeFilter" class="sform-input sform-sm ms-auto" title="Filter by type" style="width:auto;min-width:120px" data-es-title="Filtro por tipo">
+            <option value=""><!--es:Todos%20los%20tipos-->All Types</option>
           </select>
-          <select id="ifaceCardSize" class="sform-input sform-sm" title="View - larger cards show longer names in full; List adds counters and error columns" style="width:auto;min-width:120px">
+          <select id="ifaceCardSize" class="sform-input sform-sm" title="View - larger cards show longer names in full; List adds counters and error columns" style="width:auto;min-width:120px" data-es-title="Las tarjetas grandes muestran nombres más largos. La lista incluye contadores y errores.">
             <option value="sm">Compact</option>
-            <option value="md">Comfortable</option>
+            <option value="md"><!--es:C%C3%B3modo-->Comfortable</option>
             <option value="lg">Large</option>
-            <option value="list">List</option>
+            <option value="list"><!--es:Lista-->List</option>
           </select>
           <!-- VETH and nothing else. A VLAN belongs on the VLANs page and a
                bridge on the Bridges page; the thing this card is missing is the
@@ -45,17 +45,17 @@
           <div class="iface-list-wrap" id="ifaceListWrap" hidden>
             <table class="table iface-list">
               <thead><tr>
-                <th data-sort="name">Interface</th>
-                <th data-sort="type">Type</th>
+                <th data-sort="name"><!--es:Interfaz-->Interface</th>
+                <th data-sort="type"><!--es:Tipo-->Type</th>
                 <th data-sort="ip">IP</th>
                 <th class="ifl-num" data-sort="rxMbps">RX</th>
                 <th class="ifl-num" data-sort="txMbps">TX</th>
-                <th class="ifl-num" data-sort="rxBytes" title="Total received since the counter was last reset">Total RX</th>
-                <th class="ifl-num" data-sort="txBytes" title="Total sent since the counter was last reset">Total TX</th>
-                <th class="ifl-num" data-sort="errors" title="Link integrity faults: CRC/FCS, alignment, collisions. A rising count means a cable or duplex problem">Errors</th>
-                <th class="ifl-num" data-sort="drops" title="Packets discarded rather than corrupted: full queue, no buffer. A rising count means congestion">Drops</th>
-                <th class="ifl-num" data-sort="linkDowns" title="Times the link has gone down since the counter was last reset">Flaps</th>
-                <th data-sort="lastLinkUp" title="When the link last came up">Last Up</th>
+                <th class="ifl-num" data-sort="rxBytes" title="Total received since the counter was last reset" data-es-title="Total recibido desde el último reinicio del contador">Total RX</th>
+                <th class="ifl-num" data-sort="txBytes" title="Total sent since the counter was last reset" data-es-title="Total enviado desde el último reinicio del contador">Total TX</th>
+                <th class="ifl-num" data-sort="errors" title="Link integrity faults: CRC/FCS, alignment, collisions. A rising count means a cable or duplex problem" data-es-title="Errores de integridad de enlace: CRC/FCS, alineación, colisiones. Un recuento creciente significa un problema de cable o dúplex">Errors</th>
+                <th class="ifl-num" data-sort="drops" title="Packets discarded rather than corrupted: full queue, no buffer. A rising count means congestion" data-es-title="Paquetes descartados por falta de espacio en la cola o el búfer. Un aumento sostenido indica congestión."><!--es:Ca%C3%ADdas-->Drops</th>
+                <th class="ifl-num" data-sort="linkDowns" title="Times the link has gone down since the counter was last reset" data-es-title="Veces que cayó el enlace desde el último reinicio del contador"><!--es:Ca%C3%ADdas%20del%20enlace-->Flaps</th>
+                <th data-sort="lastLinkUp" title="When the link last came up" data-es-title="Última vez que se estableció el enlace"><!--es:%C3%9Altima%20activaci%C3%B3n-->Last Up</th>
               </tr></thead>
               <tbody id="ifaceListBody" data-res-rows="iface"></tbody>
             </table>

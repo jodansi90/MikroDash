@@ -16,6 +16,7 @@
  * often outside quotes is the separator.
  */
 
+import { uiText as pilotText } from '../language';
 import { el, esc, pill } from '../dom';
 import type { PillTone } from '../palette';
 
@@ -130,12 +131,12 @@ const headerKey = (h: string): string => h.trim().toLowerCase().replace(/[\s-]+/
 /** The CSV's rows as import rows. Blank lines are skipped; `line` is the row's place in the file. */
 export function readRows(text: string): ReadResult {
   const table = parseCsv(text);
-  if (!table.length) return { rows: [], ignored: [], error: 'The file is empty.' };
+  if (!table.length) return { rows: [], ignored: [], error: pilotText('The file is empty.', "El archivo está vacío.") };
   const header = table[0]!.map(headerKey);
   const fields = header.map((h) => HEADER_FIELDS[h]);
   if (!fields.includes('host')) {
-    return { rows: [], ignored: [], error: 'The first line must be the header, with a "host" column. '
-      + 'Download the template to start from one.' };
+    return { rows: [], ignored: [], error: pilotText('The first line must be the header, with a "host" column. ', "La primera fila debe ser el encabezado e incluir una columna \"host\". ")
+      + pilotText('Download the template to start from one.', "Descarga la plantilla como punto de partida.") };
   }
   const ignored = table[0]!.filter((h, i) => h.trim() !== '' && !fields[i]).map((h) => h.trim());
   const rows: ImportRow[] = [];
@@ -149,7 +150,7 @@ export function readRows(text: string): ReadResult {
     });
     rows.push(r);
   });
-  if (!rows.length) return { rows, ignored, error: 'The file has a header but no device rows.' };
+  if (!rows.length) return { rows, ignored, error: pilotText('The file has a header but no device rows.', "El archivo tiene encabezado y ninguna fila de dispositivos.") };
   return { rows, ignored, error: '' };
 }
 
@@ -169,8 +170,8 @@ const STATUS_PILL: Record<string, [PillTone, string]> = {
   ready: ['ok', 'Ready'],
   duplicate: ['muted', 'Duplicate'],
   error: ['err', 'Error'],
-  pending: ['muted', 'Waiting'],
-  working: ['rx', 'Working'],
+  pending: ['muted', pilotText('Waiting', "En espera")],
+  working: ['rx', pilotText('Working', "En proceso")],
   added: ['ok', 'Added'],
   warning: ['warn', 'Warning'],
   failed: ['err', 'Failed'],
@@ -227,7 +228,7 @@ async function api<T>(method: string, path: string, body?: unknown): Promise<T> 
     ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   });
   const out = (await r.json().catch(() => ({}))) as T & { error?: string };
-  if (!r.ok) throw new Error(out.error || 'The request failed (' + r.status + ')');
+  if (!r.ok) throw new Error(out.error || pilotText('The request failed (', "No se pudo completar la solicitud (") + r.status + ')');
   return out;
 }
 

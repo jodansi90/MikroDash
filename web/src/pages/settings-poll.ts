@@ -22,6 +22,7 @@
  * so BOTH sides actually execute it rather than both skipping it.
  */
 
+import { uiText as pilotText } from '../language';
 import { el, pill } from '../dom';
 import { confirmAction } from '../confirm';
 import { fieldHtml } from '../form';
@@ -152,8 +153,8 @@ export function buildSliders(data: PollData, sliders: PollSlider[] = POLL_SLIDER
       const hdr = document.createElement('div');
       hdr.className = 'poll-group-hdr';
       hdr.textContent = range === 'live'
-        ? 'Live data - 1s to 30s'
-        : 'Slow-changing data - 10s to 10m';
+        ? pilotText('Live data - 1s to 30s', "Datos en vivo (1 a 30 s)")
+        : pilotText('Slow-changing data - 10s to 10m', "Datos que cambian con menos frecuencia (10 s a 10 min)");
       wrap.appendChild(hdr);
     }
     if (cfg.streamed) {
@@ -304,7 +305,7 @@ export function initPollAndBanner(reloadSettings: () => void): void {
         .then((r) => r.json())
         .then((d) => {
           saveBtn.disabled = false;
-          saveBtn.textContent = 'Save Custom Profile';
+          saveBtn.textContent = pilotText('Save Custom Profile', "Guardar perfil personalizado");
           if (d && d.ok) {
             // The table gains a `custom` row only now, which is why
             // `applyPollProfile` marks an unknown profile active anyway.
@@ -317,7 +318,7 @@ export function initPollAndBanner(reloadSettings: () => void): void {
         })
         .catch(() => {
           saveBtn.disabled = false;
-          saveBtn.textContent = 'Save Custom Profile';
+          saveBtn.textContent = pilotText('Save Custom Profile', "Guardar perfil personalizado");
           showCustomStatus(false, '✗ Request failed');
         });
     });
@@ -326,8 +327,8 @@ export function initPollAndBanner(reloadSettings: () => void): void {
   const resetBtn = el<HTMLButtonElement>('settingsResetBtn');
   if (resetBtn) {
     resetBtn.addEventListener('click', async () => {
-      if (!(await confirmAction({ title: 'Reset all settings?',
-        message: 'Reset all settings to defaults? This cannot be undone.',
+      if (!(await confirmAction({ title: pilotText('Reset all settings?', "¿Restablecer toda la configuración?"),
+        message: pilotText('Reset all settings to defaults? This cannot be undone.', "¿Restablecer toda la configuración a los valores predeterminados? Esta acción es irreversible."),
         confirmLabel: 'Reset', danger: true }))) return;
       fetch('/api/settings', {
         method: 'POST',
@@ -345,10 +346,10 @@ export function initPollAndBanner(reloadSettings: () => void): void {
             showBanner('ok', '✓ Reset to defaults');
             reloadSettings();
           } else {
-            showBanner('err', 'Reset failed: ' + ((d && d.error) || 'not permitted'));
+            showBanner('err', pilotText('Reset failed: ', "No se pudo restablecer la configuración: ") + ((d && d.error) || 'not permitted'));
           }
         })
-        .catch((e) => showBanner('err', 'Reset failed: ' + e));
+        .catch((e) => showBanner('err', pilotText('Reset failed: ', "No se pudo restablecer la configuración: ") + e));
     });
   }
 }

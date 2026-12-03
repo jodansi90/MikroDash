@@ -19,6 +19,7 @@
  * by accident.
  */
 
+import { uiText as pilotText } from '../language';
 import { el, esc } from '../dom';
 import type { PillTone } from '../palette';
 
@@ -82,10 +83,10 @@ const STATE_TITLE: Record<string, string> = {
   pending: 'Queued. It will be applied the next time the router answers.',
   applying: 'Being applied now.',
   removing: 'Queued for removal. The account comes off when the router answers.',
-  refused: 'MikroDash declined this write to protect its own login. It will not be retried on '
-    + 'its own - fix the profile, then use Retry.',
-  conflict: 'An account with that name is already on the router and MikroDash did not put it '
-    + 'there. Nothing was changed.',
+  refused: pilotText('MikroDash declined this write to protect its own login. It will not be retried on ', "MikroDash rechazó el cambio para proteger su propio acceso. ")
+    + pilotText('its own - fix the profile, then use Retry.', "El cambio no se reintenta automáticamente. Corrige el perfil y pulsa Reintentar."),
+  conflict: pilotText('An account with that name is already on the router and MikroDash did not put it ', "En el router ya existe una cuenta con ese nombre que se creó fuera de MikroDash. ")
+    + pilotText('there. Nothing was changed.', "La cuenta quedó intacta."),
   orphaned: 'The account could not be taken off. The link is kept so it is not forgotten.',
   failed: 'The router refused the write.',
   unreachable: 'The router did not answer. It will be retried.',
@@ -182,7 +183,7 @@ export function profileRow(p: CredProfile, links: readonly CredLink[]): string {
     // which it will be. A button that reads "Delete" and then leaves the row in
     // place for a minute reads as a failure.
     + `<button class="sbtn sbtn-danger" type="button" data-cp-del="${esc(p.id)}">`
-    + (p.links > 0 ? 'Remove &amp; delete' : 'Delete') + '</button>'
+    + (p.links > 0 ? 'Remove &amp; delete' : pilotText('Delete', "Eliminar")) + '</button>'
     + '</td></tr>';
 }
 

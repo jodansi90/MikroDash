@@ -4,8 +4,8 @@
       <div class="wl-summary-row wl-summary-row-4">
         <div class="wl-summary-card"><div class="wl-summary-title">Uplinks</div><div class="fa-stat-val" id="wanSumCount">-</div></div>
         <div class="wl-summary-card"><div class="wl-summary-title">Carrying Traffic</div><div class="fa-stat-val" id="wanSumActive" style="font-size:1.1rem">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Public Address</div><div class="fa-stat-val" id="wanSumPublic" style="font-size:1.1rem">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Throughput</div><div class="fa-stat-val" id="wanSumRate" style="font-size:1.1rem">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title"><!--es:Direcci%C3%B3n%20p%C3%BAblica-->Public Address</div><div class="fa-stat-val" id="wanSumPublic" style="font-size:1.1rem">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title"><!--es:Velocidad%20total-->Throughput</div><div class="fa-stat-val" id="wanSumRate" style="font-size:1.1rem">-</div></div>
       </div>
 
       <!-- detect-interface-list defaults to none, so a router nobody has
@@ -14,7 +14,7 @@
       <div id="wanNoticeCard" style="display:none;margin-bottom:.85rem"><div class="q-ftbanner q-ft-unknown" id="wanNotice"></div></div>
 
       <div class="card" id="wanCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div class="stale-overlay"><!--es:%E2%97%8F%20Sin%20datos%20recientes-->&#9679; stale</div>
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
             <h3 class="card-title mb-0">Internet Uplinks</h3>
@@ -39,9 +39,9 @@
              checkboxes that change nothing, which is worse than no list. -->
         <div id="wanPicker" class="wan-picker" style="display:none">
           <div class="wan-picker-hdr">
-            <span>Interfaces that carry the internet</span>
+            <span><!--es:Interfaces%20de%20salida%20a%20Internet-->Interfaces that carry the internet</span>
             <span class="muted-note" id="wanPickerNote"></span>
-            <button class="sbtn sbtn-outline is-sm" id="wanPickerApply" type="button">Apply</button>
+            <button class="sbtn sbtn-outline is-sm" id="wanPickerApply" type="button"><!--es:Aplicar-->Apply</button>
           </div>
           <div class="wan-picker-list" id="wanPickerList"></div>
         </div>
@@ -52,7 +52,7 @@
                         <col style="width:17%"><col style="width:14%"><col style="width:12%"></colgroup>
               <thead><tr id="wanThead"></tr></thead>
               <tbody id="wanTable">
-                <tr><td colspan="7" class="empty-state">Waiting for WAN data&hellip;</td></tr>
+                <tr><td colspan="7" class="empty-state"><!--es:Esperando%20datos%20de%20WAN%E2%80%A6-->Waiting for WAN data&hellip;</td></tr>
               </tbody>
             </table>
           </div>
@@ -84,8 +84,8 @@
       <div class="rtr-modal-bg" id="wanWarnWrap">
        <div class="rtr-modal pmodal">
         <div class="rtr-modal-hdr">
-          <span class="rtr-modal-title" id="wanWarnTitle">This will interrupt your own connection</span>
-          <button class="rtr-modal-close" data-modal-close="wanWarnWrap" aria-label="Close">&#10005;</button>
+          <span class="rtr-modal-title" id="wanWarnTitle"><!--es:Esta%20acci%C3%B3n%20puede%20interrumpir%20tu%20conexi%C3%B3n-->This will interrupt your own connection</span>
+          <button class="rtr-modal-close" data-modal-close="wanWarnWrap" aria-label="Close" data-es-aria-label="Cerrar">&#10005;</button>
         </div>
         <div class="rtr-modal-body">
           <input type="hidden" id="wanWarnId">
@@ -95,8 +95,8 @@
           <div id="wanWarnBody" style="font-size:.8rem;line-height:1.5"></div>
         </div>
         <div class="rtr-modal-footer">
-          <button class="sbtn sbtn-outline" data-modal-close="wanWarnWrap">Cancel</button>
-          <button class="sbtn sbtn-danger" id="wanWarnGo">Do it anyway</button>
+          <button class="sbtn sbtn-outline" data-modal-close="wanWarnWrap"><!--es:Cancelar-->Cancel</button>
+          <button class="sbtn sbtn-danger" id="wanWarnGo"><!--es:Continuar%20de%20todos%20modos-->Do it anyway</button>
         </div>
        </div>
       </div>

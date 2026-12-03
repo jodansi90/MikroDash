@@ -1,5 +1,6 @@
 // The History and Drift tabs' markup, as pure functions: rows in, HTML out.
 
+import { uiText as pilotText } from '../language';
 import { esc, type SortCol } from '../dom';
 import type { PillTone } from '../palette';
 import { hunksHTML } from '../diffview';
@@ -95,9 +96,9 @@ const METHOD: Record<string, string> = {
 };
 
 export const HISTORY_COLS: SortCol[] = [
-  { key: 'createdAt', label: 'Started' },
+  { key: 'createdAt', label: pilotText('Started', "Inicio") },
   { key: 'templateName', label: 'Template' },
-  { key: 'method', label: 'Method' },
+  { key: 'method', label: pilotText('Method', "Método") },
   { key: 'state', label: 'Outcome' },
   { key: 'total', label: 'Routers' },
   { key: 'startedBy', label: 'By' },
@@ -147,9 +148,9 @@ function output(title: string, text: string | null, failedLine: number | null): 
 export function runDetail(r: RunRow, d: RunDetail): string {
   const targets = d.targets.map((t) => {
     const facts = [
-      t.backupId ? 'Restore point #' + t.backupId + ' (Backups page)' : '',
-      t.reconnectMs ? 'back in ' + (t.reconnectMs / 1000).toFixed(1) + ' s' : '',
-      t.failedLine ? 'stopped at line ' + t.failedLine : '',
+      t.backupId ? pilotText('Restore point #', "Punto de restauración n.º") + t.backupId + ' (Backups page)' : '',
+      t.reconnectMs ? pilotText('back in ', "Se reconectó en ") + (t.reconnectMs / 1000).toFixed(1) + ' s' : '',
+      t.failedLine ? pilotText('stopped at line ', "Se detuvo en la línea ") + t.failedLine : '',
       t.state === 'applying' && t.step ? 'step: ' + t.step : '',
     ].filter(Boolean);
     return '<div class="cfg-hist-target"><div class="cfg-prev-head"><strong>' + esc(t.label) + '</strong>' +
@@ -172,8 +173,8 @@ export function runDetail(r: RunRow, d: RunDetail): string {
 export const DRIFT_COLS: SortCol[] = [
   { key: 'templateName', label: 'Template' },
   { key: 'routerLabel', label: 'Router' },
-  { key: 'takenAt', label: 'Baseline' },
-  { label: 'Status' },
+  { key: 'takenAt', label: pilotText('Baseline', "Configuración de referencia") },
+  { label: pilotText('Status', "Estado") },
   { label: '' },
 ];
 
@@ -197,7 +198,7 @@ export function driftRows(rows: DriftRow[], checks: Record<string, DriftCheck>, 
     const acts = '<button class="sbtn sbtn-outline is-sm" type="button" data-drift-act="check"' + (busy ? ' disabled' : '') + '>' +
       (c ? 'Check again' : 'Check') + '</button>' +
       (drifted ? '<button class="sbtn sbtn-outline is-sm" type="button" data-drift-act="diff">' +
-        (open === key ? 'Hide changes' : 'Show changes') + '</button>' : '');
+        (open === key ? 'Hide changes' : pilotText('Show changes', "Mostrar cambios")) + '</button>' : '');
     const tr = '<tr data-drift="' + esc(key) + '"><td><strong>' + esc(r.templateName) + '</strong></td>' +
       '<td>' + esc(r.routerLabel) + '</td><td>' + esc(fmtTs(r.takenAt, false)) + '</td>' +
       '<td>' + driftStatus(c) + (c?.state === 'done' ? ' <span class="cfg-meta">' +

@@ -1,3 +1,4 @@
+import { appendProviderDetail, providerFailure } from './provider-error-text';
 /**
  * The SSO / OIDC tab of Access Management, and the dialog that edits a provider.
  *
@@ -21,6 +22,7 @@
  * therefore OMITS THE KEY rather than sending an empty string, which clears it.
  */
 
+import { uiText as pilotText } from '../language';
 import { el, esc, modalTabs, pill } from '../dom';
 import { confirmAction } from '../confirm';
 import type { RoleView } from './settings';
@@ -87,7 +89,7 @@ function rowHtml(p: ProviderView): string {
     : pill('Disabled', 'muted');
   const n = p.roleMap.length;
   const maps = n
-    ? pill(n + (n === 1 ? ' rule' : ' rules'), 'ok')
+    ? pill(n + (n === 1 ? pilotText(' rule', " regla") : ' rules'), 'ok')
     : '<span class="pill pill-warn" title="Nobody can sign in through this provider '
       + 'until a claim value is mapped to a role">None</span>';
   return '<tr style="border-bottom:1px solid var(--border)">'
@@ -180,7 +182,7 @@ function showIcon(p: ProviderView | null): void {
     if (has && p) img.src = p.icon;
   }
   if (clear) clear.style.display = has ? '' : 'none';
-  setText('so_iconNote', has ? '' : 'No icon - the button shows the name alone.');
+  setText('so_iconNote', has ? '' : pilotText('No icon - the button shows the name alone.', "Sin icono - el botón muestra el nombre solo."));
 }
 
 function fillModal(p: ProviderView | null): void {
@@ -190,8 +192,8 @@ function fillModal(p: ProviderView | null): void {
     const e = el<HTMLInputElement>(id);
     if (e) e.value = v;
   };
-  setText('so_title', p ? 'Edit OIDC provider' : 'Add OIDC provider');
-  setText('so_save', p ? 'Save provider' : 'Add provider');
+  setText('so_title', p ? pilotText('Edit OIDC provider', "Editar proveedor OIDC") : pilotText('Add OIDC provider', "Añadir proveedor OIDC"));
+  setText('so_save', p ? pilotText('Save provider', "Guardar proveedor") : pilotText('Add provider', "Agregar proveedor"));
   set('so_id', p?.id || '');
   set('so_name', p?.name || '');
   set('so_issuer', p?.issuer || '');
@@ -210,7 +212,7 @@ function fillModal(p: ProviderView | null): void {
   const en = el<HTMLInputElement>('so_enabled');
   if (en) en.checked = !!p?.enabled;
   setText('so_secretNote', p && p.hasSecret
-    ? 'A secret is stored. Leave this empty to keep it.'
+    ? pilotText('A secret is stored. Leave this empty to keep it.', "Un secreto está almacenado, deja esto vacío para mantenerlo.")
     : '');
   showIcon(p);
   renderMapRows(p?.roleMap || []);
@@ -223,7 +225,9 @@ function fillModal(p: ProviderView | null): void {
 function showError(msg: string): void {
   const e = el('so_error');
   if (!e) return;
-  e.textContent = msg;
+  const failure = providerFailure(msg, msg);
+  e.textContent = failure.text;
+  appendProviderDetail(e, failure.detail);
   e.style.display = '';
 }
 
@@ -287,9 +291,9 @@ async function remove(id: string): Promise<void> {
   // operator expecting a cascade would otherwise leave accounts behind without
   // knowing it.
   if (!(await confirmAction({
-    title: 'Delete the sign-in provider?',
-    message: 'Anyone signing in through it loses that way in. The accounts it created '
-      + 'remain, with their access - remove them on the Users tab if that is what '
+    title: pilotText('Delete the sign-in provider?', "¿Eliminar el proveedor de inicio de sesión?"),
+    message: pilotText('Anyone signing in through it loses that way in. The accounts it created ', "Quienes entren con este proveedor perderán ese método de acceso. Las cuentas que creó ")
+      + pilotText('remain, with their access - remove them on the Users tab if that is what ', "se conservan con sus permisos. Puedes eliminarlas desde la pestaña Usuarios ")
       + 'you want.',
     subject: p?.name || id, confirmLabel: 'Delete', danger: true,
   }))) return;

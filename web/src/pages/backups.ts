@@ -21,6 +21,7 @@
  * harder to find again than one that greys.
  */
 
+import { uiText as pilotText } from '../language';
 import { fmtTs } from '../timefmt';
 import { esc, el, fmtBytes } from '../dom';
 import type { PillTone } from '../palette';
@@ -106,8 +107,8 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     if (!input || !hint) return;
     const hourly = el<HTMLSelectElement>('bkSchedule')?.value === 'hourly';
     input.disabled = hourly || !st?.permitted;
-    if (hourly) { hint.textContent = 'not used for hourly'; return; }
-    if (!input.value) { hint.textContent = 'any time'; return; }
+    if (hourly) { hint.textContent = pilotText('not used for hourly', "no se utiliza por hora"); return; }
+    if (!input.value) { hint.textContent = pilotText('any time', "en cualquier momento"); return; }
     const tz = st?.settings?.timezone;
     hint.textContent = tz ? tz + ' time' : 'server time';
   }
@@ -148,7 +149,7 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
         ? '<button class="sbtn sbtn-purple" style="' + BTN + '" id="bkRestore" disabled>Restore</button>' +
           '<button class="sbtn sbtn-danger" style="' + BTN + '" id="bkDelete" disabled>Delete</button>' +
           '<button class="sbtn sbtn-primary" style="' + BTN + '" id="bkRun"' + (busy ? ' disabled' : '') + '>' +
-          (busy ? 'Backing up&hellip;' : '+ Back Up Now') + '</button>' : '';
+          (busy ? 'Backing up&hellip;' : pilotText('+ Back Up Now', "+ Crear copia ahora")) + '</button>' : '';
       if (st.permitted) {
         el('bkRun')?.addEventListener('click', runNow);
         el('bkDelete')?.addEventListener('click', deleteSelected);
@@ -163,7 +164,7 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     if (badge) badge.textContent = String(rows.length);
     const note = el('bkNote');
     if (note) {
-      note.textContent = rows.length ? '' : 'No backups have been taken yet.';
+      note.textContent = rows.length ? '' : pilotText('No backups have been taken yet.', "Todavía no se han tomado copias de seguridad.");
       note.style.color = '';
     }
 
@@ -189,7 +190,7 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
           if (r.hasSecrets) {
             actions.push('<a class="sbtn sbtn-ghost" style="' + BTN +
               '" title="Full export INCLUDING passwords and keys - for rebuilding ' +
-              'on a different device" href="/api/backups/' + r.id + '/secrets' + q +
+              pilotText('on a different device" href="/api/backups/', "en otro dispositivo\" href=\"/api/backups/") + r.id + '/secrets' + q +
               '">.rsc (secrets)</a>');
           }
           actions.push('<a class="sbtn sbtn-ghost" style="' + BTN +
@@ -239,8 +240,8 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
         // OUTCOME, because they answer different questions and both are worth
         // keeping: the run DID store something, and that something is gone now.
         '<td><span class="pill pill-' + (r.pruned ? 'muted' : o.tone) + '"' +
-          (r.pruned ? ' title="Stored at the time, then removed by retention"' : '') +
-          '>' + esc(r.pruned ? 'Pruned' : o.label) + '</span></td>' +
+          (r.pruned ? pilotText(' title="Stored at the time, then removed by retention"', " title=\"Se guardó y luego se eliminó según la política de retención\"") : '') +
+          '>' + esc(r.pruned ? pilotText('Pruned', "Eliminada por retención") : o.label) + '</span></td>' +
         '<td>' + esc(r.source === 'manual' ? ('Manual' + (r.actor ? ' · ' + r.actor : '')) : 'Schedule') + '</td>' +
         '<td>' + esc(r.osVersion || '-') + '</td>' +
         // NO SIZE ON A PRUNED ROW. The bytes are still in the record and are
@@ -262,8 +263,8 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     const del = el<HTMLButtonElement>('bkDelete');
     if (del) {
       del.disabled = n === 0 || busy;
-      del.textContent = n > 1 ? 'Delete (' + n + ')' : 'Delete';
-      del.title = n === 0 ? 'Select one or more restore points to delete' : '';
+      del.textContent = n > 1 ? pilotText('Delete (', "Eliminar (") + n + ')' : pilotText('Delete', "Eliminar");
+      del.title = n === 0 ? pilotText('Select one or more restore points to delete', "Seleccione uno o más puntos de restauración para eliminar") : '';
     }
     const rst = el<HTMLButtonElement>('bkRestore');
     if (rst) {
@@ -273,9 +274,9 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
       const only = n === 1 ? Array.from(picked)[0]! : null;
       const ok = only !== null && restorable.has(only);
       rst.disabled = !ok || busy;
-      rst.title = n === 0 ? 'Select a restore point to restore from'
-        : n > 1 ? 'Restore takes a single restore point - select just one'
-        : !ok ? 'That row has no stored backup to restore from'
+      rst.title = n === 0 ? pilotText('Select a restore point to restore from', "Selecciona un punto de restauración.")
+        : n > 1 ? pilotText('Restore takes a single restore point - select just one', "Selecciona un solo punto de restauración.")
+        : !ok ? pilotText('That row has no stored backup to restore from', "La copia de seguridad de esta fila ya no está disponible para restaurar.")
         : '';
     }
     const all = el<HTMLInputElement>('bkPickAll');
@@ -324,14 +325,14 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     if (!state || !picked.size) return;
     const ids = Array.from(picked);
     const msg = ids.length === 1
-      ? 'Delete this restore point?'
-      : 'Delete these ' + ids.length + ' restore points?';
+      ? pilotText('Delete this restore point?', "¿Eliminar este punto de restauración?")
+      : pilotText('Delete these ', "¿Eliminar estos ") + ids.length + pilotText(' restore points?', " puntos de restauración?");
     // BOTH HALVES GO - the files and the row listing them - so say so, and say
     // where the record does survive rather than implying nothing is kept.
     void confirmAction({
-      title: ids.length === 1 ? 'Delete the restore point?' : 'Delete the restore points?',
-      message: msg + ' The stored files and their history rows are removed, ' +
-        'and cannot be recovered. The Audit page keeps the record.',
+      title: ids.length === 1 ? pilotText('Delete the restore point?', "¿Eliminar el punto de restauración?") : pilotText('Delete the restore points?', "¿Eliminar los puntos de restauración?"),
+      message: msg + pilotText(' The stored files and their history rows are removed, ', " Se eliminarán los archivos guardados y sus registros del historial, ") +
+        pilotText('and cannot be recovered. The Audit page keeps the record.', "y no se podrán recuperar. La página de auditoría conserva constancia de la acción."),
       confirmLabel: 'Delete', danger: true,
     }).then((yes) => {
       if (!yes) return;
@@ -367,8 +368,8 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     ];
     if (versionNote) lines.push(versionNote);
     void askText({
-      title: 'Restore the router?', message: lines.join(' '),
-      label: 'Type the router name to confirm', value: '', confirmLabel: 'Restore',
+      title: pilotText('Restore the router?', "¿Restaurar el router?"), message: lines.join(' '),
+      label: pilotText('Type the router name to confirm', "Escribe el nombre del router para confirmar"), value: '', confirmLabel: 'Restore',
     }).then((answer) => {
       if (answer === null) return;
       socket.emit('backups:restore', { id, confirm: answer, acceptVersion: !!acceptVersion });
@@ -383,8 +384,8 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     if (!title || !summary || !body) return;
 
     if (d.baseline) {
-      title.textContent = 'First backup';
-      summary.textContent = 'This is the earliest stored configuration, so there is nothing to compare it against.';
+      title.textContent = pilotText('First backup', "Primer respaldo");
+      summary.textContent = pilotText('This is the earliest stored configuration, so there is nothing to compare it against.', "Esta es la primera configuración guardada. No hay una versión anterior para comparar.");
       body.innerHTML = '<div class="bk-diff-empty">No earlier backup.</div>';
     } else if (d.truncated) {
       title.textContent = 'Changes';
@@ -421,14 +422,14 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
 
   socket.on('backups:restoring', () => {
     const n = el('bkNote');
-    if (n) { n.textContent = 'Sending the backup to the router…'; n.style.color = ''; }
+    if (n) { n.textContent = pilotText('Sending the backup to the router…', "Enviando la copia de seguridad al router..."); n.style.color = ''; }
   });
 
   socket.on('backups:restored', () => {
     pendingRestore = null;
     const n = el('bkNote');
     if (n) {
-      n.textContent = 'Restore started. The router is rebooting and will be unreachable for a minute or two.';
+      n.textContent = pilotText('Restore started. The router is rebooting and will be unreachable for a minute or two.', "El router está reiniciando y será inalcanzable por un minuto o dos.");
       n.style.color = '';
     }
   });
@@ -440,14 +441,14 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
       // Asked once, then answered by re-submitting. The server refuses the first
       // attempt precisely so this sentence can name both versions.
       askRestore(pendingRestore, true,
-        'WARNING: this backup was taken on RouterOS ' + e.was +
-        ' and the router now runs ' + e.now + '. MikroTik recommend matching versions.');
+        pilotText('WARNING: this backup was taken on RouterOS ', "Esta copia se creó con RouterOS ") + e.was +
+        pilotText(' and the router now runs ', " y el router usa ") + e.now + '. MikroTik recommend matching versions.');
       return;
     }
     const note = el('bkNote');
     if (e?.code === 'serial-mismatch') {
       if (note) {
-        note.textContent = 'Refused: this backup was taken from serial ' + e.was +
+        note.textContent = pilotText('Refused: this backup was taken from serial ', "Se rechazó la restauración. La copia corresponde al número de serie ") + e.was +
           ', but this router reports ' + e.now + '. A backup belongs to one device.';
         note.style.color = 'var(--accent-warn)';
       }

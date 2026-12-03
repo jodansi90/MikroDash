@@ -22,6 +22,7 @@
 // The picker holds a selection. Each caller decides what Apply does with it,
 // exactly as the checkbox lists did.
 
+import { uiText as pilotText } from './language';
 import { confirmAction } from './confirm';
 import { esc } from './dom';
 
@@ -158,9 +159,9 @@ function pillHtml(cfg: PickerConfig, p: { kind: 'site' | 'item'; id: string }, a
   if (p.kind === 'site') {
     const n = cfg.items().filter((it) => (it.siteIds ?? []).includes(p.id)).length;
     const name = siteNames[p.id] ?? p.id;
-    return `<span class="chip is-on chip-alt" title="${esc('Every device in ' + name + ', now and as the site changes')}">`
+    return `<span class="chip is-on chip-alt" title="${esc(pilotText('Every device in ', "Todos los dispositivos de ") + name + ', now and as the site changes')}">`
       + `<span class="dp-kind">Site</span>${esc(name)}<span class="chip-n">${n}</span>`
-      + `<button type="button" class="chip-x" data-dp-rmsite="${esc(p.id)}" aria-label="${esc('Remove site ' + name)}">&times;</button></span>`;
+      + `<button type="button" class="chip-x" data-dp-rmsite="${esc(p.id)}" aria-label="${esc(pilotText('Remove site ', "Quitar sitio ") + name)}">&times;</button></span>`;
   }
   const it = byId.get(p.id);
   const name = it ? it.label : p.id;
@@ -170,12 +171,12 @@ function pillHtml(cfg: PickerConfig, p: { kind: 'site' | 'item'; id: string }, a
   const order = cfg.ordered
     ? (at === 0 ? '<span class="dp-kind dp-canary">Canary</span>' : `<span class="chip-n">#${at + 1}</span>`)
     : '';
-  const title = [it?.host, inf.title, viaSite ? 'In scope through a site' : ''].filter(Boolean).join(' - ');
+  const title = [it?.host, inf.title, viaSite ? pilotText('In scope through a site', "Incluido por su pertenencia a un sitio") : ''].filter(Boolean).join(' - ');
   return `<span class="chip is-on${inf.kind && DP_TONE[inf.kind] ? ' ' + DP_TONE[inf.kind] : ''}"${title ? ` title="${esc(title)}"` : ''}>`
     + order + esc(name)
     + (inf.text ? `<span class="dp-state">${esc(inf.text)}</span>` : '')
     + (inf.action ?? '')
-    + (locked ? '' : `<button type="button" class="chip-x" data-dp-rm="${esc(p.id)}" aria-label="${esc('Remove ' + name)}">&times;</button>`)
+    + (locked ? '' : `<button type="button" class="chip-x" data-dp-rm="${esc(p.id)}" aria-label="${esc(pilotText('Remove ', "Quitar ") + name)}">&times;</button>`)
     + '</span>';
 }
 
@@ -215,13 +216,13 @@ export function pickedHtml(cfg: PickerConfig, st: PickerState): string {
   const byId = new Map(cfg.items().map((it) => [it.id, it]));
   const names = siteNameMap(cfg);
   const covered = coveredBySites(cfg, st);
-  if (!list.length) return `<div class="dp-empty">${esc(cfg.emptyText ?? 'Nothing picked yet. Search above to add devices.')}</div>`;
+  if (!list.length) return `<div class="dp-empty">${esc(cfg.emptyText ?? pilotText('Nothing picked yet. Search above to add devices.', "Busca y agrega los dispositivos que quieras seleccionar."))}</div>`;
   const shown = st.expanded ? list : list.slice(0, PILL_CAP);
   let itemAt = 0;
   const html = shown.map((p) => pillHtml(cfg, p, p.kind === 'item' ? itemAt++ : 0, byId, names, covered)).join('');
   const rest = list.length - shown.length;
   const toggle = list.length > PILL_CAP
-    ? `<button type="button" class="dp-more" data-dp-more="1">${rest > 0 ? '+' + rest + ' more' : 'Show fewer'}</button>` : '';
+    ? `<button type="button" class="dp-more" data-dp-more="1">${rest > 0 ? '+' + rest + pilotText(' more', " más") : pilotText('Show fewer', "Mostrar menos")}</button>` : '';
   const count = st.items.length + st.sites.length;
   const clear = count > 1 ? '<button type="button" class="dp-clear" data-dp-clear="1">Clear</button>' : '';
   return `<div class="dp-pills">${html}${toggle}${clear}</div>`;
@@ -230,7 +231,7 @@ export function pickedHtml(cfg: PickerConfig, st: PickerState): string {
 export function pickerHtml(cfg: PickerConfig, st: PickerState): string {
   return '<div class="dp-box">'
     + `<input class="sform-input dp-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="${st.open}"`
-    + ` data-dp-q="1" autocomplete="off" spellcheck="false" placeholder="${esc(cfg.placeholder ?? 'Search devices by name, address, model or site')}"`
+    + ` data-dp-q="1" autocomplete="off" spellcheck="false" placeholder="${esc(cfg.placeholder ?? pilotText('Search devices by name, address, model or site', "Busca dispositivos por nombre, dirección, modelo o sitio"))}"`
     + ` value="${esc(st.q)}">`
     + `<div class="dp-res-host">${resultsHtml(cfg, st)}</div></div>`
     + `<div class="dp-picked-host">${pickedHtml(cfg, st)}</div>`;
