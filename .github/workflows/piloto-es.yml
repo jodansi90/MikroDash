@@ -1,0 +1,81 @@
+name: Pruebas y publicación del piloto en español
+
+on:
+  push:
+    branches:
+      - piloto-es/v0.8.89
+
+permissions: {}
+
+jobs:
+  pruebas:
+    name: Pruebas oficiales y arranque del contenedor
+    uses: ./.github/workflows/test.yml
+    permissions:
+      contents: read
+
+  publicar:
+    name: Publicar imagen del piloto en GHCR
+    if: github.repository == 'jodansi90/MikroDash'
+    needs: pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/jodansi90/mikrodash-es
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Preparar la etiqueta y la fecha del commit
+        id: revision
+        run: |
+          printf 'tag=0.8.89-es-%s\n' "$(git rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
+          printf 'date=%s\n' "$(git show -s --format=%cI HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Habilitar la compilación para ARM64
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+        with:
+          platforms: arm64
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Autenticarse en GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compilar y publicar para AMD64 y ARM64
+        id: imagen
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ env.IMAGE }}:${{ steps.revision.outputs.tag }}
+          labels: |
+            org.opencontainers.image.title=MikroDash en español
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.revision.outputs.tag }}
+            org.opencontainers.image.licenses=MIT
+          build-args: |
+            BUILD_COMMIT=${{ github.sha }}
+            BUILD_BRANCH=${{ github.ref_name }}
+            BUILD_DATE=${{ steps.revision.outputs.date }}
+
+      - name: Verificar el manifiesto publicado
+        env:
+          TAG: ${{ steps.revision.outputs.tag }}
+          DIGEST: ${{ steps.imagen.outputs.digest }}
+        run: |
+          docker buildx imagetools inspect "$IMAGE@$DIGEST"
+          printf 'Imagen: `%s:%s`\n\nDigest: `%s`\n' "$IMAGE" "$TAG" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
