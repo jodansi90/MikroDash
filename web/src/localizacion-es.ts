@@ -798,6 +798,19 @@ export function translateConnectionError(text: string): string {
     line.replace(pattern, translated), detail);
 }
 
+/** A sanitized router error for the UI, with its original diagnostic on demand. */
+export function routerConnectionMessage(ok: boolean, boardName: string | undefined, error: string | undefined, englishFallback: string): { text: string; detail?: string } {
+  if (language() === 'en') {
+    return { text: ok ? '✓ Connected' + (boardName ? ' - ' + boardName : '') : '✗ ' + (error || englishFallback) };
+  }
+  if (ok) return { text: '✓ Conectado' + (boardName ? ' - ' + boardName : '') };
+  const translated = error ? translateConnectionError(error) : '';
+  return {
+    text: '✗ ' + (translated && translated !== error ? translated : 'No se pudo conectar con el dispositivo.'),
+    detail: error || undefined,
+  };
+}
+
 const cannedTemplateLabels: Readonly<Record<string, string>> = {
   "A WireGuard interface for remote staff, its address, and its port opened through the firewall templates' mdcfg-allow hook (deploy the Home or Office firewall first). Add peers on the WireGuard page. Re-applying keeps the interface's key.": "Interfaz WireGuard para el personal remoto, con su dirección y su puerto abierto mediante la cadena mdcfg-allow de las plantillas de cortafuegos. Aplica primero el cortafuegos de hogar u oficina. Añade los pares en la página WireGuard. Volver a aplicar la plantilla conserva la clave de la interfaz.",
   "A guest VLAN with its own addresses, DHCP and public DNS, that reaches the internet but not the LAN and not the router. It stays out of the LAN list, and its devices get public resolvers because a firewall template drops DNS to the router from anything that is not LAN.": "VLAN de invitados con su propio rango de direcciones, servidor DHCP y DNS público. Tiene acceso a Internet y queda aislada de la LAN y del router. Sus equipos usan servidores DNS públicos porque la plantilla del cortafuegos bloquea las consultas DNS al router desde redes ajenas a la LAN.",

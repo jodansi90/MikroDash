@@ -4,6 +4,9 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { makeDoc, withDocument } from './dom-shim.js';
 import { onLogsHistory, onLogsNew } from '../src/pages/dashboard-card-logs';
 import { initLogsPage } from '../src/pages/logs';
+import { testResultMessage } from '../src/pages/router-form';
+import { setupTestResultText } from '../src/pages/setup-overlay';
+import { providerFailure } from '../src/pages/provider-error-text';
 import { routerLogDisplay } from '../src/registros-routeros';
 import type { LogEntry } from '../src/gen/payloads';
 import type { Socket } from '../src/socket';
@@ -139,4 +142,38 @@ test('la tarjeta del Panel traduce sin permitir que el original rompa el atribut
   assert.match(doc.nodes['dc-logs'].innerHTML, /title="\[system,info,account\] user &lt;Admin&gt;&quot; logged in/);
   assert.match(doc.nodes['dc-logs'].innerHTML, /El usuario &lt;Admin&gt;&quot; cerró sesión/);
   assert.doesNotMatch(doc.nodes['dc-logs'].innerHTML, /<Admin>/);
+});
+
+
+test('los dos formularios muestran en español rechazos del router y conservan el diagnóstico', () => {
+  const cases = [
+    ['Connection refused — check host and port', /Conexión rechazada/],
+    ['Connection timed out after 8 seconds', /tiempo de espera de 8 segundos/],
+    ['TLS certificate error — try enabling "Allow self-signed cert"', /certificado TLS/],
+    ['Authentication failed — check username and password', /Falló la autenticación/],
+    ['Vendor diagnostic <example>', /No se pudo conectar/],
+  ] as const;
+  for (const [raw, expected] of cases) {
+    const modal = testResultMessage(false, '', raw);
+    assert.match(modal.text, expected);
+    assert.equal(modal.detail, raw);
+    assert.deepEqual(setupTestResultText(false, '', raw), modal);
+  }
+  assert.deepEqual(testResultMessage(true, 'Router de prueba', ''),
+    { text: '✓ Conectado - Router de prueba' });
+});
+
+test('los fallos de proveedores conservan el detalle y el texto original en inglés', () => {
+  const cases = [
+    ['HTTP 401 Unauthorized', /rechazó las credenciales/],
+    ['535 5.7.8 Authentication failed', /SMTP requiere autenticación/],
+    ['Get https://example.invalid: x509: certificate has expired or is not yet valid', /certificado del proveedor está vencido/],
+    ['dial tcp 192.0.2.1:443: connect: connection refused', /establecer o mantener la conexión/],
+  ] as const;
+  for (const [raw, expected] of cases) {
+    const translated = providerFailure(raw, 'Error del proveedor', 'es');
+    assert.match(translated.text, expected);
+    assert.equal(translated.detail, raw);
+    assert.deepEqual(providerFailure(raw, 'Provider error', 'en'), { text: raw });
+  }
 });

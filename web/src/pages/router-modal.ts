@@ -20,6 +20,7 @@
 // unrelated edit, with nothing on screen to say so.
 
 import { uiText as pilotText } from '../language';
+import { appendProviderDetail } from './provider-error-text';
 import { el, esc } from '../dom';
 import {
   // `cityListHtml`, `shouldSearchCity`, `formatPlace` and `CITY_DEBOUNCE_MS` were
@@ -359,7 +360,7 @@ export function initRouterModal(opts: {
   }
 
   // ── test and save ─────────────────────────────────────────────────────────
-  function showTestResult(ok: boolean, msg: string): void {
+  function showTestResult(ok: boolean, msg: string, detail?: string): void {
     const box = el('rtrTestResult');
     if (!box) return;
     box.style.display = '';
@@ -370,6 +371,7 @@ export function initRouterModal(opts: {
     // left behind, which a toggle pair does not.
     box.className = 'rtr-test-result ' + (ok ? 'ok' : 'err');
     box.textContent = msg;
+    appendProviderDetail(box, detail);
   }
   function hideTestResult(): void {
     const box = el('rtrTestResult');
@@ -411,7 +413,8 @@ export function initRouterModal(opts: {
       credentials: 'same-origin', body: JSON.stringify(data),
     });
     const j = await r.json() as { ok?: boolean; boardName?: string; error?: string };
-    showTestResult(!!j.ok, testResultMessage(!!j.ok, j.boardName, j.error));
+    const outcome = testResultMessage(!!j.ok, j.boardName, j.error);
+    showTestResult(!!j.ok, outcome.text, outcome.detail);
     if (j.ok) {
       gate.pass();
       const lbl = input('rtrModalLabel');
@@ -424,17 +427,17 @@ export function initRouterModal(opts: {
   v<HTMLButtonElement>('rtrModalTestBtn')?.addEventListener('click', async () => {
     const btn = v<HTMLButtonElement>('rtrModalTestBtn');
     const data = body();
-    if (!data.host) { showTestResult(false, 'Host is required'); return; }
+    if (!data.host) { showTestResult(false, pilotText('Host is required', 'La dirección del router es obligatoria.')); return; }
     if (btn) { btn.disabled = true; btn.textContent = 'Testing…'; }
     hideTestResult();
-    try { await runTest(data); } catch (e) { showTestResult(false, '✗ Request failed: ' + String(e)); }
+    try { await runTest(data); } catch (e) { showTestResult(false, pilotText('✗ Request failed: ', '✗ Falló la solicitud: ') + String(e)); }
     if (btn) { btn.disabled = false; btn.textContent = pilotText('Test Connection', "Probar conexión"); }
   });
 
   v<HTMLButtonElement>('rtrModalSaveBtn')?.addEventListener('click', async () => {
     const btn = v<HTMLButtonElement>('rtrModalSaveBtn');
     const data = body();
-    if (!data.host) { showTestResult(false, 'Host is required'); return; }
+    if (!data.host) { showTestResult(false, pilotText('Host is required', 'La dirección del router es obligatoria.')); return; }
     if (btn) { btn.disabled = true; btn.textContent = gate.maySaveDirectly() ? 'Saving…' : 'Testing…'; }
     try {
       // SAVE ONLY AFTER A PASSING TEST. Credentials that were never tried
@@ -446,7 +449,7 @@ export function initRouterModal(opts: {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin', body: JSON.stringify(data),
       });
-      if (!r.ok) { showTestResult(false, '✗ Save failed'); return; }
+      if (!r.ok) { showTestResult(false, pilotText('✗ Save failed', '✗ No se pudo guardar el dispositivo.')); return; }
       // THE IDENTITY GOES SECOND, and only when it changed and could be read.
       // A refusal keeps the dialog open with the device already saved.
       const identityBox = input('rtrModalIdentity');
@@ -467,7 +470,7 @@ export function initRouterModal(opts: {
       el('rtrModalBg')?.classList.remove('open');
       opts.onSaved();
     } catch (e) {
-      showTestResult(false, '✗ Request failed: ' + String(e));
+      showTestResult(false, pilotText('✗ Request failed: ', '✗ Falló la solicitud: ') + String(e));
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = pilotText('Save', "Guardar"); }
     }

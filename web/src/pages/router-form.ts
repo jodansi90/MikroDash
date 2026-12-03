@@ -1,3 +1,4 @@
+import { routerConnectionMessage } from '../localizacion-es';
 import { uiText as pilotText } from '../language';
 import type { City } from './city-picker';
 // The Add/Edit Router dialog's pure halves.
@@ -447,9 +448,8 @@ export function seedGeoPicker(
  */
 export function testResultMessage(
   ok: boolean, boardName: string | undefined, error: string | undefined,
-): string {
-  if (ok) return '\u2713 Connected' + (boardName ? ' - ' + boardName : '');
-  return '\u2717 ' + (error || 'Connection failed');
+) {
+  return routerConnectionMessage(ok, boardName, error, 'Connection failed');
 }
 
 /**

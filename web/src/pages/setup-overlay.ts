@@ -1,3 +1,4 @@
+import { routerConnectionMessage } from '../localizacion-es';
 // The first-run ROUTER overlay's pure decisions.
 //
 // ── WHICH WIZARD THIS IS ────────────────────────────────────────────────────
@@ -117,7 +118,6 @@ export const SETUP_WATCH_FIELDS = [
 ] as const;
 
 /** The test result line, both outcomes. */
-export function setupTestResultText(ok: boolean, boardName: string, error: string): string {
-  if (ok) return '✓ Connected' + (boardName ? ' - ' + boardName : '');
-  return '✗ ' + (error || 'Failed');
+export function setupTestResultText(ok: boolean, boardName: string, error: string) {
+  return routerConnectionMessage(ok, boardName, error, 'Failed');
 }

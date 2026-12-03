@@ -104,6 +104,9 @@ export function providerFailure(raw: unknown, fallback: string, selected: Langua
   if (/\b(?:context deadline exceeded|i\/o timeout|timed?\s*out|timeout awaiting)\b/i.test(raw)) {
     return { text: 'Se agotó el tiempo de espera al conectar con el proveedor.', detail: raw };
   }
+  if (/\bcertificate (?:has expired|is not yet valid)\b/i.test(raw)) {
+    return { text: 'El certificado del proveedor está vencido o todavía no es válido. Revisa también la fecha del servidor.', detail: raw };
+  }
   if (/\b(?:certificate|x509|tls handshake)\b/i.test(raw)) {
     return { text: 'Falló la conexión segura con el proveedor. Revisa el certificado y la configuración TLS.', detail: raw };
   }

@@ -28,6 +28,7 @@
  */
 
 import { uiText as pilotText } from '../language';
+import { appendProviderDetail } from './provider-error-text';
 import { el } from '../dom';
 import {
   collectSetupBody, flipPortForTls, SETUP_WATCH_FIELDS, setupTestResultText,
@@ -182,7 +183,7 @@ export function initSetupOverlay(socket: SetupSocket): void {
     setSaveReady(false);
     const res = el('setupTestResult');
     if (res) {
-      res.textContent = 'Testing…';
+      res.textContent = pilotText('Testing…', 'Probando conexión…');
       res.style.color = '';
     }
     const test = el<HTMLButtonElement>('setupTestBtn');
@@ -191,7 +192,7 @@ export function initSetupOverlay(socket: SetupSocket): void {
     // CHECKED AFTER the button was disabled and before the request, so the
     // early return has to re-enable it. The live code does the same.
     if (!b.host) {
-      showErr('Host is required');
+      showErr(pilotText('Host is required', 'La dirección del router es obligatoria.'));
       if (test) test.disabled = false;
       return;
     }
@@ -205,7 +206,9 @@ export function initSetupOverlay(socket: SetupSocket): void {
       .then((d) => {
         if (test) test.disabled = false;
         if (res) {
-          res.textContent = setupTestResultText(!!d.ok, d.boardName || '', d.error || '');
+          const outcome = setupTestResultText(!!d.ok, d.boardName || '', d.error || '');
+          res.textContent = outcome.text;
+          appendProviderDetail(res, outcome.detail);
           res.style.color = d.ok ? 'var(--accent-ok)' : 'var(--accent-err)';
         }
         setSaveReady(!!d.ok);
@@ -213,7 +216,7 @@ export function initSetupOverlay(socket: SetupSocket): void {
       .catch(() => {
         if (test) test.disabled = false;
         if (res) {
-          res.textContent = '✗ Request failed - check browser console';
+          res.textContent = pilotText('✗ Request failed - check browser console', '✗ Falló la solicitud. Revisa la consola del navegador.');
           res.style.color = 'var(--accent-err)';
         }
         setSaveReady(false);
@@ -227,7 +230,7 @@ export function initSetupOverlay(socket: SetupSocket): void {
     clearErr();
     const b = body();
     if (!b.host) {
-      showErr('Host is required');
+      showErr(pilotText('Host is required', 'La dirección del router es obligatoria.'));
       return;
     }
     setBusy(true);
