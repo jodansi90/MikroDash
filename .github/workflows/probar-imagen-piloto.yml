@@ -2,6 +2,11 @@ name: Validar la imagen publicada del piloto
 
 on:
   workflow_dispatch:
+    inputs:
+      digest:
+        description: Digest SHA-256 de la imagen del piloto
+        type: string
+        default: sha256:09fb7120cfb0fab6b6e6f2873a3261922da7322286dd9c553962441deee6c155
 
 permissions:
   contents: read
@@ -12,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      IMAGE: ghcr.io/jodansi90/mikrodash-es@sha256:09fb7120cfb0fab6b6e6f2873a3261922da7322286dd9c553962441deee6c155
+      DIGEST: ${{ inputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -27,6 +32,11 @@ jobs:
       - name: Descargar y probar la imagen con datos ficticios
         run: |
           set -euo pipefail
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo 'El digest debe tener el formato sha256 seguido de 64 caracteres hexadecimales.' >&2
+            exit 1
+          fi
+          IMAGE="ghcr.io/jodansi90/mikrodash-es@$DIGEST"
           test_data="$(mktemp -d)"
           trap 'docker rm -f mikrodash-qa >/dev/null 2>&1 || true' EXIT
           docker pull "$IMAGE"
