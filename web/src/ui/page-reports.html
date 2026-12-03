@@ -19,16 +19,16 @@
             <option value="last1y"><!--es:%C3%9Altimo%20a%C3%B1o-->Last 1 Year</option>
           </optgroup>
           <optgroup label="Specific Days">
-            <option value="dayBeforeYesterday">Day Before Yesterday</option>
+            <option value="dayBeforeYesterday"><!--es:Anteayer-->Day Before Yesterday</option>
             <option value="thisDayLastWeek"><!--es:Este%20d%C3%ADa%20de%20la%20semana%20pasada-->This Day Last Week</option>
           </optgroup>
           <optgroup label="Previous Periods">
-            <option value="prevWeek">Previous Week</option>
+            <option value="prevWeek"><!--es:Semana%20anterior-->Previous Week</option>
             <option value="prevMonth"><!--es:Mes%20anterior-->Previous Month</option>
             <option value="prevYear"><!--es:A%C3%B1o%20anterior-->Previous Year</option>
           </optgroup>
           <optgroup label="Current Periods">
-            <option value="today">Today</option>
+            <option value="today"><!--es:Hoy-->Today</option>
             <option value="thisWeek"><!--es:Esta%20semana-->This Week</option>
             <option value="thisMonth"><!--es:Este%20mes-->This Month</option>
             <option value="thisYear"><!--es:Este%20a%C3%B1o-->This Year</option>
@@ -41,28 +41,28 @@
           </optgroup>
         </select>
         <input type="datetime-local" id="rptFrom" class="sform-input sform-sm" style="width:auto" title="From date/time" data-es-title="Desde la fecha/hora"/>
-        <span style="color:var(--text-muted);font-size:.75rem;flex-shrink:0">to</span>
+        <span style="color:var(--text-muted);font-size:.75rem;flex-shrink:0"><!--es:a-->to</span>
         <input type="datetime-local" id="rptTo" class="sform-input sform-sm" style="width:auto" title="To date/time" data-es-title="Hasta la fecha/hora"/>
         <span style="color:var(--text-muted);font-size:.75rem;flex-shrink:0"><!--es:Agrupar%20por-->Group by</span>
         <select id="rptAggregate" class="sform-input sform-sm" style="width:auto" title="Aggregation period" data-es-title="Período de agregación">
           <option value=""><!--es:Predeterminado-->Default</option>
           <option value="hour"><!--es:Hora-->Hour</option>
           <option value="day"><!--es:D%C3%ADa-->Day</option>
-          <option value="week">Week</option>
+          <option value="week"><!--es:Semana-->Week</option>
           <option value="month"><!--es:Mes-->Month</option>
         </select>
         <button class="sbtn sbtn-primary is-sm" id="rptLoadBtn"><!--es:Cargar-->Load</button>
-        <span id="rptSpinner" style="display:none;font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted)">Loading…</span>
+        <span id="rptSpinner" style="display:none;font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted)"><!--es:Cargando%E2%80%A6-->Loading…</span>
       </div>
 
       <!-- Tab bar -->
       <div class="stab-bar" id="rptTabBar">
-        <button class="stab active" data-rtab="ping">Ping Stability</button>
-        <button class="stab" data-rtab="traffic">Traffic History</button>
-        <button class="stab" data-rtab="bandwidth">Bandwidth Usage</button>
-        <button class="stab" data-rtab="alerts">Alert Events</button>
-        <button class="stab" data-rtab="connectivity">Connectivity</button>
-        <button class="stab" data-rtab="scheduled">Scheduled</button>
+        <button class="stab active" data-rtab="ping"><!--es:Estabilidad%20del%20ping-->Ping Stability</button>
+        <button class="stab" data-rtab="traffic"><!--es:Historial%20de%20tr%C3%A1fico-->Traffic History</button>
+        <button class="stab" data-rtab="bandwidth"><!--es:Uso%20del%20ancho%20de%20banda-->Bandwidth Usage</button>
+        <button class="stab" data-rtab="alerts"><!--es:Eventos%20de%20alerta-->Alert Events</button>
+        <button class="stab" data-rtab="connectivity"><!--es:Conectividad-->Connectivity</button>
+        <button class="stab" data-rtab="scheduled"><!--es:Programados-->Scheduled</button>
       </div>
 
       <!-- ── Ping Stability tab ─────────────────────────────────────────── -->
@@ -84,7 +84,7 @@
           <div class="rpt-pager" id="rptPingPager" style="display:none">
             <span class="rpt-pager-info" id="rptPingPageInfo"></span>
             <button class="sbtn sbtn-outline is-sm" id="rptPingPrev">&#8592; Prev</button>
-            <button class="sbtn sbtn-outline is-sm" id="rptPingNext">Next &#8594;</button>
+            <button class="sbtn sbtn-outline is-sm" id="rptPingNext"><!--es:Siguiente%20%E2%86%92-->Next &#8594;</button>
           </div>
         </div>
       </div>
@@ -141,7 +141,7 @@
         <div class="rpt-pager" id="rptBwPager" style="display:none">
           <span class="rpt-pager-info" id="rptBwPageInfo"></span>
           <button class="sbtn sbtn-outline is-sm" id="rptBwPrev">&#8592; Prev</button>
-          <button class="sbtn sbtn-outline is-sm" id="rptBwNext">Next &#8594;</button>
+          <button class="sbtn sbtn-outline is-sm" id="rptBwNext"><!--es:Siguiente%20%E2%86%92-->Next &#8594;</button>
         </div>
       </div>
 

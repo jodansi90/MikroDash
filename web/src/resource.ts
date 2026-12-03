@@ -18,7 +18,7 @@
 
 import { uiText as pilotText } from './language';
 import { fieldHtml as ffField, toggleHtml } from './form';
-import { resourceText } from './localizacion-es';
+import { resourceOptionText, resourceText } from './localizacion-es';
 import { esc, el, modalTabs } from './dom';
 import type { Socket } from './socket';
 import type { HandEvents, ResSchema, ResSchemaField } from './events-hand';
@@ -140,7 +140,7 @@ function schemaFor(key: string): Promise<Schema> {
 
 // One builder for both option paths - a declared select and a router-supplied
 // list render the same control, and two copies would drift.
-function selectHtml(f: SchemaField, id: string, value: unknown, list: string[]): string {
+function selectHtml(f: SchemaField, id: string, value: unknown, list: string[], declared = false): string {
   const opts = list.slice();
   const cur = (value === undefined || value === null) ? '' : String(value);
   if (cur && opts.indexOf(cur) === -1) opts.unshift(cur);
@@ -148,7 +148,7 @@ function selectHtml(f: SchemaField, id: string, value: unknown, list: string[]):
     (f.required ? '' : '<option value=""></option>') +
     opts.map((o) =>
       '<option value="' + esc(o) + '"' + (String(value) === o ? ' selected' : '') + '>' +
-      esc(o) + '</option>').join('') + '</select>';
+      esc(declared && list.includes(o) ? resourceOptionText(o) : o) + '</option>').join('') + '</select>';
 }
 
 /**
@@ -216,7 +216,7 @@ function fieldHtml(f: SchemaField, value: unknown, choices?: string[]): string {
     const listId = 'resl_' + f.name;
     const v = value === undefined || value === null ? '' : String(value);
     body = '<input class="sform-input" id="' + id + '" type="text" list="' + listId + '"' +
-      ' value="' + esc(v) + '" placeholder="' + esc(f.placeholder || '') + '" autocomplete="off">' +
+      ' value="' + esc(v) + '" placeholder="' + esc(resourceText(f.placeholder) || '') + '" autocomplete="off">' +
       '<datalist id="' + listId + '">' +
       choices.map((o) => {
         const name = f.suggestLabels[o];
@@ -240,7 +240,7 @@ function fieldHtml(f: SchemaField, value: unknown, choices?: string[]): string {
     // record as whatever option zero happens to be - silently, and with no sign
     // on screen that the form was not showing the record. A list declared here
     // is no more exhaustive than one the router sent.
-    body = selectHtml(f, id, value, f.options || []);
+    body = selectHtml(f, id, value, f.options || [], true);
   } else {
     let attrs = ' type="' + esc(f.input) + '"';
     if (f.min !== null && f.min !== undefined) attrs += ' min="' + esc(f.min) + '"';
@@ -248,7 +248,7 @@ function fieldHtml(f: SchemaField, value: unknown, choices?: string[]): string {
     // A secret is never filled in: an empty box means "leave it unchanged".
     const v = f.type === 'secret' ? '' : (value === undefined || value === null ? '' : value);
     body = '<input class="sform-input" id="' + id + '"' + attrs +
-      ' value="' + esc(v) + '" placeholder="' + esc(f.placeholder || '') + '"' +
+      ' value="' + esc(v) + '" placeholder="' + esc(resourceText(f.placeholder) || '') + '"' +
       ' autocomplete="off">';
   }
 
@@ -380,7 +380,7 @@ function buildForm(schema: Schema, values: Record<string, unknown> | null,
   host.innerHTML = tabs.length
     ? '<div class="modal-tabs" id="res_tabs"><div class="stab-bar" role="tablist">' +
         tabs.map((t) => '<button type="button" class="stab" role="tab" data-modaltab="' + esc(t) + '">' +
-          esc(t) + '<span class="card-badge active-blue res-tab-count" data-res-count="' + esc(t) + '"></span>' +
+          esc(resourceText(t) ?? t) + '<span class="card-badge active-blue res-tab-count" data-res-count="' + esc(t) + '"></span>' +
           '</button>').join('') +
       '</div><div class="modal-panels">' +
         tabs.map((t) => '<div class="modal-panel res-tab-panel ff-grid" data-modalpanel="' + esc(t) + '">' +
@@ -690,10 +690,11 @@ function showWarning(d: HandEvents['res:error']): void {
   box.innerHTML =
     '<strong>' + headline + '</strong><br>' + why +
     (d.code === 'stale-warning'
-      ? '<br><em>The values changed since you were asked, so please confirm again.</em>' : '') +
+      ? '<br><em>' + pilotText('The values changed since you were asked, so please confirm again.',
+          'Los valores cambiaron. Vuelve a confirmar la operación.') + '</em>' : '') +
     '<div style="display:flex;gap:.4rem;justify-content:flex-end;margin-top:.5rem">' +
-    '<button class="sbtn sbtn-outline is-sm" id="res_warnCancel">Cancel</button>' +
-    '<button class="sbtn sbtn-danger is-sm" id="res_warnGo">Do it anyway</button></div>';
+    '<button class="sbtn sbtn-outline is-sm" id="res_warnCancel">' + pilotText('Cancel', 'Cancelar') + '</button>' +
+    '<button class="sbtn sbtn-danger is-sm" id="res_warnGo">' + pilotText('Do it anyway', 'Continuar de todos modos') + '</button></div>';
   box.style.display = '';
 
   const ack = d.fingerprint || '';
@@ -725,7 +726,7 @@ function actionBar(schema: Schema, avail: string[]): void {
     // (operator, 2026-10-03): it takes something out of service.
     const tone = a && a.key === 'disable' ? 'sbtn-warn' : 'sbtn-primary';
     return a ? '<button class="sbtn ' + tone + '" data-res-actionbtn="' + esc(a.key) + '">' +
-      esc(a.label) + '</button>' : '';
+      esc(resourceText(a.label) ?? a.label) + '</button>' : '';
   }).join(' ');
 }
 
@@ -736,7 +737,8 @@ function show(schema: Schema, values: Record<string, unknown> | null,
   current = { key: schema.key, id: row ? row.id : null, identity: row ? row.identity : null };
   shown = { schema, options: options || {} };
   const title = el('res_title');
-  if (title) title.textContent = (readOnly ? '' : row ? 'Edit ' : 'Add ') + schema.title;
+  if (title) title.textContent = (readOnly ? '' : row ? pilotText('Edit ', 'Editar ') : pilotText('Add ', 'Agregar ')) +
+    (resourceText(schema.title) ?? schema.title);
   buildForm(schema, values, options);
   actionBar(schema, actions || []);
   lastSave = null;
@@ -785,7 +787,7 @@ function show(schema: Schema, values: Record<string, unknown> | null,
   const save = el('res_save');
   if (save) {
     save.style.display = frozen ? 'none' : '';
-    save.textContent = row ? 'Save' : 'Add ' + schema.label;
+    save.textContent = row ? pilotText('Save', 'Guardar') : pilotText('Add ', 'Agregar ') + (resourceText(schema.label) ?? schema.label);
   }
   // THE PREVIEW BUTTON, shown on a writable form and hidden on a read-only one.
   //
@@ -822,8 +824,9 @@ function show(schema: Schema, values: Record<string, unknown> | null,
 function histButton(kind: 'undo' | 'redo', key: string, on: boolean, label: string): string {
   const glyph = kind === 'undo' ? '↶' : '↷';
   const title = on
-    ? (kind === 'undo' ? 'Undo ' : 'Redo ') + label
-    : 'Nothing to ' + kind;
+    ? (kind === 'undo' ? pilotText('Undo ', 'Deshacer ') : pilotText('Redo ', 'Rehacer ')) + label
+    : kind === 'undo' ? pilotText('Nothing to undo', 'No hay cambios para deshacer')
+      : pilotText('Nothing to redo', 'No hay cambios para rehacer');
   return '<button class="sbtn ' + (on ? 'sbtn-primary' : 'sbtn-ghost') + ' is-sm res-hist"' +
     ' data-res-hist="' + kind + '" data-res-histkey="' + esc(key) + '"' +
     (on ? '' : ' disabled') +
@@ -1092,7 +1095,7 @@ function mountAddSlots(): void {
       // still belong: those rows can be edited.
       ready.filter((s) => s.creatable !== false).map((s) =>
       '<button class="sbtn sbtn-primary is-sm" data-res-addbtn="' + esc(s.key) + '">' +
-      esc('+ Add ' + s.label) +
+      esc(pilotText('+ Add ', '+ Agregar ') + (resourceText(s.label) ?? s.label)) +
       '</button>').join('');
   });
 }
@@ -1370,21 +1373,21 @@ function wire(socket: Socket): void {
       showWarning(d);
       return;
     }
-    const codes: Record<string, string> = {
-      denied: 'You may not change this.',
-      unavailable: 'The router is not reachable.',
-      'stale-row': 'That row changed on the router. Close and reopen it.',
-      'read-only-row': 'This entry cannot be edited here.',
-      'not-creatable': 'This cannot be added here.',
-      'not-editable': 'This can be viewed and deleted here, not edited.',
-      'not-removable': 'This entry cannot be removed here.',
-      'router-denied': 'The router refused the change: the API user lacks permission.',
-      'write-failed': 'The router refused the change.',
-      'bad-request': 'That request was incomplete.',
-      'guard-not-ported': 'This change needs a safety check that is not available yet, so it was refused.',
-      'guard-refused': guardRefusedText(d && d.rule),
-      'rate-limited': 'Too many changes to this router in the last minute. Wait a moment and try again.',
-      'outcome-unknown': 'The router accepted the change, but it could not be confirmed. The table has been refreshed; check it before trying again.',
+    const codes: Record<string, readonly [string, string?]> = {
+      denied: ['You may not change this.', 'No tienes permiso para hacer este cambio.'],
+      unavailable: ['The router is not reachable.', 'No se puede conectar con el router.'],
+      'stale-row': ['That row changed on the router. Close and reopen it.', 'La entrada cambió en el router. Ciérrala y vuelve a abrirla.'],
+      'read-only-row': ['This entry cannot be edited here.', 'Esta entrada no se puede editar aquí.'],
+      'not-creatable': ['This cannot be added here.', 'Esta entrada no se puede agregar aquí.'],
+      'not-editable': ['This can be viewed and deleted here, not edited.', 'Aquí puedes consultar y eliminar la entrada.'],
+      'not-removable': ['This entry cannot be removed here.', 'Esta entrada no se puede quitar aquí.'],
+      'router-denied': ['The router refused the change: the API user lacks permission.', 'El router rechazó el cambio porque el usuario de la API carece de permisos.'],
+      'write-failed': ['The router refused the change.', 'El router rechazó el cambio.'],
+      'bad-request': ['That request was incomplete.', 'La solicitud estaba incompleta.'],
+      'guard-not-ported': ['This change needs a safety check that is not available yet, so it was refused.', 'Se rechazó el cambio porque la comprobación de seguridad requerida aún no está disponible.'],
+      'guard-refused': [guardRefusedText(d && d.rule)],
+      'rate-limited': ['Too many changes to this router in the last minute. Wait a moment and try again.', 'Se hicieron demasiados cambios en este router en el último minuto. Espera un momento y vuelve a intentarlo.'],
+      'outcome-unknown': ['The router accepted the change, but it could not be confirmed. The table has been refreshed; check it before trying again.', 'El router aceptó el cambio y la tabla se actualizó. Revisa la tabla para confirmar el resultado antes de volver a intentarlo.'],
     };
     if (d && d.code === 'invalid' && Array.isArray(d.errors)) {
       setError(d.errors.map((e) => e.message).join('; '));
@@ -1396,10 +1399,11 @@ function wire(socket: Socket): void {
     // end. `rate-limited` and `outcome-unknown` are MikroDash speaking rather
     // than the router, so a "Router:" on those would be a lie.
     const said = (d && d.message) || '';
-    const mapped = (d && codes[d.code]) || '';
+    const [original, spanish] = (d && codes[d.code]) || [''];
+    const mapped = pilotText(original, spanish ?? original);
     setError(mapped
-      ? mapped + (routerSaid[d.code] && said && said !== mapped ? ' Router: ' + said : '')
-      : said || 'The change was refused.');
+      ? mapped + (routerSaid[d.code] && said && said !== original && said !== mapped ? ' Router: ' + said : '')
+      : said || pilotText('The change was refused.', 'Se rechazó el cambio.'));
   });
 
   // ── the preview ───────────────────────────────────────────────────────────

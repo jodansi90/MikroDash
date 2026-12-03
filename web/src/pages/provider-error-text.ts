@@ -18,6 +18,11 @@ const known = new Map([
   ['the endpoint returned no choices; check the model name', 'El proveedor no devolvió una respuesta. Revisa el nombre del modelo.'],
   ['malformed body', 'Los datos de la solicitud no tienen el formato esperado.'],
   ['malformed request', 'Los datos de la solicitud no tienen el formato esperado.'],
+  ['not signed in', 'Inicia sesión para continuar.'],
+  ['administrator access required', 'Esta acción requiere permisos de administración.'],
+  ['settings store unavailable', 'El almacenamiento de configuración no está disponible.'],
+  ['database unavailable', 'La base de datos no está disponible.'],
+  ['could not read the settings', 'No se pudo leer la configuración.'],
   ['no such channel', 'No se encontró el canal de notificaciones.'],
   ['not permitted', 'No tienes permiso para realizar esta acción.'],
   ['this channel has no destination configured', 'Este canal aún no tiene un destino configurado.'],
@@ -57,11 +62,11 @@ export function providerFailure(raw: unknown, fallback: string, selected: Langua
 
   const oidc = /^The provider publishes its issuer as ("(?:[^"\\]|\\.)*")\. Enter it exactly like that, including any trailing slash\.$/.exec(raw);
   if (oidc) {
-    return { text: `El proveedor publica ${oidc[1]} como emisor. Escríbelo tal como aparece, incluida la barra final si la hay.` };
+    return { text: `El proveedor publica ${oidc[1]} como emisor. Escríbelo tal como aparece, incluida la barra final si la hay.`, detail: raw };
   }
   const shared = settingsErrorText(raw, selected);
   const translated = known.get(raw.toLowerCase()) ?? (shared !== raw ? shared : undefined);
-  if (translated) return { text: translated };
+  if (translated) return { text: translated, detail: raw };
 
   if (/^the endpoint redirected;/i.test(raw)) {
     return { text: 'El proveedor redirigió la solicitud. Configura su URL final para proteger la clave de API.', detail: raw };

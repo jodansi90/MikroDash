@@ -96,7 +96,7 @@ const mbpsOrDash = (v: number | null | undefined): string => (v == null ? '-' : 
  * would have had, which is a minute.
  */
 export function peakNoun(resolution: string | undefined): string {
-  return resolution === 'hour' ? pilotText('Hour', "hora") : 'Minute';
+  return resolution === 'hour' ? pilotText('Hour', "hora") : pilotText('Minute', 'Minuto');
 }
 
 // ── Traffic ─────────────────────────────────────────────────────────────────
@@ -126,7 +126,7 @@ function applyTrafficSort(): void {
         esc((+r.rx_mbps).toFixed(3)) + '</td>' +
         '<td style="text-align:right;color:var(--accent-tx)">' +
         esc((+r.tx_mbps).toFixed(3)) + '</td></tr>').join('')
-      : '<tr><td colspan="4" class="tbl-empty">No data for this range.</td></tr>';
+      : '<tr><td colspan="4" class="tbl-empty">' + pilotText('No data for this range.', 'No hay datos en este intervalo.') + '</td></tr>';
   }
   renderSortHeader('rptTrafficThead', TRAFFIC_COLS, trafficSort, applyTrafficSort);
 }
@@ -134,7 +134,7 @@ function applyTrafficSort(): void {
 /** The Traffic History tab. `agg` is the aggregate dropdown's current value. */
 export function renderTraffic(rows: TrafficRow[], summary: IfaceSummary | null, agg: string): void {
   const s = summary || {};
-  const sampleLabel = agg ? pilotText('Buckets', "Grupos de muestras") : 'Samples';
+  const sampleLabel = agg ? pilotText('Buckets', "Grupos de muestras") : pilotText('Samples', 'Muestras');
   // OVER 100% IS A SIGNAL, NOT AN ERROR. The utilisation is deliberately
   // unclamped - see UtilPct on the server - so a link reporting 177% is telling
   // you the configured capacity is wrong. The warning triangle says so without
@@ -146,8 +146,8 @@ export function renderTraffic(rows: TrafficRow[], summary: IfaceSummary | null, 
     stats.innerHTML =
       statCard(mbpsOrDash(s.rxMaxMbps), pilotText('Peak RX', "Pico de recepción")) +
       statCard(mbpsOrDash(s.txMaxMbps), pilotText('Peak TX', "Pico de transmisión")) +
-      statCard(mbpsOrDash(s.rxAvgMbps), 'Avg RX') +
-      statCard(mbpsOrDash(s.txAvgMbps), 'Avg TX') +
+      statCard(mbpsOrDash(s.rxAvgMbps), pilotText('Avg RX', 'Recepción media')) +
+      statCard(mbpsOrDash(s.txAvgMbps), pilotText('Avg TX', 'Transmisión media')) +
       statCard(mbpsOrDash(s.rxP95Mbps), '95th %ile RX') +
       statCard(mbpsOrDash(s.txP95Mbps), '95th %ile TX') +
       statCard(utilPct(s.rxPeakPct ?? null) + ' / ' + utilPct(s.txPeakPct ?? null),
@@ -202,15 +202,15 @@ export function renderBwPage(): void {
         esc(fmtDataMB(+r.rx_mb)) + '</td>' +
         '<td style="text-align:right;color:var(--accent-tx)">' +
         esc(fmtDataMB(+r.tx_mb)) + '</td></tr>').join('')
-      : '<tr><td colspan="4" class="tbl-empty">No data for this range.</td></tr>';
+      : '<tr><td colspan="4" class="tbl-empty">' + pilotText('No data for this range.', 'No hay datos en este intervalo.') + '</td></tr>';
   }
 
   const pager = el('rptBwPager');
   if (pager) pager.style.display = total > BW_PAGE_SIZE ? '' : 'none';
   const info = el('rptBwPageInfo');
   if (info) {
-    info.textContent = pilotText('Page ', "Página ") + (bwPage + 1) + ' of ' + pages +
-      ' (' + total.toLocaleString() + ' rows)';
+    info.textContent = pilotText('Page ', "Página ") + (bwPage + 1) + pilotText(' of ', ' de ') + pages +
+      ' (' + total.toLocaleString() + pilotText(' rows)', ' filas)');
   }
   const prev = el<HTMLButtonElement>('rptBwPrev');
   if (prev) prev.disabled = bwPage === 0;
@@ -230,7 +230,7 @@ export function renderBandwidth(
   rows: BandwidthRow[], summary: IfaceSummary | null, agg: string,
 ): void {
   const s = summary || {};
-  const countLabel = agg ? pilotText('Buckets', "Grupos de muestras") : 'Samples';
+  const countLabel = agg ? pilotText('Buckets', "Grupos de muestras") : pilotText('Samples', 'Muestras');
 
   const stats = el('rptBwStats');
   if (stats) {
@@ -255,10 +255,10 @@ export function renderBandwidth(
     const truncated = !agg && !!s.bandwidthSamples && s.bandwidthSamples > rows.length;
     hint.style.display = truncated ? '' : 'none';
     if (truncated) {
-      hint.textContent = 'Chart and table show ' + rows.length.toLocaleString() +
-        ' of ' + (s.bandwidthSamples as number).toLocaleString() +
-        ' samples - choose an aggregation to cover the full range. ' +
-        'Totals above are for the full range.';
+      hint.textContent = pilotText('Chart and table show ', 'El gráfico y la tabla muestran ') + rows.length.toLocaleString() +
+        pilotText(' of ', ' de ') + (s.bandwidthSamples as number).toLocaleString() +
+        pilotText(' samples - choose an aggregation to cover the full range. ', ' muestras. Elige una agrupación para abarcar todo el intervalo. ') +
+        pilotText('Totals above are for the full range.', 'Los totales corresponden al intervalo completo.');
     }
   }
 

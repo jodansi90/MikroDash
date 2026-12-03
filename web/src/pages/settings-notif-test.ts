@@ -25,6 +25,7 @@
 
 import { uiText as pilotText } from '../language';
 import { el } from '../dom';
+import { appendProviderDetail, providerFailure, type ProviderFailure } from './provider-error-text';
 
 export interface TestChannelSpec {
   btnId: string;
@@ -97,7 +98,7 @@ export const TEST_CHANNELS: TestChannelSpec[] = [
     url: '/api/settings/test-ai', payload: aiTestPayload,
     // NOT "Sent!". Nothing was delivered to anybody: the endpoint answered, the
     // key was accepted and the model name exists, which is a different claim.
-    okText: '✓ Connected',
+    okText: pilotText('✓ Connected', '✓ Conexión establecida'),
     onReply: showCertificate,
   },
 ];
@@ -148,7 +149,13 @@ const val = (id: string): string => el<HTMLInputElement>(id)?.value ?? '';
  * this note goes with it.
  */
 export function resultText(d: { ok?: boolean; error?: string }, okText?: string): string {
-  return d.ok ? (okText || '✓ Sent!') : '✗ ' + (d.error || 'failed');
+  return resultMessage(d, okText).text;
+}
+
+function resultMessage(d: { ok?: boolean; error?: string }, okText?: string): ProviderFailure {
+  if (d.ok) return { text: okText || pilotText('✓ Sent!', '✓ Enviado') };
+  const outcome = providerFailure(d.error, pilotText('failed', 'No se pudo completar la prueba.'));
+  return { text: '✗ ' + outcome.text, detail: outcome.detail };
 }
 
 export function resultColour(ok: boolean): string {
@@ -166,7 +173,7 @@ function wire(spec: TestChannelSpec): void {
     // sign the press did anything.
     btn.disabled = true;
     if (result) {
-      result.textContent = 'Sending…';
+      result.textContent = pilotText('Sending…', 'Conectando…');
       result.style.color = 'var(--text-muted)';
     }
     void fetch(spec.url, {
@@ -183,8 +190,9 @@ function wire(spec: TestChannelSpec): void {
         // - exactly as the live code does, where the throw happens on `data.ok`
         // in the same expression. Reading `d.ok` for the colour first would
         // write a colour and then throw, leaving a coloured empty line.
-        const text = resultText(d, spec.okText);
-        result.textContent = text;
+        const outcome = resultMessage(d, spec.okText);
+        result.textContent = outcome.text;
+        appendProviderDetail(result, outcome.detail);
         result.style.color = resultColour(!!d.ok);
         spec.onReply?.(d);
         // FIVE SECONDS, on success AND on refusal. The live app clears both,
@@ -197,7 +205,9 @@ function wire(spec: TestChannelSpec): void {
         // NO TIMER on this path, matching the live code. A request that never
         // got an answer leaves its message up: there is nothing the operator can
         // have read and dismissed, and clearing it would look like it worked.
-        result.textContent = '✗ ' + e;
+        const outcome = resultMessage({ error: String(e) });
+        result.textContent = outcome.text;
+        appendProviderDetail(result, outcome.detail);
         result.style.color = resultColour(false);
       });
   });

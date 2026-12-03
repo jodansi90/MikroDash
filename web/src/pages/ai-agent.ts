@@ -30,6 +30,7 @@ import { el } from '../dom';
 import { paletteCss } from '../palette';
 import { renderMarkdown } from '../markdown';
 import { warningText } from '../resource';
+import { appendProviderDetail, providerFailure } from './provider-error-text';
 
 type Role = 'you' | 'assistant' | 'error';
 
@@ -65,7 +66,7 @@ const PUNS: readonly string[] = [
 
 export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boolean): void {
   /** What is on screen. The saved copy is the server's; see `ai:history`. */
-  const turns: { role: Role; text: string }[] = [];
+  const turns: { role: Role; text: string; diagnostic?: string }[] = [];
   let waiting = false;
 
   const log = (): HTMLElement | null => el('aiAgentLog');
@@ -106,7 +107,7 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
   }
 
   /** One bubble. Built as nodes; the only text assignment is `textContent`. */
-  function bubble(role: Role, text: string): HTMLElement {
+  function bubble(role: Role, text: string, diagnostic?: string): HTMLElement {
     const wrap = document.createElement('div');
     // LAYOUT IS THE STYLESHEET'S. Every turn spans one centered reading column,
     // and `.ai-turn-you` right-aligns within it; see `.ai-turn` in app.css.
@@ -116,7 +117,7 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
     who.style.fontSize = '.68rem';
     who.style.color = 'var(--text-muted)';
     who.style.marginBottom = '.2rem';
-    who.textContent = role === 'you' ? 'You' : role === 'assistant' ? 'Assistant' : 'Error';
+    who.textContent = role === 'you' ? pilotText('You', 'Tú') : role === 'assistant' ? pilotText('Assistant', 'Asistente') : 'Error';
     wrap.appendChild(who);
 
     const body = document.createElement('div');
@@ -135,6 +136,7 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
       body.appendChild(renderMarkdown(text));
     } else {
       body.textContent = text;
+      appendProviderDetail(body, diagnostic);
     }
     wrap.appendChild(body);
     return wrap;
@@ -147,12 +149,12 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
     if (empty) empty.style.display = turns.length ? 'none' : '';
     // Remove previous turns, leaving the empty-state node in place.
     box.querySelectorAll('.ai-turn').forEach((n) => n.remove());
-    for (const t of turns) box.appendChild(bubble(t.role, t.text));
+    for (const t of turns) box.appendChild(bubble(t.role, t.text, t.diagnostic));
     box.scrollTop = box.scrollHeight;
   }
 
-  function add(role: Role, text: string): void {
-    turns.push({ role, text });
+  function add(role: Role, text: string, diagnostic?: string): void {
+    turns.push({ role, text, diagnostic });
     redraw();
   }
 
@@ -253,7 +255,8 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
     // Whatever streamed before the failure stays on screen, and the error
     // follows it; it is simply no longer being written to.
     endStream();
-    add('error', d.error || 'The request failed.');
+    const failure = providerFailure(d.error, pilotText('The request failed.', 'No se pudo completar la solicitud.'));
+    add('error', failure.text, failure.detail);
   });
 
   // ── A CHANGE THE ASSISTANT WANTS TO MAKE ──────────────────────────────────

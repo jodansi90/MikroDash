@@ -14,6 +14,7 @@
 // answer synchronously awaits it instead, or continues in `.then`.
 
 import { copyText, esc } from './dom';
+import { uiText } from './language';
 
 export interface ConfirmOpts {
   title: string;
@@ -77,10 +78,25 @@ function show(title: string, body: string, buttons: string, focus: string,
   return bg;
 }
 
-const cancelBtn = '<button type="button" class="sbtn sbtn-outline" data-answer="no">Cancel</button>';
+const actionLabels = new Map<string, string>([
+  ['OK', 'Aceptar'], ['Add', 'Agregar'], ['Delete', 'Eliminar'], ['Remove', 'Quitar'],
+  ['Restore', 'Restaurar'], ['Upgrade', 'Actualizar'], ['Link', 'Vincular'], ['Accept', 'Aceptar'],
+  ['Leave', 'Salir'], ['Save copy', 'Guardar copia'], ['Stop', 'Detener'], ['Copy', 'Copiar'],
+  ['Sync', 'Sincronizar'], ['Forget', 'Quitar'], ['Remove entries', 'Quitar registros'],
+  ['Sync anyway', 'Sincronizar de todos modos'], ['Apply and reboot', 'Aplicar y reiniciar'],
+  ['Reboot', 'Reiniciar'], ['Upgrade and reboot', 'Actualizar y reiniciar'],
+  ['End session', 'Cerrar sesión'], ['Reset', 'Restablecer'], ['Continue', 'Continuar'],
+  ['Revoke', 'Revocar'], ['Release', 'Liberar'], ['Renew', 'Renovar'], ['Place', 'Ubicar'],
+  ['Set scale', 'Definir escala'], ['Make new script', 'Crear otro script'],
+  ['Reject', 'Rechazar'], ['Done', 'Listo'],
+]);
+
+const cancelBtn = (): string =>
+  '<button type="button" class="sbtn sbtn-outline" data-answer="no">' +
+  uiText('Cancel', 'Cancelar') + '</button>';
 const mainBtn = (label: string, danger?: boolean): string =>
   '<button type="button" class="sbtn ' + (danger ? 'sbtn-danger' : 'sbtn-primary') + '" data-answer="yes">' +
-  esc(label) + '</button>';
+  esc(uiText(label, actionLabels.get(label) ?? label)) + '</button>';
 
 /** Asks, and answers true only on the confirm button. */
 export function confirmAction(o: ConfirmOpts): Promise<boolean> {
@@ -88,7 +104,7 @@ export function confirmAction(o: ConfirmOpts): Promise<boolean> {
     show(o.title,
       '<p class="confirm-msg">' + esc(o.message) + '</p>' +
         (o.subject ? '<p class="confirm-subject">' + esc(o.subject) + '</p>' : ''),
-      cancelBtn + mainBtn(o.confirmLabel, o.danger), '[data-answer="yes"]',
+      cancelBtn() + mainBtn(o.confirmLabel, o.danger), '[data-answer="yes"]',
       (yes) => resolve(yes));
   });
 }
@@ -104,7 +120,7 @@ export function askText(o: AskOpts): Promise<string | null> {
             esc(o.value || '') + '" placeholder="' + esc(o.placeholder || '') + '">' +
           '<div class="ff-help"></div>' +
         '</div></div>',
-      cancelBtn + mainBtn(o.confirmLabel || 'OK'), '#confirmAskValue',
+      cancelBtn() + mainBtn(o.confirmLabel || 'OK'), '#confirmAskValue',
       (yes, bg) => resolve(yes ? ((bg.querySelector('#confirmAskValue') as HTMLInputElement | null)?.value ?? '') : null));
   });
 }
@@ -116,13 +132,13 @@ export function showCopyable(title: string, message: string, value: string): Pro
     const bg = show(title,
       '<p class="confirm-msg">' + esc(message) + '</p>' +
         '<div class="share-url"><code class="confirm-copy-value">' + esc(value) + '</code>' +
-          '<button class="sbtn sbtn-outline is-sm" type="button" data-copy>Copy</button></div>',
+          '<button class="sbtn sbtn-outline is-sm" type="button" data-copy>' + uiText('Copy', 'Copiar') + '</button></div>',
       mainBtn('Done'), '[data-copy]', () => resolve());
     const btn = bg.querySelector('[data-copy]') as HTMLButtonElement | null;
     btn?.addEventListener('click', () => {
       copyText(value, (ok) => {
-        btn.textContent = ok ? 'Copied' : 'Select and copy';
-        window.setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        btn.textContent = ok ? uiText('Copied', 'Copiado') : uiText('Select and copy', 'Selecciona y copia');
+        window.setTimeout(() => { btn.textContent = uiText('Copy', 'Copiar'); }, 2000);
       });
     });
   });

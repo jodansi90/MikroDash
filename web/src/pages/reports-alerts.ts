@@ -36,7 +36,7 @@ const ALERT_COLS: SortCol[] = [
   { key: 'subject', label: pilotText('Subject', "Asunto"), style: '' },
   { key: 'detail', label: pilotText('Detail', "Detalle"), style: '' },
   { key: 'resolved_at', label: pilotText('Resolved At', "Hora de resolución"), style: '' },
-  { key: 'acknowledged_at', label: 'Acknowledged', style: '' },
+  { key: 'acknowledged_at', label: pilotText('Acknowledged', 'Reconocida'), style: '' },
   { key: 'downtime_ms', label: pilotText('Down Time', "Tiempo de interrupción"), style: 'text-align:right' },
 ];
 
@@ -51,7 +51,7 @@ function applyAlertSort(): void {
       ? sorted.map((r) => {
         const res = r.resolved_at
           ? esc(fmtTs(r.resolved_at))
-          : '<span style="color:var(--accent-warn)">Open</span>';
+          : '<span style="color:var(--accent-warn)">' + pilotText('Open', 'Abierta') + '</span>';
         const dt = r.resolved_at ? fmtDuration(r.resolved_at - r.fired_at) : '-';
         // An open alert offers the button; a resolved one that was never
         // acknowledged shows a dash, because acknowledging something already
@@ -61,7 +61,7 @@ function applyAlertSort(): void {
             (r.acknowledged_by ? ' · ' + esc(r.acknowledged_by) : '')
           : (r.resolved_at ? '-'
             : '<button class="sbtn sbtn-ghost is-sm"' +
-              ' data-ack-id="' + esc(String(r.id)) + '">Acknowledge</button>');
+              ' data-ack-id="' + esc(String(r.id)) + '">' + pilotText('Acknowledge', 'Marcar como reconocida') + '</button>');
         return '<tr>' +
           '<td style="color:var(--text-muted)">' +
           esc(fmtTs(r.fired_at)) + '</td>' +
@@ -75,7 +75,7 @@ function applyAlertSort(): void {
           '<td style="text-align:right">' +
           esc(dt) + '</td></tr>';
       }).join('')
-      : '<tr><td colspan="7" class="tbl-empty">No alerts for this range.</td></tr>';
+      : '<tr><td colspan="7" class="tbl-empty">' + pilotText('No alerts for this range.', 'No hay alertas en este intervalo.') + '</td></tr>';
   }
   renderSortHeader('rptAlertThead', ALERT_COLS, alertSort, applyAlertSort);
 }
@@ -113,9 +113,9 @@ export function renderAlerts(rows: AlertRow[]): void {
   if (stats) {
     stats.innerHTML =
       statCard(rows.length, 'Total') +
-      statCard(open, 'Open') +
-      statCard(resolved, 'Resolved') +
-      statCard(topType, 'Top Type');
+      statCard(open, pilotText('Open', 'Abiertas')) +
+      statCard(resolved, pilotText('Resolved', 'Resueltas')) +
+      statCard(pilotText(topType, alertTitle(topType)), pilotText('Top Type', 'Tipo más frecuente'));
   }
 
   alertRaw = (rows || []).map((r) => ({

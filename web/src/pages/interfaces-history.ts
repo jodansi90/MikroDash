@@ -100,9 +100,9 @@ const LIVE_RANGES: Array<{ key: string; label: string; secs: number; smooth: boo
  *  aggregation each is drawn at; these are the labels and the keys it takes. */
 const HISTORY_RANGES: Array<{ key: string; label: string }> = [
   { key: '1h', label: pilotText('1 hour', "1 hora") },
-  { key: '24h', label: '24 hours' },
+  { key: '24h', label: pilotText('24 hours', '24 horas') },
   { key: '7d', label: pilotText('7 days', "7 días") },
-  { key: '30d', label: '30 days' },
+  { key: '30d', label: pilotText('30 days', '30 días') },
 ];
 
 let activeID = '';
@@ -261,10 +261,10 @@ function stats(d: HistoryReply): string {
 
 function statsInner(d: HistoryReply): string {
   return '' +
-    statBox(fmtDataMB(d.rxTotalMb), 'Downloaded', 'ifh-rx') +
-    statBox(fmtDataMB(d.txTotalMb), 'Uploaded', 'ifh-tx') +
-    statBox(d.rxMaxMbps == null ? '-' : fmtMbps(d.rxMaxMbps), 'Peak down', 'ifh-rx') +
-    statBox(d.txMaxMbps == null ? '-' : fmtMbps(d.txMaxMbps), 'Peak up', 'ifh-tx');
+    statBox(fmtDataMB(d.rxTotalMb), pilotText('Downloaded', 'Descarga acumulada'), 'ifh-rx') +
+    statBox(fmtDataMB(d.txTotalMb), pilotText('Uploaded', 'Subida acumulada'), 'ifh-tx') +
+    statBox(d.rxMaxMbps == null ? '-' : fmtMbps(d.rxMaxMbps), pilotText('Peak down', 'Pico de descarga'), 'ifh-rx') +
+    statBox(d.txMaxMbps == null ? '-' : fmtMbps(d.txMaxMbps), pilotText('Peak up', 'Pico de subida'), 'ifh-tx');
 }
 
 /** The LIVE stat line: the current rate and the peak inside the window.
@@ -294,10 +294,10 @@ function liveStatsInner(all: readonly TrafficPoint[]): string {
   const nowPt = pts[pts.length - 1];
   const maxRx = pts.reduce((a, p) => (p.rx_mbps > a ? p.rx_mbps : a), 0);
   const maxTx = pts.reduce((a, p) => (p.tx_mbps > a ? p.tx_mbps : a), 0);
-  return statBox(fmtMbps(nowPt ? nowPt.rx_mbps : 0), 'Down', 'ifh-rx') +
-    statBox(fmtMbps(nowPt ? nowPt.tx_mbps : 0), 'Up', 'ifh-tx') +
-    statBox(fmtMbps(maxRx), 'Peak down', 'ifh-rx') +
-    statBox(fmtMbps(maxTx), 'Peak up', 'ifh-tx');
+  return statBox(fmtMbps(nowPt ? nowPt.rx_mbps : 0), pilotText('Down', 'Descarga'), 'ifh-rx') +
+    statBox(fmtMbps(nowPt ? nowPt.tx_mbps : 0), pilotText('Up', 'Subida'), 'ifh-tx') +
+    statBox(fmtMbps(maxRx), pilotText('Peak down', 'Pico de descarga'), 'ifh-rx') +
+    statBox(fmtMbps(maxTx), pilotText('Peak up', 'Pico de subida'), 'ifh-tx');
 }
 
 function rangeBar(): string {
@@ -328,8 +328,8 @@ function recordControl(d: HistoryReply): string {
   const isWan = !!d.defaultIf && d.defaultIf === iface;
   const on = isWan || !!d.recorded;
   return '<label class="stoggle stoggle-bare ifh-rec">' +
-    '<span class="stoggle-label">Record Traffic History' +
-    (isWan ? '<span class="ifh-note-dim"> · this router&#39;s WAN</span>' : '') +
+    '<span class="stoggle-label">' + pilotText('Record Traffic History', 'Registrar historial de tráfico') +
+    (isWan ? '<span class="ifh-note-dim">' + pilotText(' · this router&#39;s WAN', ' · WAN de este router') + '</span>' : '') +
     '</span>' +
     '<span class="stoggle-switch">' +
     '<input type="checkbox" class="ifh-record"' + (on ? ' checked' : '') +
@@ -356,7 +356,7 @@ function body(d: HistoryReply | null): string {
   if (isLive(range)) {
     const pts = liveWindow();
     if (!pts.length) {
-      return '<div class="ifh-note">Waiting for the first live sample&#8230;</div>';
+      return '<div class="ifh-note">' + pilotText('Waiting for the first live sample&#8230;', 'Esperando la primera muestra en vivo…') + '</div>';
     }
     return '<div class="ifh-chart"><canvas id="ifhChart" height="150"></canvas></div>' +
       liveStats(pts) +
@@ -367,7 +367,7 @@ function body(d: HistoryReply | null): string {
         (d.recorded ? '' : pilotText('Not recorded, so the ranges on the right have no history to draw. ', "El registro de tráfico está desactivado para esta interfaz. ")) +
         recordControl(d) + '</div>' : '');
   }
-  if (!d) return '<div class="ifh-note">Loading&#8230;</div>';
+  if (!d) return '<div class="ifh-note">' + pilotText('Loading&#8230;', 'Cargando…') + '</div>';
   if (d.rows && d.rows.length) {
     return '<div class="ifh-chart"><canvas id="ifhChart" height="150"></canvas></div>' +
       stats(d) +
@@ -380,16 +380,16 @@ function body(d: HistoryReply | null): string {
     // may change the router record; everybody else is told the state and who
     // can change it, rather than shown a control that would be refused.
     return '<div class="ifh-note">' +
-      '<div class="ifh-note-title">This interface is not being recorded</div>' +
-      '<div>History is kept for ' +
+      '<div class="ifh-note-title">' + pilotText('This interface is not being recorded', 'El registro está desactivado para esta interfaz') + '</div>' +
+      '<div>' + pilotText('History is kept for ', 'Se guarda el historial de ') +
       (d.defaultIf ? pilotText('the WAN interface (', "la interfaz WAN (") + esc(d.defaultIf) + ')' : pilotText('the WAN interface', "la interfaz WAN")) +
-      pilotText(' and any interface switched on here. Recording one costs a row a minute ', " y de las interfaces cuyo registro actives aquí. Cada interfaz ocupa una fila por minuto ") +
-      'on disk and no extra connection to the router. Live still works either way.</div>' +
+      pilotText(' and any interface switched on here. Recording one costs a row a minute ', " y de las interfaces cuyo registro actives aquí. Cada interfaz ocupa una fila por minuto") +
+      pilotText('on disk and no extra connection to the router. Live still works either way.', ' en disco y no requiere otra conexión al router. La vista en vivo está disponible en ambos casos.') + '</div>' +
       (d.mayRecord ? recordControl(d)
-        : '<div class="ifh-note-dim">An administrator can switch it on.</div>') +
+        : '<div class="ifh-note-dim">' + pilotText('An administrator can switch it on.', 'Un administrador puede activar el registro.') + '</div>') +
       '</div>';
   }
-  return '<div class="ifh-note">No traffic recorded in this range yet.' +
+  return '<div class="ifh-note">' + pilotText('No traffic recorded in this range yet.', 'Todavía no hay tráfico registrado en este intervalo.') +
     '<div class="ifh-note-dim">' + recordControl(d) + '</div></div>';
 }
 
@@ -618,7 +618,7 @@ function tick(ts: number, now: number): string {
   const d = new Date(ts);
   if (isLive(range)) {
     const age = Math.round((now - ts) / 1000);
-    if (age <= 0) return 'now';
+    if (age <= 0) return pilotText('now', 'ahora');
     if (age < 90) return '-' + age + 's';
     return '-' + Math.round(age / 60) + 'm';
   }
@@ -744,9 +744,9 @@ export function initInterfaceHistory(socket: {
       // EVERY OPEN STARTS ON LIVE. See the declaration of `range`.
       range = 'live';
       return '<div class="ifh">' +
-        '<div class="ifh-head"><div class="ifh-title">Traffic</div>' +
+        '<div class="ifh-head"><div class="ifh-title">' + pilotText('Traffic', 'Tráfico') + '</div>' +
         rangeBar() + '</div>' +
-        '<div id="ifhBody"><div class="ifh-note">Loading&#8230;</div></div>' +
+        '<div id="ifhBody"><div class="ifh-note">' + pilotText('Loading&#8230;', 'Cargando…') + '</div></div>' +
         '</div>';
     },
     wire() {

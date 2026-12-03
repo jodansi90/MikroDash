@@ -17,6 +17,7 @@
  * silently keeps a value is how an operator deletes their own configuration.
  */
 
+import { appendProviderDetail, providerFailure } from './provider-error-text';
 import { uiText as pilotText } from '../language';
 import { el, esc, modalTabs } from '../dom';
 import { confirmAction } from '../confirm';
@@ -505,17 +506,19 @@ function setChecked(id: string, on: boolean): void {
   if (e) e.checked = on;
 }
 
-function setError(msg: string): void {
+function setError(msg: string, diagnostic?: string): void {
   const e = el('nchanError');
   if (!e) return;
   e.textContent = msg;
+  appendProviderDetail(e, diagnostic);
   e.style.display = msg ? 'block' : 'none';
 }
 
-function setTestResult(msg: string, bad?: boolean): void {
+function setTestResult(msg: string, bad?: boolean, diagnostic?: string): void {
   const e = el('nchanTestResult');
   if (!e) return;
   e.textContent = msg;
+  appendProviderDetail(e, diagnostic);
   e.style.display = msg ? 'inline' : 'none';
   e.style.color = bad ? 'var(--accent-err)' : 'var(--accent-tx)';
 }
@@ -587,6 +590,7 @@ async function save(): Promise<void> {
   const btn = el<HTMLButtonElement>('nchanSaveBtn');
   if (btn) btn.disabled = true;
   setError('');
+  const fallback = pilotText('The channel could not be saved.', 'No se pudo guardar el canal.');
   try {
     const url = editing ? '/api/notify-channels/' + encodeURIComponent(editing.id)
       : '/api/notify-channels';
@@ -598,13 +602,14 @@ async function save(): Promise<void> {
     });
     const j = await r.json();
     if (!r.ok || !j || j.ok === false) {
-      setError((j && (j.error || j.message)) || 'The channel could not be saved.');
+      const failure = providerFailure(j?.error || j?.message, fallback);
+      setError(failure.text, failure.detail);
       return;
     }
     show(false);
     await load();
   } catch {
-    setError('The channel could not be saved.');
+    setError(fallback);
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -612,18 +617,20 @@ async function save(): Promise<void> {
 
 async function test(id: string, btn?: HTMLButtonElement): Promise<void> {
   if (btn) btn.disabled = true;
-  setTestResult('Sending…');
+  setTestResult(pilotText('Sending…', 'Enviando…'));
+  const fallback = pilotText('Test failed', 'No se pudo enviar la notificación de prueba.');
   try {
     const r = await fetch('/api/notify-channels/' + encodeURIComponent(id) + '/test',
       { method: 'POST', credentials: 'same-origin' });
     const j = await r.json();
     if (!r.ok || !j || j.ok === false) {
-      setTestResult((j && (j.error || j.message)) || 'Test failed', true);
+      const failure = providerFailure(j?.error || j?.message, fallback);
+      setTestResult(failure.text, true, failure.detail);
       return;
     }
-    setTestResult('Sent');
+    setTestResult(pilotText('Sent', 'Notificación enviada'));
   } catch {
-    setTestResult('Test failed', true);
+    setTestResult(fallback, true);
   } finally {
     if (btn) btn.disabled = false;
   }

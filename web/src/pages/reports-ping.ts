@@ -80,7 +80,7 @@ export function renderPingPage(): void {
           '<td style="text-align:right"' + lossClass + '>' +
           esc((+r.loss_pct).toFixed(1)) + '%</td></tr>';
       }).join('')
-      : '<tr><td colspan="4" class="tbl-empty">No data for this range.</td></tr>';
+      : '<tr><td colspan="4" class="tbl-empty">' + pilotText('No data for this range.', 'No hay datos en este intervalo.') + '</td></tr>';
   }
 
   const pager = el('rptPingPager');
@@ -89,8 +89,8 @@ export function renderPingPage(): void {
   // `toLocaleString` on the count, so 12,345 rows reads as a number rather than
   // a serial. The original's, and it follows the browser's locale.
   if (info) {
-    info.textContent = pilotText('Page ', "Página ") + (pingPage + 1) + ' of ' + pages +
-      ' (' + total.toLocaleString() + ' rows)';
+    info.textContent = pilotText('Page ', "Página ") + (pingPage + 1) + pilotText(' of ', ' de ') + pages +
+      ' (' + total.toLocaleString() + pilotText(' rows)', ' filas)');
   }
   const prev = el<HTMLButtonElement>('rptPingPrev');
   if (prev) prev.disabled = pingPage === 0;
@@ -140,7 +140,7 @@ export function renderPing(rows: PingRow[]): void {
       statCard(avgRtt !== '-' ? avgRtt + ' ms' : '-', pilotText('Avg RTT', "RTT medio")) +
       statCard(maxRtt !== '-' ? maxRtt + ' ms' : '-', pilotText('Max RTT', "RTT máximo")) +
       statCard(avgLoss !== '-' ? avgLoss + '%' : '-', pilotText('Avg Loss', "Pérdida media")) +
-      statCard(rows.length.toLocaleString(), 'Samples');
+      statCard(rows.length.toLocaleString(), pilotText('Samples', 'Muestras'));
   }
 
   renderPingChart(rows);
@@ -212,7 +212,7 @@ function applyConnSort(): void {
   if (tbody) {
     if (!sorted.length) {
       tbody.innerHTML = '<tr><td colspan="' + (connAgg ? 5 : 3) +
-        '" class="tbl-empty">No connectivity events for this range.</td></tr>';
+        '" class="tbl-empty">' + pilotText('No connectivity events for this range.', 'No hay eventos de conectividad en este intervalo.') + '</td></tr>';
     } else if (connAgg) {
       tbody.innerHTML = sorted.map((r) =>
         '<tr>' +
@@ -229,8 +229,8 @@ function applyConnSort(): void {
     } else {
       tbody.innerHTML = sorted.map((r) => {
         const badge = r.connected
-          ? '<span class="pill pill-ok pill-dot">Online</span>'
-          : '<span class="pill pill-err pill-dot">Offline</span>';
+          ? '<span class="pill pill-ok pill-dot">' + pilotText('Online', 'En línea') + '</span>'
+          : '<span class="pill pill-err pill-dot">' + pilotText('Offline', 'Sin conexión') + '</span>';
         // "ONGOING" IS NOT ZERO. A null duration on an offline row means the
         // outage has no end yet - the annotation walks backwards and finds no
         // online event after it - and showing 0s would report a router that is
@@ -238,7 +238,7 @@ function applyConnSort(): void {
         const dur = !r.connected
           ? (r.downtime_ms != null
             ? esc(fmtDuration(r.downtime_ms))
-            : '<span style="color:var(--accent-warn)">Ongoing</span>')
+            : '<span style="color:var(--accent-warn)">' + pilotText('Ongoing', 'En curso') + '</span>')
           : '<span style="color:var(--text-muted)">-</span>';
         return '<tr>' +
           '<td style="color:var(--text-muted)">' +
@@ -284,10 +284,10 @@ export function renderConn(rows: ConnRow[], agg: string): void {
     stats.innerHTML =
       statCard(uptime, pilotText('Connection Uptime', "Tiempo de conexión")) +
       statCard(onlineN, pilotText('Online Events', "Eventos de conexión")) +
-      statCard(offlineN, 'Offline Events') +
+      statCard(offlineN, pilotText('Offline Events', 'Eventos de desconexión')) +
       (!connAgg && totalDownMs
         ? statCard(fmtDuration(totalDownMs), pilotText('Total Downtime', "Tiempo total de interrupción"))
-        : statCard(rows.length, connAgg ? 'Buckets' : pilotText('Total Events', "Total de eventos")));
+        : statCard(rows.length, connAgg ? pilotText('Buckets', 'Intervalos') : pilotText('Total Events', "Total de eventos")));
   }
 
   connRaw = rows;
