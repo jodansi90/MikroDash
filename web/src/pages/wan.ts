@@ -182,7 +182,7 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
   }
 
   function emptyState(): string {
-    if (!data) return 'Waiting for WAN data&hellip;';
+    if (!data) return pilotText('Waiting for WAN data&hellip;', 'Esperando datos de WAN…');
     if (data.denied) return pilotText('This router\'s MikroDash account cannot read the internet-detection state.', "La cuenta de MikroDash no tiene permiso para consultar la detección de Internet.");
     if (data.uplinkSource === 'manual') {
       return pilotText('No interfaces are declared as uplinks. Tick the ones that carry the internet.', "Selecciona las interfaces que conectan a Internet.");

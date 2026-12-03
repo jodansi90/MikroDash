@@ -193,7 +193,7 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
    */
   function emptyState(term: string, menu: string): string {
     if (term) return pilotText('No queues match that search.', "Ninguna cola coincide con la búsqueda.");
-    if (!data) return 'Waiting for queue data&hellip;';
+    if (!data) return pilotText('Waiting for queue data&hellip;', 'Esperando datos de colas…');
     if (data.denied) return pilotText('This router\'s MikroDash account cannot read queues.', "La cuenta de MikroDash carece de permiso para consultar las colas de este router.");
     return menu === 'simple'
       ? pilotText('No simple queues on this router. A simple queue caps the bandwidth of one target - an address, a subnet, or an interface.', "Este router no tiene colas simples. Una cola simple limita el ancho de banda de una dirección, subred o interfaz.") +

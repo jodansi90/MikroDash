@@ -758,7 +758,7 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
     const count = st.data ? st.data.nodes.filter((n) => n.kind !== 'core').length : 0;
     if (!st.data) {
       emptyEl.className = 'topo-empty show';
-      emptyEl.innerHTML = '<b>Waiting for the router…</b>';
+      emptyEl.innerHTML = '<b>' + pilotText('Waiting for the router…', 'Esperando al router…') + '</b>';
       return;
     }
     if (count) {

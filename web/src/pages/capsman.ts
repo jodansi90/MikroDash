@@ -365,7 +365,7 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
 
     if (!rows.length) {
       tbody.innerHTML = '<tr><td colspan="' + String(COLSPAN[t] || 0) + '" class="empty-state">' +
-        (data ? pilotText('Nothing configured here yet.', "Aún no hay configuración.") : 'Waiting for CAPsMAN data&hellip;') + '</td></tr>';
+        (data ? pilotText('Nothing configured here yet.', "Aún no hay configuración.") : pilotText('Waiting for CAPsMAN data&hellip;', 'Esperando datos de CAPsMAN…')) + '</td></tr>';
       return;
     }
 

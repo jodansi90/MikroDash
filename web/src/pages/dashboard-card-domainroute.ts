@@ -49,7 +49,7 @@ function draw(d: DomainRoutingStatus): void {
 
 function reset(): void {
   const head = el('dc-drVerdict');
-  if (head) head.textContent = 'Waiting for the router…';
+  if (head) head.textContent = pilotText('Waiting for the router…', 'Esperando al router…');
   for (const id of ['dc-drFacts', 'dc-drRules']) {
     const e = el(id);
     if (e) e.innerHTML = '';

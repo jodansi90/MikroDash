@@ -111,7 +111,7 @@ function draw(d: SecScorePayload): void {
 function reset(): void {
   last = null;
   setText('dc-secVal', '-');
-  setText('dc-secLabel', 'Waiting for the router…');
+  setText('dc-secLabel', pilotText('Waiting for the router…', 'Esperando al router…'));
   setText('dc-secMeta', '');
   const sevs = el('dc-secSevs');
   if (sevs) sevs.innerHTML = '';

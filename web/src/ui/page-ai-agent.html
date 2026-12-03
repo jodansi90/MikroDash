@@ -8,7 +8,7 @@
           </div>
           <div class="hdr-actions">
             <button id="aiAgentClear" class="sbtn sbtn-ghost is-sm" type="button"
-                    title="Delete this conversation. The assistant forgets it too.">
+                    title="Delete this conversation. The assistant forgets it too." data-es-title="Borra esta conversación y su contexto para el asistente.">
               <!--es:Borrar%20conversaci%C3%B3n-->Clear
             </button>
           </div>
@@ -35,13 +35,13 @@
                   <svg viewBox="0 0 24 24"><path d="M10 3c.6 3.9 3.1 6.4 7 7-3.9.6-6.4 3.1-7 7-.6-3.9-3.1-6.4-7-7 3.9-.6 6.4-3.1 7-7z"/><path d="M18.5 2.5c.25 1.4 1.1 2.25 2.5 2.5-1.4.25-2.25 1.1-2.5 2.5-.25-1.4-1.1-2.25-2.5-2.5 1.4-.25 2.25-1.1 2.5-2.5z"/><path d="M18.5 16.5c.2 1 .8 1.6 1.8 1.8-1 .2-1.6.8-1.8 1.8-.2-1-.8-1.6-1.8-1.8 1-.2 1.6-.8 1.8-1.8z"/></svg>
                 </div>
                 <h2 class="ai-welcome-title"><!--es:Preg%C3%BAntame%20sobre%20tu%20router-->Ask me anything about your router</h2>
-                <p class="ai-welcome-text">
+                <p class="ai-welcome-text"><!--es:Puedo%20leer%20la%20configuraci%C3%B3n%20del%20router%2C%20revisar%20su%20estado%20y%20aplicar%20cambios%20con%20las%20mismas%20herramientas%2C%20permisos%2C%20comprobaciones%20y%20registro%20de%20auditor%C3%ADa%20que%20el%20panel.%20Antes%20de%20aplicar%20cambios%2C%20te%20pido%20confirmaci%C3%B3n%20si%20esa%20opci%C3%B3n%20est%C3%A1%20activa%20en%20Configuraci%C3%B3n.-->
                   I can read its configuration, check how it is doing, and make changes with the
                   same tools as the dashboard: the same permissions, the same safety checks and the
                   same audit trail. I ask before changing anything, unless you have turned that off
                   in Settings.
                 </p>
-                <div class="ai-suggest-label">Try one of these</div>
+                <div class="ai-suggest-label"><!--es:Prueba%20una%20de%20estas%20sugerencias-->Try one of these</div>
                 <div class="ai-suggest-grid">
                   <button class="ai-suggest" type="button" data-ai-prompt="Run a security check on this router. Explain the most important findings first, and what I should do about each.">
                     <span class="ai-suggest-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
@@ -57,15 +57,15 @@
                   </button>
                   <button class="ai-suggest" type="button" data-ai-prompt="Review the firewall rules. Point out anything risky, redundant or missing, and suggest fixes.">
                     <span class="ai-suggest-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 10h18M3 15h18M9 4v6M15 10v5M9 15v5"/></svg></span>
-                    <span class="ai-suggest-text"><span class="ai-suggest-title"><!--es:Revisi%C3%B3n%20del%20cortafuegos-->Firewall review</span><span class="ai-suggest-sub">Spot risky, redundant or missing rules</span></span>
+                    <span class="ai-suggest-text"><span class="ai-suggest-title"><!--es:Revisi%C3%B3n%20del%20cortafuegos-->Firewall review</span><span class="ai-suggest-sub"><!--es:Detecta%20reglas%20riesgosas%2C%20redundantes%20o%20ausentes-->Spot risky, redundant or missing rules</span></span>
                   </button>
                   <button class="ai-suggest" type="button" data-ai-prompt="Look through the recent logs for errors or warnings and explain what they mean and whether I need to act.">
                     <span class="ai-suggest-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></span>
-                    <span class="ai-suggest-text"><span class="ai-suggest-title">Recent problems</span><span class="ai-suggest-sub"><!--es:Errores%20y%20avisos%20recientes%20en%20los%20registros-->Errors and warnings from the logs, explained</span></span>
+                    <span class="ai-suggest-text"><span class="ai-suggest-title"><!--es:Problemas%20recientes-->Recent problems</span><span class="ai-suggest-sub"><!--es:Errores%20y%20avisos%20recientes%20en%20los%20registros-->Errors and warnings from the logs, explained</span></span>
                   </button>
                   <button class="ai-suggest" type="button" data-ai-prompt="List the devices connected to this router, with their names, addresses and how they are connected.">
                     <span class="ai-suggest-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M8 20h8M12 15v5"/></svg></span>
-                    <span class="ai-suggest-text"><span class="ai-suggest-title">Connected devices</span><span class="ai-suggest-sub"><!--es:Qui%C3%A9n%20est%C3%A1%20en%20la%20red%2C%20por%20nombre%20y%20direcci%C3%B3n-->Who is on the network, by name and address</span></span>
+                    <span class="ai-suggest-text"><span class="ai-suggest-title"><!--es:Dispositivos%20conectados-->Connected devices</span><span class="ai-suggest-sub"><!--es:Qui%C3%A9n%20est%C3%A1%20en%20la%20red%2C%20por%20nombre%20y%20direcci%C3%B3n-->Who is on the network, by name and address</span></span>
                   </button>
                 </div>
               </div>
@@ -117,12 +117,12 @@
                  the approval frame only. The model never supplies or sees it. -->
             <div id="aiProposeCreds" class="ff-row ai-propose-field" hidden>
               <input id="aiProposeUser" class="sform-input" type="text" autocomplete="off" spellcheck="false"
-                     placeholder="User on the far router" aria-label="User on the far router"/>
+                     placeholder="User on the far router" data-es-placeholder="Usuario del router remoto" aria-label="User on the far router" data-es-aria-label="Usuario del router remoto"/>
               <input id="aiProposePass" class="sform-input" type="password" autocomplete="new-password"
-                     placeholder="Password" aria-label="Password on the far router"/>
+                     placeholder="Password" data-es-placeholder="Contraseña" aria-label="Password on the far router" data-es-aria-label="Contraseña del router remoto"/>
             </div>
             <div style="display:flex;gap:.45rem;justify-content:flex-end;margin-top:.7rem">
-              <button id="aiProposeReject" class="sbtn sbtn-outline" type="button">Don&rsquo;t change it</button>
+              <button id="aiProposeReject" class="sbtn sbtn-outline" type="button"><!--es:Cancelar%20el%20cambio-->Don&rsquo;t change it</button>
               <button id="aiProposeApprove" class="sbtn sbtn-danger" type="button"><!--es:Aplicar%20este%20cambio-->Apply this change</button>
             </div>
           </div>
@@ -130,7 +130,7 @@
           <div style="border-top:1px solid var(--border);padding:.7rem 1rem">
             <div class="ai-column" style="display:flex;gap:.6rem;align-items:flex-end">
               <textarea id="aiAgentInput" class="sform-input" rows="2"
-                        placeholder="Ask about this router&hellip;  (Enter to send, Shift+Enter for a new line)"
+                        placeholder="Ask about this router&hellip;  (Enter to send, Shift+Enter for a new line)" data-es-placeholder="Pregunta sobre este router… (Intro para enviar, Mayús+Intro para una nueva línea)"
                         autocomplete="off"
                         style="flex:1"></textarea>
               <button id="aiAgentSend" class="sbtn sbtn-primary" type="button"><!--es:Enviar-->Send</button>
@@ -143,7 +143,7 @@
            Stated on the page rather than only in Settings. An operator reading
            an answer should be able to see, without navigating away, that the
            question and the router summary went to the configured endpoint. -->
-      <p style="font-size:.71rem;color:var(--text-muted);margin:.7rem .2rem 0">
+      <p style="font-size:.71rem;color:var(--text-muted);margin:.7rem .2rem 0"><!--es:Las%20preguntas%20y%20un%20resumen%20del%20router%20se%20env%C3%ADan%20al%20servicio%20configurado%20en%20Configuraci%C3%B3n%20%E2%86%92%20Agente%20de%20IA.%20La%20conversaci%C3%B3n%20se%20guarda%20por%20router%20para%20que%20el%20asistente%20pueda%20retomarla.%20Puedes%20borrarla%20con%20el%20bot%C3%B3n%20Borrar%20conversaci%C3%B3n.%20El%20historial%20caduca%20seg%C3%BAn%20el%20plazo%20definido%20en%20Configuraci%C3%B3n%20%E2%86%92%20Retenci%C3%B3n%20de%20datos%20%2830%20d%C3%ADas%20de%20forma%20predeterminada%29.-->
         Questions and a summary of this router are sent to the endpoint configured in
         Settings &rarr; AI Agent. Your conversation about each router is saved so the
         assistant can follow up; Clear deletes it, and it expires after the chat history

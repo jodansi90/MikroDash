@@ -197,7 +197,7 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
         '<td>' + (u.protected ? lockCell('account') : '') + '</td>' +
       '</tr>';
     }).join('') : '<tr><td colspan="6" class="empty-state">' +
-      (term ? pilotText('No users match that search.', "Ningún usuario coincide con la búsqueda.") : 'Waiting for user data&hellip;') + '</td></tr>';
+      (term ? pilotText('No users match that search.', "Ningún usuario coincide con la búsqueda.") : pilotText('Waiting for user data&hellip;', 'Esperando datos de usuarios…')) + '</td></tr>';
   }
 
   function renderGroups(): void {

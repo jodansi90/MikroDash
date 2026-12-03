@@ -241,7 +241,7 @@ function renderTabs(area: Area): void {
     '<button class="stab' + (i === at ? ' active' : '') + '" type="button" role="tab"' +
     ' aria-selected="' + (i === at ? 'true' : 'false') + '"' +
     ' data-areatab="' + esc(area.key) + '" data-areatabindex="' + i + '">' +
-    esc(title) + '</button>').join('');
+    esc(title === 'Settings' ? pilotText('Settings', 'Configuración') : title) + '</button>').join('');
 }
 
 /** Point the Add slot at the table on screen, and let the engine fill it. */
@@ -284,20 +284,21 @@ function render(area: Area): void {
   if (!(table?.groupBy && openGroup[area.key + '#' + at])) body.removeAttribute('data-open-group');
 
   if (!payload) {
-    body.innerHTML = '<div class="empty-state">Waiting&hellip;</div>';
+    body.innerHTML = '<div class="empty-state">' + pilotText('Waiting&hellip;', 'Esperando…') + '</div>';
     return;
   }
   // THREE DIFFERENT SENTENCES, because they have three different fixes: the
   // account cannot read the menu, this build has no such menu, or the router
   // genuinely holds none of these.
   if (payload.denied) {
-    body.innerHTML = '<div class="empty-state">This router’s MikroDash account cannot read ' +
-      esc(declared.resource) + '. RouterOS requires a user group with permission for this menu.</div>';
+    body.innerHTML = '<div class="empty-state">' + pilotText('This router’s MikroDash account cannot read ', 'La cuenta de MikroDash de este router no puede leer ') +
+      esc(declared.resource) + pilotText('. RouterOS requires a user group with permission for this menu.',
+        '. RouterOS requiere un grupo de usuarios con permiso para este menú.') + '</div>';
     return;
   }
   if (table?.unsupported) {
-    body.innerHTML = '<div class="empty-state">This router does not have that menu. ' +
-      'It may need a package this RouterOS build does not include.</div>';
+    body.innerHTML = '<div class="empty-state">' + pilotText('This router does not have that menu. It may need a package this RouterOS build does not include.',
+      'Este menú no está disponible en el router. Puede requerir un paquete que esta versión de RouterOS no incluye.') + '</div>';
     return;
   }
 
@@ -314,7 +315,7 @@ function render(area: Area): void {
           '<th style="width:34%">' + esc(columnLabel(c)) + '</th>' +
           '<td>' + valueCell(declared.pills[c], r.values?.[c]) + '</td></tr>').join('') +
         '</tbody></table>'
-      : '<div class="empty-state">The router did not return these settings.</div>';
+      : '<div class="empty-state">' + pilotText('The router did not return these settings.', 'El router no devolvió esta configuración.') + '</div>';
     syncAddSlot(area);
     return;
   }
