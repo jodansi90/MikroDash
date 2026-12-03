@@ -1,0 +1,45 @@
+name: Validar la imagen publicada del piloto
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  imagen:
+    if: github.repository == 'jodansi90/MikroDash'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      IMAGE: ghcr.io/jodansi90/mikrodash-es@sha256:09fb7120cfb0fab6b6e6f2873a3261922da7322286dd9c553962441deee6c155
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Preparar Chromium y el extractor PDF
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mikrodash-qa" --no-audit --no-fund playwright-core@1.58.2
+          if ! command -v pdftotext; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Descargar y probar la imagen con datos ficticios
+        run: |
+          set -euo pipefail
+          test_data="$(mktemp -d)"
+          trap 'docker rm -f mikrodash-qa >/dev/null 2>&1 || true' EXIT
+          docker pull "$IMAGE"
+          docker run --detach --name mikrodash-qa --publish 127.0.0.1:31987:3081 \
+            --volume "$test_data:/data" "$IMAGE" \
+            -listen :3081 -data /data -web /app/web/dist -static /app/web/public -no-pool
+          for attempt in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:31987/login -o /dev/null && break
+            sleep 1
+          done
+          docker logs mikrodash-qa > "$RUNNER_TEMP/mikrodash-qa.log" 2>&1
+          sudo chown -R "$(id -u):$(id -g)" "$test_data"
+          export NODE_PATH="$RUNNER_TEMP/mikrodash-qa/node_modules"
+          export CHROME_BIN="$(command -v google-chrome)"
+          node tools/probar-imagen-piloto.cjs http://127.0.0.1:31987 \
+            "$RUNNER_TEMP/mikrodash-qa.log" "$test_data/mikrodash.db"
