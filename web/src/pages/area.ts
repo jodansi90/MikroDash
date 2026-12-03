@@ -38,7 +38,8 @@
 // styles. `PillKind` is generated from Go's list, so `PILLS` below missing a
 // kind, or naming one Go does not have, fails tsc.
 
-import { uiText as pilotText } from '../language';
+import { language, uiText as pilotText } from '../language';
+import { localizedPageTitle } from '../language-pages';
 import type { PillTone } from '../palette';
 import { el, esc, resRow, renderSortHeader, sortRows, debounce, pill, type SortCol, type SortState } from '../dom';
 import { mountAdds, mountRows } from '../resource';
@@ -516,8 +517,23 @@ export function mountAreaNav(): void {
   }
 }
 
+function localizeAreaShells(): void {
+  if (language() !== 'es') return;
+  for (const area of AREAS) {
+    const card = el('areaCard-' + area.key);
+    if (!card) continue;
+    const heading = card.querySelector('h3.card-title');
+    if (heading) heading.textContent = localizedPageTitle(area.key);
+    const stale = card.querySelector('.stale-overlay');
+    if (stale) stale.textContent = '● Sin datos recientes';
+    const waiting = card.querySelector('.empty-state');
+    if (waiting) waiting.textContent = 'Esperando…';
+  }
+}
+
 export function initAreaPages(socket: Socket, isVisible: (page: string) => boolean): void {
   if (AREAS.length === 0) return;
+  localizeAreaShells();
   sock = socket;
   mountAdds(socket);
   mountRows(socket);

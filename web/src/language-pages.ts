@@ -24,7 +24,7 @@ const titles = new Map<string, string>(Object.entries({
   "ip-addresses": "Direcciones IP",
   "ip-pools": "Grupos de direcciones IP",
   "ip-services": "Servicios",
-  "logging": "Logros",
+  "logging": "Configuración de registros",
   "logs": "Registros",
   "network-topology": "Topología de red",
   "ntp-client": "Cliente NTP",
