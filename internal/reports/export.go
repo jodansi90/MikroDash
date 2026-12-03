@@ -60,8 +60,9 @@ func FmtDuration(ms int64) string {
 
 // ExportSpec is one report type's CSV shape: the column order and the filename.
 type ExportSpec struct {
-	Columns  []string
-	Filename string
+	Columns         []string
+	Filename        string
+	SpanishFilename string
 }
 
 // ExportSpecs are the five report types.
@@ -72,24 +73,29 @@ type ExportSpec struct {
 // pretty one.
 var ExportSpecs = map[string]ExportSpec{
 	"ping": {
-		Columns:  []string{"ts", "target", "rtt_ms", "loss_pct"},
-		Filename: "ping-report.csv",
+		Columns:         []string{"ts", "target", "rtt_ms", "loss_pct"},
+		Filename:        "ping-report.csv",
+		SpanishFilename: "informe-de-ping.csv",
 	},
 	"traffic": {
-		Columns:  []string{"ts", "interface", "rx_mbps", "tx_mbps"},
-		Filename: "traffic-report.csv",
+		Columns:         []string{"ts", "interface", "rx_mbps", "tx_mbps"},
+		Filename:        "traffic-report.csv",
+		SpanishFilename: "informe-historial-trafico.csv",
 	},
 	"bandwidth": {
-		Columns:  []string{"ts", "interface", "rx_mb", "tx_mb"},
-		Filename: "bandwidth-report.csv",
+		Columns:         []string{"ts", "interface", "rx_mb", "tx_mb"},
+		Filename:        "bandwidth-report.csv",
+		SpanishFilename: "informe-ancho-de-banda.csv",
 	},
 	"alerts": {
-		Columns:  []string{"fired_at", "alert_type", "subject", "detail", "resolved_at", "down_time"},
-		Filename: "alerts-report.csv",
+		Columns:         []string{"fired_at", "alert_type", "subject", "detail", "resolved_at", "down_time"},
+		Filename:        "alerts-report.csv",
+		SpanishFilename: "informe-de-alertas.csv",
 	},
 	"connectivity": {
-		Columns:  []string{"ts", "status", "down_duration"},
-		Filename: "connectivity-report.csv",
+		Columns:         []string{"ts", "status", "down_duration"},
+		Filename:        "connectivity-report.csv",
+		SpanishFilename: "informe-de-conectividad.csv",
 	},
 }
 

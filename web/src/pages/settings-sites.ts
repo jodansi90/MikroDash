@@ -1,3 +1,4 @@
+import { settingsErrorText } from './settings-error-text';
 /**
  * The Sites card's wiring.
  *
@@ -106,7 +107,7 @@ async function load(): Promise<void> {
     // that silently shows "No sites yet" after a failed load invites somebody to
     // create a site that already exists and be told the name is taken.
     if (tb) {
-      tb.innerHTML = '<tr><td colspan="4" class="tbl-empty">Could not load sites.</td></tr>';
+      tb.innerHTML = '<tr><td colspan="4" class="tbl-empty">' + pilotText('Could not load sites.', 'No se pudieron cargar los sitios.') + '</td></tr>';
     }
   }
 }
@@ -114,7 +115,7 @@ async function load(): Promise<void> {
 function formError(msg: string): void {
   const e = el('sf_error');
   if (!e) return;
-  e.textContent = msg || '';
+  e.textContent = msg ? settingsErrorText(msg) : '';
   e.style.display = msg ? 'block' : 'none';
 }
 
@@ -215,7 +216,7 @@ async function save(): Promise<void> {
     });
     const j1 = await r1.json();
     if (!r1.ok || !j1 || !j1.ok) {
-      formError((j1 && j1.error) || 'Could not save the site');
+      formError((j1 && j1.error) || pilotText('Could not save the site', 'No se pudo guardar el sitio'));
       return;
     }
     // The membership call goes SECOND because a new site has no id until now.
@@ -229,7 +230,7 @@ async function save(): Promise<void> {
     hideForm();
     await load();
   } catch {
-    formError('Could not save the site');
+    formError(pilotText('Could not save the site', 'No se pudo guardar el sitio'));
   }
 }
 

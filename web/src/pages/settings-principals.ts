@@ -218,7 +218,7 @@ function showUserForm(user: UserView | null): void {
     // alone - without it, somebody editing a username would reasonably think
     // they had to retype the password, and typing one re-hashes the account.
     pass.value = '';
-    pass.placeholder = user ? pilotText('leave blank to keep current', "Déjala vacía para conservarla") : 'password';
+    pass.placeholder = user ? pilotText('leave blank to keep current', "Déjala vacía para conservarla") : pilotText('password', 'contraseña');
   }
   formError('uf_error', '');
   renderGrants('uf_grants', 'user', user ? user.id : '', user?.grants,

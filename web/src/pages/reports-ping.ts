@@ -175,7 +175,7 @@ const CONN_COLS_AGG: SortCol[] = [
   { key: 'total', label: 'Total', style: 'text-align:right' },
   { key: 'online', label: pilotText('Online', "En línea"), style: 'text-align:right' },
   { key: 'offline', label: pilotText('Offline', "Sin conexión"), style: 'text-align:right' },
-  { key: 'uptime_pct', label: 'Uptime&nbsp;%', style: 'text-align:right' },
+  { key: 'uptime_pct', label: pilotText('Uptime&nbsp;%', 'Disponibilidad&nbsp;%'), style: 'text-align:right' },
 ];
 
 const CONN_COLS_RAW: SortCol[] = [

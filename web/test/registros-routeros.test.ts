@@ -98,6 +98,26 @@ test('los registros de MikroTik Casa traducen canales Wi-Fi, TLS, detección y d
   assert.equal(routerLogDisplay('ssld,error', cases[4][1], 'es').topics, 'servicio TLS, error');
 });
 
+test('registros de DNS estático y concesiones DHCP con espacios finales conservan sus originales', () => {
+  const actor = 'api:operador@192.0.2.10/action:42';
+  const cases = [
+    ['system,info', `:Info: static dns entry added by ${actor} (*E = /ip dns static add name=prueba.invalid)`,
+      `Información: ${actor} agregó una entrada DNS estática`],
+    ['system,info', `:Info: static dns entry changed by ${actor} (/ip dns static set *E ttl=1d)`,
+      `Información: ${actor} modificó una entrada DNS estática`],
+    ['system,info', `:Info: static dns entry removed by ${actor} (/ip dns static remove *E)`,
+      `Información: ${actor} eliminó una entrada DNS estática`],
+    ['dhcp,info', ':Info: DHCP deassigned 192.0.2.10 for 02:01:02:03:04:05 ',
+      'Información: DHCP retiró la concesión 192.0.2.10 de 02:01:02:03:04:05'],
+    ['dhcp,info', ':Info: DHCP assigned 192.0.2.10 for 02:01:02:03:04:05 ',
+      'Información: DHCP asignó 192.0.2.10 a 02:01:02:03:04:05'],
+  ];
+  for (const [topics, original, spanish] of cases) {
+    assert.equal(routerLogDisplay(topics, original, 'es').message, spanish);
+    assert.deepEqual(routerLogDisplay(topics, original, 'en'), { topics, message: original });
+  }
+});
+
 test('Registros traduce historial y nuevas entradas, busca ambas versiones y permite ver el original', async () => {
   const doc = makeDoc(['logs', 'logSearch', 'logSeverity', 'toggleScroll', 'clearLogs',
     'logOriginal', 'logCountError', 'logCountWarning', 'logCountInfo', 'logCountDebug']);

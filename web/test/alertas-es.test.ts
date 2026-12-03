@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { alertDetail, alertTitle } from '../src/alertas-es';
-import { panelHTML } from '../src/pages/notifications';
+import { initNotifications, panelHTML } from '../src/pages/notifications';
+import { makeDoc, withDocument } from './dom-shim.js';
+import type { Socket } from '../src/socket';
 import type { AlertRow } from '../src/gen/payloads';
 
 Object.defineProperty(globalThis, 'localStorage', {
@@ -42,4 +44,23 @@ test('notification bell presents stored alert in Spanish and escapes values', ()
   assert.match(html, /Hace 2 min/);
   assert.match(html, /Confirmar/);
   assert.doesNotMatch(html, /<WAN>|Interface Down|>[^<]*went down/);
+});
+
+test('la campana muestra en español los avisos al borrar alertas', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', () => undefined);
+  t.mock.method(globalThis, 'fetch', async () => new Response('{"ok":false}', { status: 403 }));
+  const doc = makeDoc(['notifClearBtn', 'notifToggleBtn', 'notifPanel', 'notifList']);
+  const socket = { on: () => {} } as unknown as Socket;
+  let router = '';
+  withDocument(doc, () => initNotifications(socket, () => router));
+
+  const clear = doc.nodes.notifClearBtn;
+  clear.fire('click');
+  assert.equal(clear.textContent, 'Sin router');
+
+  router = 'router-de-prueba';
+  clear.fire('click');
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  assert.equal(clear.textContent, 'No se pudo borrar');
+  assert.equal(clear.disabled, false);
 });

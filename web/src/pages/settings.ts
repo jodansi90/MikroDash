@@ -698,10 +698,12 @@ export function siteRouterCounts(
  */
 export function siteDeletePrompt(name: string, routerCount: number): string {
   const warn = routerCount
-    ? '\n\n' + routerCount + ' device(s) will lose this site. They keep any other sites, '
-      + pilotText('and are not deleted.', "de este sitio. Los dispositivos se conservan con sus otros sitios.")
+    ? '\n\n' + routerCount + pilotText(
+      ' device(s) will lose this site. They keep any other sites, and are not deleted.',
+      ' dispositivos se desvincularán de este sitio y se conservarán en sus otros sitios.',
+    )
     : '';
-  return pilotText('Delete site "', "¿Eliminar el sitio «") + name + '"?' + warn;
+  return pilotText('Delete site "', '¿Eliminar el sitio «') + name + pilotText('"?', '»?') + warn;
 }
 
 /** What the site form holds when Save is pressed. */
@@ -833,7 +835,7 @@ export function siteMembersOf(devices: SiteMemberDevice[], site: { id: string } 
 export function siteTableHtml(sites: SiteView[], counts: Record<string, number>): string {
   if (!sites.length) {
     return '<tr><td class="tbl-empty" colspan="4">'
-      + 'No sites yet. Add one to group your devices.</td></tr>';
+      + pilotText('No sites yet. Add one to group your devices.', 'Aún no hay sitios. Agrega uno para agrupar tus dispositivos.') + '</td></tr>';
   }
   return sites.map((s) => siteRowHtml(s, counts[s.id] || 0)).join('');
 }

@@ -319,7 +319,7 @@ function wireBanners(socket: Socket): void {
   // Not a RouterOS outage, but it uses the same banner to say so: there is
   // nothing to show and the reason is worth stating rather than leaving blank.
   socket.on('access:none', () => {
-    setRosBanner(false, 'No router is readable by this account');
+    setRosBanner(false, pilotText('No router is readable by this account', 'Esta cuenta no tiene acceso de lectura a ningún router.'));
   });
 }
 

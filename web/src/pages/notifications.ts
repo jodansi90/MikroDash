@@ -210,7 +210,7 @@ export function initNotifications(socket: Socket, activeRouterId: () => string):
     };
     clearBtn.addEventListener('click', () => {
       const rid = activeRouterId();
-      if (!rid) { clearFail('No router'); return; }
+      if (!rid) { clearFail(uiText('No router', 'Sin router')); return; }
       (clearBtn as HTMLButtonElement).disabled = true;
       fetch('/api/alerts/clear-all', {
         method: 'POST',
@@ -222,7 +222,7 @@ export function initNotifications(socket: Socket, activeRouterId: () => string):
         // `{ok:false}` is a refusal the status does not show.
         .then((r) => r.json().then((j: { ok?: boolean }) => ({ ok: r.ok && !!(j && j.ok) })))
         .then((res) => {
-          if (!res.ok) { clearFail('Failed'); return; }
+          if (!res.ok) { clearFail(uiText('Failed', 'No se pudo borrar')); return; }
           // DO NOT WAIT FOR `alerts:cleared-all` TO EMPTY THE PANEL. The server
           // emits only when it actually cleared something, so a second click -
           // or a click when nothing is open - would otherwise leave the list
@@ -233,7 +233,7 @@ export function initNotifications(socket: Socket, activeRouterId: () => string):
           alerts = ackAlerts(alerts, ids, now, null);
           render();
         })
-        .catch(() => { clearFail('Failed'); })
+        .catch(() => { clearFail(uiText('Failed', 'No se pudo borrar')); })
         .then(() => { (clearBtn as HTMLButtonElement).disabled = false; });
     });
   }

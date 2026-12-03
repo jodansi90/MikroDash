@@ -85,13 +85,15 @@ function value(id: string): string {
  */
 function rowHtml(p: ProviderView): string {
   const status = p.enabled
-    ? pill('Enabled', 'ok')
-    : pill('Disabled', 'muted');
+    ? pill(pilotText('Enabled', 'Habilitado'), 'ok')
+    : pill(pilotText('Disabled', 'Deshabilitado'), 'muted');
   const n = p.roleMap.length;
   const maps = n
-    ? pill(n + (n === 1 ? pilotText(' rule', " regla") : ' rules'), 'ok')
-    : '<span class="pill pill-warn" title="Nobody can sign in through this provider '
-      + 'until a claim value is mapped to a role">None</span>';
+    ? pill(n + (n === 1 ? pilotText(' rule', " regla") : pilotText(' rules', ' reglas')), 'ok')
+    : '<span class="pill pill-warn" title="' + esc(pilotText(
+      'Nobody can sign in through this provider until a claim value is mapped to a role',
+      'Para iniciar sesión con este proveedor, primero asigna un valor del atributo a un rol.',
+    )) + '">' + pilotText('None', 'Ninguna') + '</span>';
   return '<tr style="border-bottom:1px solid var(--border)">'
     + '<td>' + esc(p.name) + '</td>'
     + '<td style="color:var(--text-muted);word-break:break-all">' + esc(p.issuer) + '</td>'
@@ -99,9 +101,9 @@ function rowHtml(p: ProviderView): string {
     + '<td>' + maps + '</td>'
     + '<td style="text-align:right;white-space:nowrap">'
     + '<button class="sbtn sbtn-outline" data-sso-edit="' + esc(p.id)
-    + '">Edit</button> '
+    + '">' + pilotText('Edit', 'Editar') + '</button> '
     + '<button class="sbtn sbtn-danger" data-sso-del="' + esc(p.id)
-    + '">Delete</button>'
+    + '">' + pilotText('Delete', 'Eliminar') + '</button>'
     + '</td></tr>';
 }
 
@@ -114,7 +116,8 @@ export async function loadSSOProviders(): Promise<void> {
   tb.innerHTML = providers.length
     ? providers.map(rowHtml).join('')
     : '<tr><td class="tbl-empty" colspan="5">'
-      + 'No providers yet. Add one to let people sign in with an existing account.</td></tr>';
+      + pilotText('No providers yet. Add one to let people sign in with an existing account.',
+        'Aún no hay proveedores. Agrega uno para permitir el acceso con una cuenta existente.') + '</td></tr>';
 }
 
 // ── THE ROLE MAPPING ROWS ───────────────────────────────────────────────────
@@ -135,13 +138,13 @@ function mapRowHtml(claimValue: string, roleId: string): string {
   // label and a help line on every repetition would be noise. Its two controls
   // are bare .sform-input, so they stand at the shared control height.
   return '<div class="ff-row" data-sso-map>'
-    + '<input class="sform-input" data-sso-claim type="text" aria-label="Claim value" '
+    + '<input class="sform-input" data-sso-claim type="text" aria-label="' + pilotText('Claim value', 'Valor del atributo') + '" '
     + 'autocomplete="off" spellcheck="false" placeholder="netops" value="' + esc(claimValue)
     + '">'
-    + '<select class="sform-input" data-sso-role aria-label="Role">'
-    + '<option value="">Choose a role&#8230;</option>' + opts + '</select>'
+    + '<select class="sform-input" data-sso-role aria-label="' + pilotText('Role', 'Rol') + '">'
+    + '<option value="">' + pilotText('Choose a role&#8230;', 'Selecciona un rol…') + '</option>' + opts + '</select>'
     + '<button type="button" class="sbtn sbtn-outline" data-sso-map-del>'
-    + 'Remove</button>'
+    + pilotText('Remove', 'Quitar') + '</button>'
     + '</div>';
 }
 
@@ -208,7 +211,7 @@ function fillModal(p: ProviderView | null): void {
   // from location.origin: it must be the string the server will actually send,
   // or the operator registers one URI and the flow uses another.
   set('so_redirectUri', p?.redirectUri || redirectUri
-    || 'Set a Base URL on the Authentication card first');
+    || pilotText('Set a Base URL on the Authentication card first', 'Configura primero la URL base en Autenticación'));
   const en = el<HTMLInputElement>('so_enabled');
   if (en) en.checked = !!p?.enabled;
   setText('so_secretNote', p && p.hasSecret
@@ -294,8 +297,8 @@ async function remove(id: string): Promise<void> {
     title: pilotText('Delete the sign-in provider?', "¿Eliminar el proveedor de inicio de sesión?"),
     message: pilotText('Anyone signing in through it loses that way in. The accounts it created ', "Quienes entren con este proveedor perderán ese método de acceso. Las cuentas que creó ")
       + pilotText('remain, with their access - remove them on the Users tab if that is what ', "se conservan con sus permisos. Puedes eliminarlas desde la pestaña Usuarios ")
-      + 'you want.',
-    subject: p?.name || id, confirmLabel: 'Delete', danger: true,
+      + pilotText('you want.', 'si deseas hacerlo.'),
+    subject: p?.name || id, confirmLabel: pilotText('Delete', 'Eliminar'), danger: true,
   }))) return;
   const r = await fetch('/api/sso/providers/' + encodeURIComponent(id),
     { method: 'DELETE', credentials: 'same-origin' });
@@ -324,7 +327,7 @@ export function initSSOCard(rolesOf: () => RoleView[]): void {
     const chosen = file.files && file.files[0];
     if (!chosen) return;
     pendingIcon = chosen;
-    setText('so_iconNote', chosen.name + ' - saved when you save the provider.');
+    setText('so_iconNote', chosen.name + pilotText(' - saved when you save the provider.', ' · Se guardará junto con el proveedor.'));
     const img = el<HTMLImageElement>('so_iconPreview');
     if (img) {
       // ── THE PREVIEW IS RELEASED ONCE IT HAS BEEN DRAWN ──────────────────

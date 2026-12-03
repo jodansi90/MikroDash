@@ -37,6 +37,8 @@
 // routers' outages as this one's.
 
 import { fmtTime } from './timefmt';
+import { uiText } from './language';
+import { translateConnectionError } from './localizacion-es';
 import { el } from './dom.js';
 
 let rosDisconnected = false;
@@ -156,7 +158,8 @@ export function setRosBanner(connected: boolean, reason?: string | null): void {
     resumeDiagram();
   } else {
     const text = el('rosBannerText');
-    if (text) text.textContent = reason || 'RouterOS not connected - retrying…';
+    if (text) text.textContent = reason ? translateConnectionError(reason) :
+      uiText('RouterOS not connected - retrying…', 'RouterOS está desconectado. Reintentando…');
     // Suppressed while the red banner is up; see the header.
     if (!reconnect || !reconnect.classList.contains('show')) ros.classList.add('show');
     document.body.classList.add('is-ros-disconnected');

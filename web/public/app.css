@@ -114,8 +114,7 @@
     .nav-icon{width:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
     .nav-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
     .nav-label{font-family:var(--font-mono);font-size:.73rem;font-weight:600;letter-spacing:.04em;opacity:0;transition:opacity .15s .08s}
-    #sidenav:hover .nav-label{opacity:1}
-    #sidenav.mobile-open .nav-label{opacity:1}
+    #sidenav:hover .nav-label,#sidenav.mobile-open .nav-label{opacity:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 
     /* ── Grouped nav ──────────────────────────────────────────────────────────
        The rail is 52px at rest and 190px on hover, so a category has to read at
@@ -180,7 +179,7 @@
     body.is-disconnected #sidenav,body.is-disconnected #main{opacity:.35;pointer-events:none}
     body.is-ros-disconnected #sidenav,body.is-ros-disconnected #main{opacity:.7}
     #rosBanner{display:none;position:fixed;top:0;left:0;right:0;z-index:9998;background:rgb(from var(--accent-warn) r g b / .1);border-bottom:1px solid rgb(from var(--accent-warn) r g b / .3);backdrop-filter:blur(8px);padding:.4rem 1rem;font-family:var(--font-mono);font-size:.72rem;color:var(--accent-warn);animation:pulse-banner 2s ease infinite;align-items:center;justify-content:center;gap:.5rem}
-    #rosBanner.show{display:flex}
+    #rosBanner.show{display:flex;pointer-events:none}
     #rosBannerText{flex:1;text-align:center}
     @keyframes pulse-banner{0%,100%{opacity:1}50%{opacity:.5}}
     /* pages */
@@ -1554,6 +1553,7 @@
     #navOverlay{display:none;position:fixed;inset:0;z-index:190;background:rgba(0,0,0,.45);backdrop-filter:blur(2px)}
     @media(max-width:767px){
       #burgerBtn{display:flex}
+      #rosBanner{left:52px}
       #sidenav{transform:translateX(-100%);transition:transform .25s cubic-bezier(.4,0,.2,1),width .22s;width:var(--nav-w-open) !important}
       #sidenav.mobile-open{transform:translateX(0)}
       #sidenav.mobile-open~#navOverlay,#navOverlay.show{display:block}

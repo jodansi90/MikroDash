@@ -981,7 +981,11 @@ func (s *Server) writeExport(
 	// The filename is a CONSTANT from the spec, never built from a router name or
 	// an interface — a header built from router-controlled text is how a response
 	// header gets split.
-	w.Header().Set("Content-Disposition", `attachment; filename="`+spec.Filename+`"`)
+	filename := spec.Filename
+	if spanish {
+		filename = spec.SpanishFilename
+	}
+	w.Header().Set("Content-Disposition", `attachment; filename="`+filename+`"`)
 	if spanish {
 		_, _ = w.Write([]byte(reports.SpanishCSV(rows, spec.Columns)))
 		return

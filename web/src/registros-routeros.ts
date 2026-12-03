@@ -60,6 +60,9 @@ const rulesByTopic = new Map<string, readonly Rule[]>([
   ['system', [
     ...account,
     [/^log rule changed by (.+)$/, 'Regla de registro modificada por $1'],
+    [/^static dns entry added by (\S+)(?: \(.*\))?$/, '$1 agregó una entrada DNS estática'],
+    [/^static dns entry changed by (\S+)(?: \(.*\))?$/, '$1 modificó una entrada DNS estática'],
+    [/^static dns entry removed by (\S+)(?: \(.*\))?$/, '$1 eliminó una entrada DNS estática'],
     [/^interface list member added by (\S+)(?: \(.*\))?$/, '$1 agregó una interfaz a una lista'],
     [/^detect-internet settings changed by (\S+)(?: \(.*\))?$/, '$1 modificó la configuración de detección de Internet'],
     [/^router rebooted$/, 'El router se reinició'],
@@ -108,7 +111,7 @@ export function routerLogDisplay(topics: string, message: string, selected: Lang
   if (topicList.includes('script')) return { topics: label, message };
 
   const severity = /^:(Info|Warning|Error|Critical|Debug): (.*)$/.exec(message);
-  const body = severity?.[2] ?? message;
+  const body = (severity?.[2] ?? message).trimEnd();
   for (const topic of topicList) {
     for (const [pattern, translation] of rulesByTopic.get(topic) ?? []) {
       const matched = pattern.exec(body);

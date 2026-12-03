@@ -816,10 +816,10 @@
                 <label class="sform-label" for="s_sessionTimeoutMs"><!--es:Tiempo%20de%20duraci%C3%B3n%20de%20la%20sesi%C3%B3n-->Session Timeout</label>
                 <select class="sform-input" id="s_sessionTimeoutMs" aria-label="Session timeout" data-es-aria-label="Tiempo de duración de la sesión">
                   <option value="3600000"><!--es:1%20hora-->1 hour</option>
-                  <option value="14400000">4 hours</option>
-                  <option value="28800000">8 hours</option>
-                  <option value="86400000">24 hours</option>
-                  <option value="0">Never</option>
+                  <option value="14400000"><!--es:4%20horas-->4 hours</option>
+                  <option value="28800000"><!--es:8%20horas-->8 hours</option>
+                  <option value="86400000"><!--es:24%20horas-->24 hours</option>
+                  <option value="0"><!--es:Nunca-->Never</option>
                 </select>
                 <div class="ff-help"><!--es:Al%20reiniciar%20el%20servidor%20se%20cierran%20las%20sesiones.%20Vuelve%20a%20iniciar%20sesi%C3%B3n%20para%20continuar.-->Sessions are cleared on server restart. Signing in again is all that is needed.</div>
               </div>
@@ -839,10 +839,10 @@
                every other settings card and the strip still divides header from body. -->
           <div class="ptabs-bar">
             <div class="ptabs" role="tablist" aria-label="Access management sections" data-es-aria-label="Secciones de gestión de acceso">
-              <button class="ptab active" data-ptab="users"  role="tab" aria-selected="true"  id="ptabBtn-users">Users</button>
-              <button class="ptab"        data-ptab="groups" role="tab" aria-selected="false">Groups</button>
-              <button class="ptab"        data-ptab="sites"  role="tab" aria-selected="false">Sites</button>
-              <button class="ptab"        data-ptab="roles"  role="tab" aria-selected="false">Roles</button>
+              <button class="ptab active" data-ptab="users"  role="tab" aria-selected="true"  id="ptabBtn-users"><!--es:Usuarios-->Users</button>
+              <button class="ptab"        data-ptab="groups" role="tab" aria-selected="false"><!--es:Grupos-->Groups</button>
+              <button class="ptab"        data-ptab="sites"  role="tab" aria-selected="false"><!--es:Sitios-->Sites</button>
+              <button class="ptab"        data-ptab="roles"  role="tab" aria-selected="false"><!--es:Roles-->Roles</button>
               <button class="ptab"        data-ptab="sso"    role="tab" aria-selected="false">SSO / OIDC</button>
             </div>
           </div>
@@ -858,12 +858,12 @@
                 <tr style="border-bottom:1px solid var(--border)">
                   <th style="text-align:left"><!--es:Nombre-->Name</th>
                   <th style="text-align:left"><!--es:Descripci%C3%B3n-->Description</th>
-                  <th style="text-align:left">Devices</th>
+                  <th style="text-align:left"><!--es:Dispositivos-->Devices</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody id="siteTbody">
-                <tr><td class="tbl-empty" colspan="4">Loading…</td></tr>
+                <tr><td class="tbl-empty" colspan="4"><!--es:Cargando%E2%80%A6-->Loading…</td></tr>
               </tbody>
             </table>
 
@@ -887,8 +887,8 @@
                 </div>
                 <div class="ff">
                   <label class="sform-label" for="sf_description"><!--es:Descripci%C3%B3n-->Description</label>
-                  <input class="sform-input" id="sf_description" type="text" placeholder="Main building, ground floor" autocomplete="off" maxlength="256">
-                  <div class="ff-help">Optional</div>
+                  <input class="sform-input" id="sf_description" type="text" placeholder="Main building, ground floor" data-es-placeholder="Edificio principal, planta baja" autocomplete="off" maxlength="256">
+                  <div class="ff-help"><!--es:Opcional-->Optional</div>
                 </div>
                 <!-- A site's location, picked the same way a router's is (#96). It
                      is the fallback for every router here that has no location of
@@ -900,7 +900,7 @@
                   <div class="cpick-row">
                     <input class="sform-input" id="sf_place" type="text" role="combobox"
                            aria-expanded="false" aria-autocomplete="list" aria-controls="sf_placeList"
-                           placeholder="Search for a town or city…" autocomplete="off" maxlength="64">
+                           placeholder="Search for a town or city…" data-es-placeholder="Busca una localidad o ciudad…" autocomplete="off" maxlength="64">
                     <button type="button" class="cpick-clear" id="sf_placeClear" title="Clear this site's location" data-es-title="Limpiar la ubicación de este sitio"><!--es:Quitar-->Clear</button>
                   </div>
                   <div class="cpick-list" id="sf_placeList" role="listbox" hidden></div>
@@ -931,13 +931,13 @@
               <thead>
                 <tr style="border-bottom:1px solid var(--border)">
                   <th style="text-align:left"><!--es:Nombre-->Name</th>
-                  <th style="text-align:left">Members</th>
-                  <th style="text-align:left">Access</th>
+                  <th style="text-align:left"><!--es:Miembros-->Members</th>
+                  <th style="text-align:left"><!--es:Acceso-->Access</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody id="groupTbody">
-                <tr><td class="tbl-empty" colspan="4">Loading…</td></tr>
+                <tr><td class="tbl-empty" colspan="4"><!--es:Cargando%E2%80%A6-->Loading…</td></tr>
               </tbody>
             </table>
 
@@ -958,10 +958,10 @@
                 <div class="ff">
                   <label class="sform-label" for="gf_description"><!--es:Descripci%C3%B3n-->Description</label>
                   <input class="sform-input" id="gf_description" type="text" placeholder="Team responsible for day-to-day monitoring" autocomplete="off" maxlength="256" data-es-placeholder="Equipo encargado de la vigilancia diaria">
-                  <div class="ff-help">Optional</div>
+                  <div class="ff-help"><!--es:Opcional-->Optional</div>
                 </div>
                 <div class="ff ff-full">
-                  <label class="sform-label">Members</label>
+                  <label class="sform-label"><!--es:Miembros-->Members</label>
                   <div id="gf_members" class="ff-box ff-scroll"></div>
                   <div class="ff-help"></div>
                 </div>
@@ -996,7 +996,7 @@
                 </tr>
               </thead>
               <tbody id="roleTbody">
-                <tr><td class="tbl-empty" colspan="4">Loading…</td></tr>
+                <tr><td class="tbl-empty" colspan="4"><!--es:Cargando%E2%80%A6-->Loading…</td></tr>
               </tbody>
             </table>
 
@@ -1017,7 +1017,7 @@
                 <div class="ff">
                   <label class="sform-label" for="rf_description"><!--es:Descripci%C3%B3n-->Description</label>
                   <input class="sform-input" id="rf_description" type="text" placeholder="First-line monitoring: logs and reports" autocomplete="off" maxlength="256" data-es-placeholder="Supervisión de primera línea: registros e informes">
-                  <div class="ff-help">Optional</div>
+                  <div class="ff-help"><!--es:Opcional-->Optional</div>
                 </div>
                 <!-- A bespoke control: the bulk and preset buttons over the
                      per-page matrix, one field under one label. -->
@@ -1028,10 +1028,10 @@
                       <button class="sbtn sbtn-outline is-sm rf-bulk" data-bulk="none"><!--es:Todas%20sin%20acceso-->All none</button>
                       <button class="sbtn sbtn-outline is-sm rf-bulk" data-bulk="read"><!--es:Todas%20en%20lectura-->All read</button>
                       <button class="sbtn sbtn-outline is-sm rf-bulk" data-bulk="write"><!--es:Todas%20en%20escritura-->All write</button>
-                      <span style="font-size:.68rem;color:var(--text-muted);margin-left:.4rem">Preset</span>
+                      <span style="font-size:.68rem;color:var(--text-muted);margin-left:.4rem"><!--es:Preajuste-->Preset</span>
                       <button type="button" class="sbtn sbtn-outline is-sm rf-preset" data-role-preset="home"><!--es:Inicio-->Home</button>
                       <button type="button" class="sbtn sbtn-outline is-sm rf-preset" data-role-preset="standard"><!--es:Est%C3%A1ndar-->Standard</button>
-                      <button type="button" class="sbtn sbtn-outline is-sm rf-preset" data-role-preset="advanced">Advanced</button>
+                      <button type="button" class="sbtn sbtn-outline is-sm rf-preset" data-role-preset="advanced"><!--es:Avanzado-->Advanced</button>
                     </div>
                     <div id="rf_pages" class="ff-box ff-scroll-tall"></div>
                   </div>
@@ -1057,21 +1057,21 @@
                API behind the same `system:principals` gate for that reason. -->
           <div class="ptab-panel" id="ptab-sso" role="tabpanel">
             <div class="ptab-head">
-              <span class="ptab-desc">Sign in with Entra ID, Okta, Keycloak or any OpenID Connect provider. <strong>The password form always stays</strong> as a way back in.</span>
+              <span class="ptab-desc"><!--es:Inicia%20sesi%C3%B3n%20con%20Entra%20ID%2C%20Okta%2C%20Keycloak%20o%20cualquier%20proveedor%20OpenID%20Connect.%20-->Sign in with Entra ID, Okta, Keycloak or any OpenID Connect provider. <strong><!--es:El%20acceso%20con%20contrase%C3%B1a%20sigue%20disponible-->The password form always stays</strong><!--es:%20como%20alternativa.--> as a way back in.</span>
               <button class="sbtn sbtn-primary is-sm" id="addSsoBtn" style="flex-shrink:0"><!--es:%2B%20A%C3%B1adir%20proveedor-->+ Add provider</button>
             </div>
             <table style="width:100%;border-collapse:collapse;font-size:.78rem" id="ssoTable">
               <thead>
                 <tr style="border-bottom:1px solid var(--border)">
                   <th style="text-align:left"><!--es:Nombre-->Name</th>
-                  <th style="text-align:left">Issuer</th>
+                  <th style="text-align:left"><!--es:Emisor-->Issuer</th>
                   <th style="text-align:left"><!--es:Estado-->Status</th>
                   <th style="text-align:left"><!--es:Asignaci%C3%B3n%20de%20roles-->Role mapping</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody id="ssoTbody">
-                <tr><td class="tbl-empty" colspan="5">Loading&#8230;</td></tr>
+                <tr><td class="tbl-empty" colspan="5"><!--es:Cargando%E2%80%A6-->Loading&#8230;</td></tr>
               </tbody>
             </table>
 
@@ -1144,7 +1144,7 @@
                     <div class="ff ff-full">
                       <label class="sform-label" for="so_scopes"><!--es:%C3%81mbitos%20de%20acceso-->Scopes</label>
                       <input class="sform-input" id="so_scopes" type="text" autocomplete="off" spellcheck="false" placeholder="openid profile email">
-                      <div class="ff-help"><code>openid</code> is always added.</div>
+                      <div class="ff-help"><code>openid</code><!--es:%20siempre%20se%20incluye.--> is always added.</div>
                     </div>
                   </div>
 
@@ -1173,7 +1173,7 @@
                        field's control, and the size rule is its help. -->
                   <div class="ff-grid">
                     <div class="ff ff-full">
-                      <label class="sform-label" for="so_iconPick">Image</label>
+                      <label class="sform-label" for="so_iconPick"><!--es:Imagen-->Image</label>
                       <div class="ff-row">
                         <img id="so_iconPreview" alt="" style="width:32px;height:32px;border-radius:6px;display:none;background:var(--bg-deep)">
                         <input type="file" id="so_iconFile" accept="image/png,image/jpeg" style="display:none">
@@ -1197,14 +1197,14 @@
                     <div class="ff ff-full">
                       <label class="sform-label" for="so_claimRoles"><!--es:Atributo%20de%20roles-->Roles claim</label>
                       <input class="sform-input" id="so_claimRoles" type="text" autocomplete="off" spellcheck="false" placeholder="groups">
-                      <div class="ff-help">On Entra ID, use <code>roles</code>: <code>groups</code> is dropped from a token above 200 groups.</div>
+                      <div class="ff-help"><!--es:En%20Entra%20ID%2C%20usa%20-->On Entra ID, use <code>roles</code>: <code>groups</code><!--es:%20se%20omite%20del%20token%20cuando%20hay%20m%C3%A1s%20de%20200%20grupos.--> is dropped from a token above 200 groups.</div>
                     </div>
                   </div>
                   <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem"><!--es:Asignaciones%20de%20roles-->Mappings</div>
                   <p style="font-size:.68rem;color:var(--text-muted);margin:.25rem 0 0;line-height:1.5" style="margin:0 0 .5rem"><!--es:Se%20aplica%20la%20primera%20asignaci%C3%B3n%20que%20coincida.%20Si%20ninguna%20coincide%2C%20la%20persona%20no%20puede%20iniciar%20sesi%C3%B3n.-->The first match wins. Anyone matching none cannot sign in.</p>
                   <div id="so_mapRows"></div>
                   <button type="button" class="sbtn sbtn-outline" id="so_addMap" style="margin-top:.5rem"><!--es:%2B%20A%C3%B1adir%20asignaci%C3%B3n-->+ Add mapping</button>
-                  <p style="font-size:.68rem;color:var(--text-muted);margin:.25rem 0 0;line-height:1.5" style="margin-top:.7rem"><!--es:Los%20roles%20se%20vuelven%20a%20asignar-->Roles are set again at <strong><!--es:cada%20vez%20que%20se%20inicia%20sesi%C3%B3n-->every</strong> sign-in, so change them at the provider.</p>
+                  <p style="font-size:.68rem;color:var(--text-muted);margin:.25rem 0 0;line-height:1.5" style="margin-top:.7rem"><!--es:Los%20roles%20se%20vuelven%20a%20asignar-->Roles are set again at <strong><!--es:cada%20vez%20que%20se%20inicia%20sesi%C3%B3n-->every</strong><!--es:%2E%20Haz%20los%20cambios%20en%20el%20proveedor.--> sign-in, so change them at the provider.</p>
                 </div>
 
                 </div>
@@ -1230,12 +1230,12 @@
               <thead>
                 <tr style="border-bottom:1px solid var(--border)">
                   <th style="text-align:left"><!--es:Usuario-->Username</th>
-                  <th colspan="2" style="text-align:left">Access</th>
+                  <th colspan="2" style="text-align:left"><!--es:Acceso-->Access</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody id="userTbody">
-                <tr><td class="tbl-empty" colspan="4">Loading…</td></tr>
+                <tr><td class="tbl-empty" colspan="4"><!--es:Cargando%E2%80%A6-->Loading…</td></tr>
               </tbody>
             </table>
 
@@ -1294,9 +1294,9 @@
             <span class="scard-title"><!--es:Agente%20de%20IA-->AI Agent</span>
           </div>
           <div class="scard-body">
-            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem">
-              Any OpenAI-compatible endpoint, hosted or on your own hardware. <strong>A hosted one receives
-              router names, addresses and network shape</strong>; a local one keeps it all on your network.
+            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem"><!--es:Puedes%20usar%20un%20servicio%20compatible%20con%20OpenAI%2C%20alojado%20o%20en%20tu%20propio%20equipo.%20-->
+              Any OpenAI-compatible endpoint, hosted or on your own hardware. <strong><!--es:Un%20servicio%20alojado%20recibe%20nombres%20y%20direcciones%20de%20los%20routers%20y%20la%20topolog%C3%ADa%20de%20la%20red-->A hosted one receives
+              router names, addresses and network shape</strong><!--es:.%20Un%20servicio%20local%20mantiene%20estos%20datos%20en%20tu%20red.-->; a local one keeps it all on your network.
             </p>
             <!-- THE SWITCH IS A FIELD, first in the form. It was a bare switch
                  in the card header with no label of its own. -->
@@ -1312,7 +1312,7 @@
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_aiModel">Model</label>
+                <label class="sform-label" for="s_aiModel"><!--es:Modelo-->Model</label>
                 <input type="text" id="s_aiModel" class="sform-input" placeholder="llama3.1:8b" autocomplete="off">
                 <div class="ff-help"></div>
               </div>
@@ -1332,15 +1332,15 @@
                 <div class="ff-help"><!--es:Cantidad%20m%C3%A1xima%20de%20tokens%20por%20respuesta.%20Aum%C3%A9ntala%20si%20las%20respuestas%20se%20cortan.-->The most the model may write in one reply. Raise it if answers come back cut off.</div>
               </div>
               <div class="ff ff-full">
-                <label class="sform-label" for="s_aiHeaders">Extra headers</label>
+                <label class="sform-label" for="s_aiHeaders"><!--es:Encabezados%20adicionales-->Extra headers</label>
                 <textarea id="s_aiHeaders" class="sform-input" rows="2" placeholder="X-Tenant: acme" autocomplete="off"></textarea>
                 <div class="ff-help"></div>
               </div>
               <div class="ff ff-full">
-                <label class="sform-label" for="s_aiTlsPin">Trusted certificate (SHA-256)</label>
-                <input type="text" id="s_aiTlsPin" class="sform-input" placeholder="Empty: the endpoint's certificate must be publicly trusted" autocomplete="off" spellcheck="false">
-                <div class="ff-help">For a self-signed endpoint: press <strong><!--es:Probar%20conexi%C3%B3n-->Test Connection</strong>, then
-                  <strong>Trust</strong>, to accept only that certificate.</div>
+                <label class="sform-label" for="s_aiTlsPin"><!--es:Certificado%20de%20confianza%20%28SHA-256%29-->Trusted certificate (SHA-256)</label>
+                <input type="text" id="s_aiTlsPin" class="sform-input" placeholder="Empty: the endpoint's certificate must be publicly trusted" data-es-placeholder="Si está vacío, se exige un certificado de confianza pública" autocomplete="off" spellcheck="false">
+                <div class="ff-help"><!--es:Para%20un%20servicio%20con%20certificado%20autofirmado%2C%20pulsa%20-->For a self-signed endpoint: press <strong><!--es:Probar%20conexi%C3%B3n-->Test Connection</strong><!--es:%2C%20luego%20-->, then
+                  <strong><!--es:Confiar-->Trust</strong><!--es:%20para%20aceptar%20%C3%BAnicamente%20ese%20certificado.-->, to accept only that certificate.</div>
               </div>
             </div>
             <!-- Test Connection sits with the connection settings it tests, under the
@@ -1356,14 +1356,14 @@
               <div class="ff">
                 <label class="sform-label" for="s_aiConfirmWrites"><!--es:Preg%C3%BAntame%20antes%20de%20que%20el%20asistente%20cambie%20algo-->Ask me before the assistant changes anything</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_aiConfirmWrites"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help"><strong>Off lets it make ordinary changes without asking.</strong> A change that
+                <div class="ff-help"><strong><!--es:Al%20desactivar%20la%20confirmaci%C3%B3n%2C%20el%20asistente%20puede%20hacer%20cambios%20ordinarios%20sin%20preguntar.-->Off lets it make ordinary changes without asking.</strong><!--es:%20MikroDash%20siempre%20pide%20confirmaci%C3%B3n%20para%20los%20cambios%20que%20podr%C3%ADan%20interrumpir%20su%20conexi%C3%B3n%20con%20el%20router.--> A change that
                   could cut MikroDash off from the router always asks.</div>
               </div>
               <div class="ff">
                 <label class="sform-label" for="s_aiAllowRawCommands"><!--es:Permitir%20que%20el%20asistente%20ejecute%20comandos%20directos%20de%20RouterOS-->Let the assistant run raw RouterOS commands</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_aiAllowRawCommands"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Administrators only. <strong>Each command runs only when you type the router's
-                  name</strong>, and skips MikroDash's own checks and undo.</div>
+                <div class="ff-help"><!--es:Solo%20para%20administradores.%20-->Administrators only. <strong><!--es:Cada%20comando%20requiere%20que%20confirmes%20el%20nombre%20del%20router-->Each command runs only when you type the router's
+                  name</strong><!--es:%20y%20se%20ejecuta%20sin%20las%20comprobaciones%20ni%20la%20opci%C3%B3n%20de%20deshacer%20de%20MikroDash.-->, and skips MikroDash's own checks and undo.</div>
               </div>
             </div>
           </div>
@@ -1381,7 +1381,7 @@
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
             <span class="scard-title"><!--es:Instrucciones%20del%20sistema-->System Prompt</span>
             <button id="aiPromptReset" class="sbtn sbtn-ghost is-sm" type="button"
-                    style="margin:0 0 0 auto">Reset to Default</button>
+                    style="margin:0 0 0 auto"><!--es:Restablecer%20valores%20predeterminados-->Reset to Default</button>
           </div>
           <div class="scard-body">
             <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.7rem">
@@ -1390,7 +1390,7 @@
             </p>
             <div class="ff-grid ff-one">
               <div class="ff">
-                <label class="sform-label" for="s_aiSystemPrompt">Prompt</label>
+                <label class="sform-label" for="s_aiSystemPrompt"><!--es:Instrucciones-->Prompt</label>
                 <textarea id="s_aiSystemPrompt" class="sform-input" rows="20" maxlength="8000"
                           autocomplete="off" spellcheck="false"></textarea>
                 <div class="ff-help"><span class="ff-count" id="aiPromptCount">0 / 8000</span><!--es:D%C3%A9jalo%20vac%C3%ADo%20para%20usar%20las%20instrucciones%20predeterminadas.-->Leave it empty to use the built-in prompt.</div>
@@ -1411,19 +1411,19 @@
                 <div class="ff-help"><!--es:Muestra%20una%20l%C3%ADnea%20con%20el%20estado%20del%20router%20en%20el%20panel.-->Writes a one-line router status on the Dashboard.</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="aiOverviewHours">Refresh</label>
+                <label class="sform-label" for="aiOverviewHours"><!--es:Actualizar-->Refresh</label>
                 <div class="ff-row">
                   <input type="number" id="aiOverviewHours" class="sform-input" min="0" max="24" step="1"
-                         placeholder="3" autocomplete="off" aria-label="Refresh hours">
+                         placeholder="3" autocomplete="off" aria-label="Refresh hours" data-es-aria-label="Horas entre actualizaciones">
                   <span class="ff-unit">h</span>
                   <input type="number" id="aiOverviewSeconds" class="sform-input" min="0" max="86400" step="1"
-                         placeholder="0" autocomplete="off" aria-label="Refresh seconds">
+                         placeholder="0" autocomplete="off" aria-label="Refresh seconds" data-es-aria-label="Segundos entre actualizaciones">
                   <span class="ff-unit">s</span>
                 </div>
                 <div class="ff-help"><!--es:Entre%201%20minuto%20y%2024%20horas.%20Si%20dejas%20las%20horas%20en%20cero%2C%20se%20usan%20los%20segundos.-->Between 1 minute and 24 hours. 0 hours gives the interval in seconds only.</div>
               </div>
             </div>
-            <p style="font-size:.7rem;color:var(--text-muted);margin:0 0 .8rem">
+            <p style="font-size:.7rem;color:var(--text-muted);margin:0 0 .8rem"><!--es:Consulta%20al%20modelo%20mientras%20la%20tarjeta%20est%C3%A9%20visible%20en%20un%20panel%20abierto%2C%20como%20m%C3%A1ximo%20una%20vez%20por%20intervalo.%20Si%20usas%20un%20servicio%20alojado%2C%20cada%20consulta%20genera%20un%20cargo.-->
               Asks the model only while the card is on an open Dashboard, at most once per refresh
               interval. On a hosted endpoint each refresh is billed.
             </p>
@@ -1443,7 +1443,7 @@
             <!-- Reset sits under the box it resets. It writes the box only; the
                  operator still saves. -->
             <div style="display:flex;justify-content:flex-end">
-              <button id="aiOverviewPromptReset" class="sbtn sbtn-ghost is-sm" type="button">Reset to Default</button>
+              <button id="aiOverviewPromptReset" class="sbtn sbtn-ghost is-sm" type="button"><!--es:Restablecer%20valores%20predeterminados-->Reset to Default</button>
             </div>
           </div>
         </div>
@@ -1542,7 +1542,7 @@
         <div class="scard scard--wide">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-            <span class="scard-title">Shared links</span>
+            <span class="scard-title"><!--es:Enlaces%20compartidos-->Shared links</span>
             <span class="card-badge active-blue" id="shareLinksCount">0</span>
             <span class="share-never-note" id="shareNeverNote"></span>
             <div class="hdr-actions"><button class="sbtn sbtn-primary is-sm" type="button" id="shareNewBtn"><!--es:%2B%20Nuevo%20enlace%20compartido-->+ New shared link</button></div>
@@ -1554,7 +1554,7 @@
             <div class="tbl-wrap">
               <table class="rtr-list share-table">
                 <thead><tr id="shareThead"></tr></thead>
-                <tbody id="shareTbody"><tr><td class="tbl-empty" colspan="11">Loading&#8230;</td></tr></tbody>
+                <tbody id="shareTbody"><tr><td class="tbl-empty" colspan="11"><!--es:Cargando%E2%80%A6-->Loading&#8230;</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -1580,7 +1580,7 @@
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="sh_label">Label</label>
+                <label class="sform-label" for="sh_label"><!--es:Etiqueta-->Label</label>
                 <input type="text" id="sh_label" class="sform-input" maxlength="80" placeholder="Lobby wall screen" autocomplete="off" data-es-placeholder="Pantalla de pared del vestíbulo">
                 <div class="ff-help"></div>
               </div>
@@ -1595,7 +1595,7 @@
                 <div class="ff-help" id="sh_routerHelp"></div>
               </div>
               <div class="ff" data-share-for="card">
-                <label class="sform-label" for="sh_card">Card</label>
+                <label class="sform-label" for="sh_card"><!--es:Tarjeta-->Card</label>
                 <select id="sh_card" class="sform-input"></select>
                 <div class="ff-help"></div>
               </div>
@@ -1612,14 +1612,14 @@
                 <label class="sform-label" for="sh_devicesView"><!--es:Vista%20de%20los%20dispositivos-->Devices view</label>
                 <select id="sh_devicesView" class="sform-input">
                   <option value="comfortable"><!--es:C%C3%B3modo-->Comfortable</option>
-                  <option value="compact">Compact</option>
+                  <option value="compact"><!--es:Compacto-->Compact</option>
                   <option value="list"><!--es:Lista-->List</option>
                   <option value="map"><!--es:Mapa-->Map</option>
                 </select>
                 <div class="ff-help"><!--es:C%C3%B3mo%20se%20muestra%20cada%20dispositivo.-->How every device is shown.</div>
               </div>
               <div class="ff ff-full" data-share-for="feed">
-                <label class="sform-label">Values</label>
+                <label class="sform-label"><!--es:Valores-->Values</label>
                 <div class="ff-multi share-checks" id="sh_values"></div>
                 <div class="ff-help"><!--es:El%20enlace%20usa%20los%20datos%20disponibles%20en%20MikroDash.%20Si%20falta%20un%20dato%2C%20devuelve%20un%20valor%20nulo.-->Read from what MikroDash already holds; a value it does not hold is null.</div>
               </div>
@@ -1629,10 +1629,10 @@
                 <div class="ff-help"><!--es:Separa%20los%20nombres%20de%20las%20interfaces%20por%20comas.-->For the interfaces value, comma separated.</div>
               </div>
               <div class="ff ff-full" data-share-for="slideshow">
-                <label class="sform-label">Slides</label>
+                <label class="sform-label"><!--es:Diapositivas-->Slides</label>
                 <div class="share-slides-box">
                   <table class="rtr-list share-slides">
-                    <thead><tr><th>#</th><th><!--es:P%C3%A1gina-->Page</th><th>Router</th><th>Seconds</th><th></th></tr></thead>
+                    <thead><tr><th>#</th><th><!--es:P%C3%A1gina-->Page</th><th>Router</th><th><!--es:Segundos-->Seconds</th><th></th></tr></thead>
                     <tbody id="sh_slides"></tbody>
                   </table>
                   <button class="sbtn sbtn-outline is-sm" type="button" id="sh_addSlide"><!--es:%2B%20A%C3%B1adir%20diapositiva-->+ Add slide</button>
@@ -1642,24 +1642,24 @@
               <div class="ff" data-share-for="slideshow">
                 <label class="sform-label" for="sh_defaultSecs"><!--es:Segundos%20por%20diapositiva-->Seconds per slide</label>
                 <input type="number" id="sh_defaultSecs" class="sform-input" min="10" max="3600" value="30">
-                <div class="ff-help">10 seconds to an hour.</div>
+                <div class="ff-help"><!--es:De%2010%20segundos%20a%20una%20hora.-->10 seconds to an hour.</div>
               </div>
               <div class="ff" data-share-for="slideshow">
                 <label class="sform-label" for="sh_transition"><!--es:Transici%C3%B3n-->Transition</label>
                 <select id="sh_transition" class="sform-input">
-                  <option value="none">None</option><option value="fade">Fade</option><option value="slide">Slide</option>
+                  <option value="none"><!--es:Ninguno-->None</option><option value="fade"><!--es:Fundido-->Fade</option><option value="slide"><!--es:Deslizamiento-->Slide</option>
                 </select>
                 <div class="ff-help"></div>
               </div>
               <div class="ff" data-share-for="slideshow">
                 <label class="sform-label" for="sh_speed"><!--es:Velocidad-->Speed</label>
                 <select id="sh_speed" class="sform-input">
-                  <option value="fast">Fast</option><option value="normal" selected>Normal</option><option value="slow">Slow</option>
+                  <option value="fast"><!--es:R%C3%A1pido-->Fast</option><option value="normal" selected>Normal</option><option value="slow"><!--es:Lento-->Slow</option>
                 </select>
                 <div class="ff-help"></div>
               </div>
               <div class="ff" data-share-for="slideshow">
-                <label class="sform-label" for="sh_atEnd">At the end</label>
+                <label class="sform-label" for="sh_atEnd"><!--es:Al%20finalizar-->At the end</label>
                 <select id="sh_atEnd" class="sform-input">
                   <option value="loop"><!--es:Repetir%20desde%20el%20inicio-->Loop</option><option value="stop"><!--es:Detener%20en%20la%20%C3%BAltima%20diapositiva-->Stop on the last slide</option>
                 </select>
@@ -1668,7 +1668,7 @@
               <div class="ff" data-share-for="slideshow">
                 <label class="sform-label" for="sh_offline"><!--es:Routers%20sin%20conexi%C3%B3n-->Offline routers</label>
                 <select id="sh_offline" class="sform-input">
-                  <option value="skip">Skip their slides</option><option value="notice"><!--es:Mostrar%20un%20aviso-->Show a notice</option>
+                  <option value="skip"><!--es:Omitir%20sus%20diapositivas-->Skip their slides</option><option value="notice"><!--es:Mostrar%20un%20aviso-->Show a notice</option>
                 </select>
                 <div class="ff-help"></div>
               </div>
@@ -1680,19 +1680,19 @@
               <div class="ff ff-full" data-share-for="slideshow">
                 <label class="sform-label"><!--es:Controles%20de%20la%20presentaci%C3%B3n-->Show</label>
                 <div class="ff-multi share-checks">
-                  <label><input type="checkbox" id="sh_pause" checked> Pause on hover or tap</label>
-                  <label><input type="checkbox" id="sh_titleBar" checked> Title bar</label>
-                  <label><input type="checkbox" id="sh_progress" checked> Progress</label>
-                  <label><input type="checkbox" id="sh_controls"> Previous and next controls</label>
+                  <label><input type="checkbox" id="sh_pause" checked><!--es:%20Pausar%20al%20pasar%20el%20cursor%20o%20tocar--> Pause on hover or tap</label>
+                  <label><input type="checkbox" id="sh_titleBar" checked><!--es:%20Barra%20de%20t%C3%ADtulo--> Title bar</label>
+                  <label><input type="checkbox" id="sh_progress" checked><!--es:%20Progreso--> Progress</label>
+                  <label><input type="checkbox" id="sh_controls"><!--es:%20Controles%20anterior%20y%20siguiente--> Previous and next controls</label>
                 </div>
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="sh_expiry">Expires</label>
+                <label class="sform-label" for="sh_expiry"><!--es:Vence-->Expires</label>
                 <select id="sh_expiry" class="sform-input">
                   <option value="1d"><!--es:En%201%20d%C3%ADa-->In 1 day</option><option value="7d" selected><!--es:En%207%20d%C3%ADas-->In 7 days</option>
                   <option value="30d"><!--es:En%2030%20d%C3%ADas-->In 30 days</option><option value="90d"><!--es:En%2090%20d%C3%ADas-->In 90 days</option>
-                  <option value="date"><!--es:En%20una%20fecha%20espec%C3%ADfica-->On a date</option><option value="never">Never</option>
+                  <option value="date"><!--es:En%20una%20fecha%20espec%C3%ADfica-->On a date</option><option value="never"><!--es:Nunca-->Never</option>
                   <option value="keep"><!--es:Mantener%20el%20vencimiento%20actual-->Keep the current expiry</option>
                 </select>
                 <div class="ff-help" id="sh_expiryHelp"></div>
@@ -1712,7 +1712,7 @@
               <div class="ff" data-share-for="page slideshow card">
                 <label class="sform-label" for="sh_view"><!--es:Modo%20de%20visualizaci%C3%B3n-->View</label>
                 <select id="sh_view" class="sform-input">
-                  <option value="full"><!--es:Vista%20completa-->Full</option><option value="embed">Embed</option>
+                  <option value="full"><!--es:Vista%20completa-->Full</option><option value="embed"><!--es:Incrustado-->Embed</option>
                 </select>
                 <div class="ff-help"><!--es:El%20modo%20incrustado%20oculta%20la%20barra%20de%20t%C3%ADtulo%20al%20mostrar%20el%20panel%20dentro%20de%20otro%20sitio.-->Embed drops the title strip, for a frame on another site.</div>
               </div>
@@ -1722,14 +1722,14 @@
                 <div class="ff-help" id="sh_capHelp"></div>
               </div>
               <div class="ff ff-full">
-                <label class="sform-label" for="sh_addrs">Allowed addresses</label>
+                <label class="sform-label" for="sh_addrs"><!--es:Direcciones%20permitidas-->Allowed addresses</label>
                 <input type="text" id="sh_addrs" class="sform-input" placeholder="Any address" autocomplete="off" data-es-placeholder="Cualquier dirección">
                 <div class="ff-help" id="sh_addrsHelp"></div>
               </div>
               <div class="ff ff-full" data-share-for="page slideshow card">
                 <label class="sform-label" for="sh_origins"><!--es:Sitios%20de%20incrustaci%C3%B3n%20permitidos-->Allowed embedding sites</label>
                 <input type="text" id="sh_origins" class="sform-input" placeholder="https://ha.example.com" autocomplete="off">
-                <div class="ff-help">Comma separated; one leading wildcard allowed (https://*.example.com). Empty: no site may frame it.</div>
+                <div class="ff-help"><!--es:Separa%20los%20or%C3%ADgenes%20con%20comas.%20Se%20admite%20un%20comod%C3%ADn%20al%20principio%20%28https%3A%2F%2F%2A.example.com%29.%20Si%20dejas%20el%20campo%20vac%C3%ADo%2C%20ning%C3%BAn%20sitio%20podr%C3%A1%20incrustarlo.-->Comma separated; one leading wildcard allowed (https://*.example.com). Empty: no site may frame it.</div>
               </div>
               <div class="ff ff-full">
                 <label class="sform-label" for="sh_base"><!--es:Direcci%C3%B3n%20de%20enlace-->Link address</label>
@@ -1741,7 +1741,7 @@
             <div class="login-error" id="sh_error" hidden></div>
             <div class="share-result" id="sh_result" hidden>
               <p><!--es:Cualquier%20persona%20con%20el%20enlace%20puede%20acceder%20hasta%20su%20vencimiento%20o%20revocaci%C3%B3n.%20Puedes%20volver%20a%20copiarlo%20desde%20la%20lista.-->Anyone with this link can view this until it expires or is revoked. Copy it again any time from the list.</p>
-              <div class="share-url"><code id="sh_url"></code><button class="sbtn sbtn-outline is-sm" type="button" id="sh_copy">Copy</button></div>
+              <div class="share-url"><code id="sh_url"></code><button class="sbtn sbtn-outline is-sm" type="button" id="sh_copy"><!--es:Copiar-->Copy</button></div>
             </div>
           </div>
           <div class="rtr-modal-footer">
