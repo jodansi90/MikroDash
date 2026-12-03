@@ -40,6 +40,29 @@ const logfile = process.argv[3];
     await page.locator('#loginPass').fill(password);
     await page.locator('#loginBtn').click();
     await page.waitForURL(url => !url.pathname.startsWith('/login'), { timeout: 15000 });
+    if (process.env.CHECK_DIAGNOSTICS === 'true') {
+      const scenarios = [
+        ['Connection refused — check host and port', 'Conexión rechazada'],
+        ['Connection timed out after 8 seconds', 'tiempo de espera de 8 segundos'],
+        ['TLS certificate error — try enabling "Allow self-signed cert"', 'certificado TLS'],
+        ['Authentication failed — check username and password', 'Falló la autenticación'],
+      ];
+      await page.locator('#setupHost').fill('192.0.2.1');
+      for (const [raw, spanish] of scenarios) {
+        const route = '**/api/routers/test';
+        await page.route(route, response => response.fulfill({ json: { ok: false, error: raw } }), { times: 1 });
+        await page.locator('#setupTestBtn').click();
+        const result = page.locator('#setupTestResult');
+        const detail = result.getByRole('button', { name: 'Ver detalle técnico' });
+        await detail.waitFor();
+        assert.ok((await result.innerText()).includes(spanish));
+        assert.ok(!(await result.innerText()).includes(raw));
+        assert.equal(await detail.getAttribute('aria-expanded'), 'false');
+        await detail.click();
+        assert.ok((await result.innerText()).includes(raw));
+      }
+      console.log('Diagnósticos simulados: rechazo de conexión, tiempo de espera, TLS y autenticación.');
+    }
     const created = await page.request.post(listen + '/api/routers', {
       headers: { Origin: listen },
       data: { label: 'Router simulado', host: '127.0.0.1', port: 1, username: 'simulado', password: 'simulado', reporting: false },

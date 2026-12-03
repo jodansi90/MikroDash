@@ -7,6 +7,10 @@ on:
         description: Digest SHA-256 de la imagen del piloto
         type: string
         default: sha256:09fb7120cfb0fab6b6e6f2873a3261922da7322286dd9c553962441deee6c155
+      diagnosticos:
+        description: Probar también los diagnósticos localizados del asistente
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,6 +22,7 @@ jobs:
     timeout-minutes: 12
     env:
       DIGEST: ${{ inputs.digest }}
+      CHECK_DIAGNOSTICS: ${{ inputs.diagnosticos }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
