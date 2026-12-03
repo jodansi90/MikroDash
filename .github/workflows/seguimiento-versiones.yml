@@ -1,0 +1,44 @@
+name: Seguimiento de versiones oficiales de MikroDash
+
+on:
+  schedule:
+    - cron: '17 13 * * *'
+  workflow_dispatch:
+    inputs:
+      base_tag:
+        description: Base oficial opcional para repetir una comparación, por ejemplo v0.8.88
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seguimiento-versiones-mikrodash
+
+jobs:
+  comparar:
+    if: github.repository == 'jodansi90/MikroDash'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el historial
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Preparar propuesta de actualización
+        env:
+          BASE_TAG: ${{ inputs.base_tag }}
+        run: |
+          python3 tools/revisar-version-oficial.py --base-tag "$BASE_TAG" --output propuesta-mikrodash.md
+          head -n 14 propuesta-mikrodash.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar propuesta y candidatos de traducción
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: propuesta-mikrodash
+          path: propuesta-mikrodash.md
+          if-no-files-found: error
+          retention-days: 30
