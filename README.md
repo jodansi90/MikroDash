@@ -30,13 +30,14 @@
 
 ## MikroDash en español
 
-**v0.8.90 es la candidata pública en español de este fork.** Está basada en [MikroDash v0.8.90 oficial](https://github.com/SecOps-7/MikroDash/releases/tag/v0.8.90) e incluye la interfaz y las exportaciones de informes en español.
+**v0.8.90 RC 1 es la candidata pública en español de este fork.** Está basada en [MikroDash v0.8.90 oficial](https://github.com/SecOps-7/MikroDash/releases/tag/v0.8.90) e incluye la interfaz y las exportaciones de informes en español.
 
 | Recurso | Enlace |
 | --- | --- |
+| Publicación y notas en español | [v0.8.90 RC 1](https://github.com/jodansi90/MikroDash/releases/tag/es-v0.8.90-rc.1) |
 | Código de la candidata | [piloto-es/ensayo-v0.8.90](https://github.com/jodansi90/MikroDash/tree/piloto-es/ensayo-v0.8.90) |
 | Imagen publicada | [MikroDash en español en GHCR](https://github.com/users/jodansi90/packages/container/package/mikrodash-es) |
-| Pruebas y publicación | [Ejecución de GitHub Actions](https://github.com/jodansi90/MikroDash/actions/runs/47352941726) |
+| Validación en AMD64 y ARM64 | [Ejecución de GitHub Actions](https://github.com/jodansi90/MikroDash/actions/runs/47377434472) |
 | Piloto anterior de referencia | [piloto-es/v0.8.89](https://github.com/jodansi90/MikroDash/tree/piloto-es/v0.8.89) |
 
 Descarga esta compilación con Docker.
@@ -45,7 +46,7 @@ Descarga esta compilación con Docker.
 docker pull ghcr.io/jodansi90/mikrodash-es:0.8.90-es-a2030734b2e6
 ```
 
-La imagen se publicó para **Linux AMD64 y ARM64**. GitHub Actions descargó la imagen por su digest y verificó el arranque y la pantalla de acceso en español en AMD64. Usa un volumen de prueba independiente para evaluar la candidata. En laboratorio se probó la migración de SQLite v43 a v44 y se verificaron cinco tipos de informes en PDF y CSV.
+GitHub Actions descargó la imagen por su digest y verificó el arranque, Clientes con datos ficticios y las exportaciones PDF y CSV de Ping, Historial de tráfico, Ancho de banda, Alertas y Conectividad en español en **Linux AMD64 y ARM64 nativos**. La migración de SQLite v43 a v44 se probó en laboratorio. Usa un volumen de prueba independiente para evaluar la candidata.
 
 ---
 
