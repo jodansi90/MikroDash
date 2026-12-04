@@ -1,0 +1,69 @@
+name: Validación de la imagen pública en español
+
+on:
+  push:
+    branches:
+      - validacion-es/v0.8.90
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  imagen:
+    name: GHCR Linux ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            machine: x86_64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            machine: aarch64
+    env:
+      IMAGE: ghcr.io/jodansi90/mikrodash-es@sha256:8d94181a347d324cc55e57bc6bb15d7d5e012d26ce8abaa8d7f6f46c247b6250
+      REVISION: a2030734b2e605beea5261cfa025e0e38c62b8e3
+      BASE_URL: http://127.0.0.1:3081
+      QA_DIR: ${{ runner.temp }}/mikrodash-es-qa
+
+    steps:
+      - name: Descargar la prueba
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Descargar y arrancar la imagen por digest
+        env:
+          ARCH: ${{ matrix.arch }}
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          test "$(uname -m)" = "$MACHINE"
+          docker pull --platform "linux/$ARCH" "$IMAGE"
+          test "$(docker image inspect -f '{{.Architecture}}' "$IMAGE")" = "$ARCH"
+          test "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE")" = "$REVISION"
+          mkdir -p "$QA_DIR/data"
+          docker run -d --name mikrodash-es-qa --user "$(id -u):$(id -g)" \
+            -p 127.0.0.1:3081:3081 -v "$QA_DIR/data:/data" "$IMAGE" \
+            -listen :3081 -data /data -web /app/web/dist -static /app/web/public -no-pool
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS "$BASE_URL/login" > /dev/null
+
+      - name: Preparar Chromium y el lector PDF
+        run: |
+          npm install --prefix "$QA_DIR" --no-audit --no-fund --save-exact playwright@1.58.2
+          "$QA_DIR/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y poppler-utils
+
+      - name: Verificar Clientes y exportaciones en español
+        run: node tools/validar-imagen-es.cjs
+
+      - name: Cerrar el contenedor temporal
+        if: always()
+        run: |
+          if docker container inspect mikrodash-es-qa >/dev/null 2>&1; then
+            docker logs mikrodash-es-qa | sed -E 's/(Setup code: ).*/\1[omitido]/'
+            docker rm -f mikrodash-es-qa
+          fi
