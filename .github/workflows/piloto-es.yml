@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - piloto-es/v0.8.89
+      - piloto-es/ensayo-v0.8.90
 
 permissions: {}
 
@@ -35,7 +36,12 @@ jobs:
       - name: Preparar la etiqueta y la fecha del commit
         id: revision
         run: |
-          printf 'tag=0.8.89-es-%s\n' "$(git rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
+          case "$GITHUB_REF_NAME" in
+            piloto-es/v0.8.89) version=0.8.89 ;;
+            piloto-es/ensayo-v0.8.90) version=0.8.90 ;;
+            *) exit 1 ;;
+          esac
+          printf 'tag=%s-es-%s\n' "$version" "$(git rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
           printf 'date=%s\n' "$(git show -s --format=%cI HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Habilitar la compilación para ARM64
@@ -79,3 +85,23 @@ jobs:
         run: |
           docker buildx imagetools inspect "$IMAGE@$DIGEST"
           printf 'Imagen: `%s:%s`\n\nDigest: `%s`\n' "$IMAGE" "$TAG" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Descargar y arrancar la imagen publicada en AMD64
+        env:
+          DIGEST: ${{ steps.imagen.outputs.digest }}
+        run: |
+          ref="$IMAGE@$DIGEST"
+          docker pull "$ref"
+          test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$ref")" = "$GITHUB_SHA"
+          cid=$(docker run -d --rm --tmpfs /data -p 127.0.0.1::3081 "$ref")
+          trap 'docker logs "$cid"; docker stop "$cid" >/dev/null' EXIT
+          port=$(docker port "$cid" 3081/tcp)
+          for i in $(seq 1 20); do
+            if curl -fsS "http://$port/login" -o login.html; then
+              grep -Fq 'Iniciar%20sesi%C3%B3n' login.html
+              printf 'Arranque AMD64 y pantalla de acceso en español comprobados por digest.\n' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
