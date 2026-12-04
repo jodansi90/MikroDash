@@ -36,6 +36,28 @@ func TestMigrationFortyThreeAddsThePerClientTables(t *testing.T) {
 	}
 }
 
+func TestMigrationFortyFourRepairsMissingPerClientTables(t *testing.T) {
+	d := openTest(t, t.TempDir())
+	for _, stmt := range []string{
+		`DROP TABLE app_client_usage`,
+		`DROP TABLE app_clients`,
+		`DELETE FROM schema_version WHERE version = 44`,
+	} {
+		if _, err := d.sql.Exec(stmt); err != nil {
+			t.Fatalf("%s: %v", stmt, err)
+		}
+	}
+	if n, err := d.Migrate(); n != 1 || err != nil {
+		t.Fatalf("migration from v43 applied %d steps: %v", n, err)
+	}
+	if !tableExists(t, d, "app_client_usage") || !tableExists(t, d, "app_clients") {
+		t.Fatal("migration from v43 did not create the per-client tables")
+	}
+	if n, err := d.Migrate(); n != 0 || err != nil {
+		t.Fatalf("migration replay applied %d steps: %v", n, err)
+	}
+}
+
 // TestPerClientHoursAddBytesAndORMinutes: two flushes of one hour add their
 // bytes and OR their active minutes, so a minute written twice counts once; a
 // row with nothing in it is not written; another router and another client are

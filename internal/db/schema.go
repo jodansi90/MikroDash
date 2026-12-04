@@ -340,6 +340,8 @@ var portMigrations = map[int][]string{
 	//
 	// Safe to run twice, FROM role_pages for migration 28's reason.
 	44: {
+		// Earlier v43 builds shipped without the per-client tables.
+		appClientsDDL,
 		`INSERT OR IGNORE INTO role_pages (role_id, page, access)
 		 SELECT role_id, 'clients', access FROM role_pages WHERE page = 'apps'`,
 	},

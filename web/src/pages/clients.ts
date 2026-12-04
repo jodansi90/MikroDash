@@ -76,7 +76,7 @@ export function clientLabel(c: Pick<ClientView, 'key' | 'name' | 'host' | 'ip' |
 
 /** The estimated active time, with the rule in its tooltip. */
 const activeHtml = (min: number): string =>
-  '<span class="mono au-active" title="' + esc(ACTIVE_TIP) + '">' + esc(fmtActive(min)) + '</span>';
+  '<span class="mono au-active" title="' + esc(uiText(ACTIVE_TIP, 'Tiempo activo estimado: minutos en los que el dispositivo transfirió al menos 8 KiB con la aplicación. El total cuenta cada minuto una vez, incluido el tráfico sin identificar. Mide actividad de red, que incluye tareas en segundo plano. Solo cuenta las conexiones con contadores de bytes.')) + '">' + esc(fmtActive(min)) + '</span>';
 
 const LIST_COLS: SortCol[] = [
   { key: 'label', label: uiText("Device", "Dispositivo") },
@@ -119,7 +119,10 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
   let colours = new Map<string, string>();
   const setText = (id: string, v: string): void => { const n = el(id); if (n) n.textContent = v; };
   const period = (): AppsPeriod => tab as AppsPeriod;
-  const span = (): string => (tab === 'hour' ? 'in the last hour' : SPAN[period()]);
+  const spanES = { day: 'en las últimas 24 horas', week: 'en los últimos 7 días', month: 'en los últimos 30 días' };
+  const span = (): string => tab === 'hour'
+    ? uiText('in the last hour', 'en la última hora')
+    : uiText(SPAN[period()], spanES[period()]);
 
   /** The open client's breakdown as Apps Usage draws a view. */
   function current(): AppsView | null {
@@ -146,7 +149,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     if (!clients.recording && !clients.clients.length) {
       return uiText("Per-client history is off for this router. Turn on Per-client app history in the router's settings on the Devices page.", "El historial por cliente está desactivado. Actívalo en los ajustes del router en la página Dispositivos.");
     }
-    return 'No client usage recorded ' + SPAN[period()] + ' yet.';
+    return uiText('No client usage recorded ' + SPAN[period()] + ' yet.', 'No hay uso de clientes registrado ' + span() + '.');
   }
 
   /** The list's cards: the period's clients summed, the busiest, the most active. */
@@ -188,7 +191,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
         '<span class="au-tile-who mono">' + esc(c.ip || c.mac || '') + '</span></span></span>' +
         '<span class="au-tile-rate">' + esc(fmtBytes(c.totalBytes)) + '</span>' +
         '<span class="au-tile-sub">' + rates(c.rxBytes, c.txBytes) + '</span>' +
-        '<span class="au-tile-who">Est. active ' + activeHtml(c.activeMin) + '</span>' +
+        '<span class="au-tile-who">' + uiText('Est. active ', 'Actividad estimada ') + activeHtml(c.activeMin) + '</span>' +
         (c.spark && c.spark.length > 1
           ? '<svg class="au-tile-spark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true">' +
             '<polyline points="' + sparkPoints(c.spark, 120, 28, 2) + '"/></svg>' : '') +
@@ -213,7 +216,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
       const sub = [c.host && c.host !== c.label ? c.host : '', c.mac].filter(Boolean).join(' · ');
       const colour = colours.get(c.key);
       return '<tr class="au-row" data-client="' + esc(c.key) + '"' + (colour ? ' style="--app:' + colour + '"' : '') +
-        ' title="Show this client\'s usage by app">' +
+        ' title="' + esc(uiText("Show this client's usage by app", 'Ver el uso de este cliente por aplicación')) + '">' +
         '<td>' + esc(c.label) + (sub ? '<div class="muted-note mono">' + esc(sub) + '</div>' : '') + '</td>' +
         '<td class="mono au-ip">' + esc(c.ip || '-') + '</td>' +
         '<td class="text-end mono au-rx">' + esc(fmtBytes(c.rxBytes)) + '</td>' +
@@ -231,11 +234,11 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     const c = clients?.clients.find((x) => x.key === client);
     const label = c ? clientLabel(c) : client.replace(/^(mac|ip):/, '');
     const sub = c ? [c.host && c.host !== label ? c.host : '', c.ip && c.ip !== label ? c.ip : '', c.mac].filter(Boolean).join(' · ') : '';
-    bar.innerHTML = '<button type="button" class="sbtn sbtn-outline is-sm" data-clientsback title="Back to every client">' +
-      '&larr; All clients</button>' +
+    bar.innerHTML = '<button type="button" class="sbtn sbtn-outline is-sm" data-clientsback title="' + esc(uiText('Back to every client', 'Volver al listado de clientes')) + '">' +
+      '&larr; ' + uiText('All clients', 'Todos los clientes') + '</button>' +
       '<span class="au-client-name">' + esc(label) + '</span>' +
       (sub ? '<span class="mono">' + esc(sub) + '</span>' : '') +
-      (v ? '<span class="au-client-active">Estimated active time ' + activeHtml(v.active) + ' ' + esc(v.span) + '</span>' : '');
+      (v ? '<span class="au-client-active">' + uiText('Estimated active time ', 'Tiempo activo estimado ') + activeHtml(v.active) + ' ' + esc(uiText(v.span, span())) + '</span>' : '');
   }
 
   function renderCards(v: AppsView | null): void {
@@ -243,7 +246,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     const rx = el('clientsTotalRx'); if (rx) rx.innerHTML = '&darr; ' + esc(v ? fmtBytes(v.rx) : '-');
     const tx = el('clientsTotalTx'); if (tx) tx.innerHTML = '&uarr; ' + esc(v ? fmtBytes(v.tx) : '-');
     setText('clientsApps', v ? String(v.apps.length) : '-');
-    setText('clientsAppsFoot', v ? (v.unnamed ? fmtBytes(v.unnamed) + uiText(" unnamed", " sin identificar") : v.span) : ' ');
+    setText('clientsAppsFoot', v ? (v.unnamed ? fmtBytes(v.unnamed) + uiText(" unnamed", " sin identificar") : uiText(v.span, span())) : ' ');
     const top = v?.apps[0];
     const topEl = el('clientsTop');
     if (topEl) topEl.innerHTML = top ? '<span class="au-top">' + badge(top, 'sm') + '<span>' + esc(top.name) + '</span></span>' : '-';
@@ -251,7 +254,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     if (tf) tf.innerHTML = top ? rates(top.rx, top.tx) : '&nbsp;';
     const a = el('clientsActive');
     if (a) a.innerHTML = v ? activeHtml(v.active) : '-';
-    setText('clientsActiveFoot', v ? v.span : ' ');
+    setText('clientsActiveFoot', v ? uiText(v.span, span()) : ' ');
   }
 
   function renderBreakdown(v: AppsView | null): void {
@@ -259,7 +262,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     const q = query.trim().toLowerCase();
     const waiting = (n: number): void => {
       if (body) body.innerHTML = '<tr><td colspan="' + n + '" class="empty-state">' + esc(v ? (q ? uiText("Nothing matches", "No hay coincidencias")
-        : 'No app traffic ' + v.span + '.') : uiText("Reading this client's usage.", "Consultando el uso de este cliente…")) + '</td></tr>';
+        : uiText('No app traffic ' + v.span + '.', 'No hay tráfico de aplicaciones ' + span() + '.')) : uiText("Reading this client's usage.", "Consultando el uso de este cliente…")) + '</td></tr>';
     };
     if (view === 'categories') {
       renderSortHeader('clientsAppsThead', CAT_COLS, catSort, render);
@@ -288,11 +291,13 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     if (tab !== 'hour' && client && stored) {
       const since = stored.clientsSince || 0;
       if (!stored.clientsRecording && !stored.apps.length) {
-        parts.push('Per-client history is off for this router, so no client usage is being recorded. ' +
-          'Turn on Per-client app history in the router\'s settings on the Devices page.');
+        parts.push(uiText('Per-client history is off for this router, so no client usage is being recorded. ' +
+          'Turn on Per-client app history in the router\'s settings on the Devices page.',
+          'El historial por cliente está desactivado. Actívalo en los ajustes del router en la página Dispositivos.'));
       } else if (since > stored.from) {
-        parts.push('Per-client usage is recorded since ' + fmtMonthDay(since) + ' ' + fmtTime(since, false) +
-          ', so this period\'s figures start there.');
+        const start = fmtMonthDay(since) + ' ' + fmtTime(since, false);
+        parts.push(uiText('Per-client usage is recorded since ' + start + ', so this period\'s figures start there.',
+          'Los datos de este periodo se registran desde el ' + start + '.'));
       }
     }
     const text = parts.join(' ');

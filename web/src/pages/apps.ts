@@ -100,6 +100,14 @@ const CAT_LABEL: Record<string, string> = {
   conferencing: 'calls', ai: 'AI', iot: 'devices', cdn: 'CDN', dns: 'network', vpn: 'VPN & remote',
 };
 
+const CAT_LABEL_ES: Record<string, string> = {
+  conferencing: 'llamadas', messaging: 'mensajería', streaming: 'video en línea',
+  music: 'música', gaming: 'juegos', social: 'redes sociales', ai: 'IA',
+  productivity: 'productividad', cloud: 'nube', updates: 'actualizaciones',
+  shopping: 'compras', search: 'búsqueda', vpn: 'VPN y acceso remoto',
+  iot: 'dispositivos', cdn: 'CDN', dns: 'red', other: 'otros',
+};
+
 /** The tones a category may take (internal/apps CategoryTones). */
 export const CAT_TONES: readonly PillTone[] = ['rx', 'tx', 'ok', 'warn', 'err', 'alt', 'pink', 'muted'];
 
@@ -122,8 +130,8 @@ export function setAppCategories(list: readonly CategoryInfo[]): void {
  *  "uncategorized" for a custom app given none (which is not unnamed traffic:
  *  that has no app at all). */
 export function catLabel(c: string): string {
-  if (!c) return 'uncategorized';
-  return customCats.get(c)?.name || CAT_LABEL[c] || c;
+  if (!c) return pilotText('uncategorized', 'sin categoría');
+  return customCats.get(c)?.name || pilotText(CAT_LABEL[c] || c, CAT_LABEL_ES[c] || c);
 }
 
 export function catTone(c: string): PillTone {
