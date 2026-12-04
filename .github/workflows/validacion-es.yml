@@ -28,9 +28,11 @@ jobs:
       IMAGE: ghcr.io/jodansi90/mikrodash-es@sha256:8d94181a347d324cc55e57bc6bb15d7d5e012d26ce8abaa8d7f6f46c247b6250
       REVISION: a2030734b2e605beea5261cfa025e0e38c62b8e3
       BASE_URL: http://127.0.0.1:3081
-      QA_DIR: ${{ runner.temp }}/mikrodash-es-qa
 
     steps:
+      - name: Preparar el directorio temporal
+        run: printf 'QA_DIR=%s/mikrodash-es-qa\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+
       - name: Descargar la prueba
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

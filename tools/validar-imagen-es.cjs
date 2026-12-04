@@ -99,7 +99,12 @@ with sqlite3.connect(db, timeout=15) as conn:
       await page.locator('[data-rtab="' + kind + '"]').click();
       for (const format of ['Csv', 'Pdf']) {
         const link = page.locator('#rpt' + prefix + format + 'Link');
-        await link.waitFor();
+        const id = 'rpt' + prefix + format + 'Link';
+        const from = String(midnight + 5 * 3600000);
+        await page.waitForFunction(({ id, from }) => {
+          const anchor = document.getElementById(id);
+          return anchor?.getClientRects().length && new URL(anchor.href).searchParams.get('from') === from;
+        }, { id, from });
         const url = new URL(await link.getAttribute('href'), base);
         assert.equal(url.searchParams.get('lang'), 'es');
         assert.equal(url.searchParams.get('from'), String(midnight + 5 * 3600000));
