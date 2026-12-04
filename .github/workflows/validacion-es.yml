@@ -51,7 +51,7 @@ jobs:
           docker run -d --name mikrodash-es-qa --user "$(id -u):$(id -g)" \
             -p 127.0.0.1:3081:3081 -v "$QA_DIR/data:/data" "$IMAGE" \
             -listen :3081 -data /data -web /app/web/dist -static /app/web/public -no-pool
-          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS "$BASE_URL/login" > /dev/null
+          curl --retry 30 --retry-all-errors --retry-delay 1 --max-time 5 -fsS "$BASE_URL/login" > /dev/null
 
       - name: Preparar Chromium y el lector PDF
         run: |
@@ -66,6 +66,6 @@ jobs:
         if: always()
         run: |
           if docker container inspect mikrodash-es-qa >/dev/null 2>&1; then
-            docker logs mikrodash-es-qa | sed -E 's/(Setup code: ).*/\1[omitido]/'
+            docker logs mikrodash-es-qa 2>&1 | sed -E 's/(Setup code: ).*/\1[omitido]/'
             docker rm -f mikrodash-es-qa
           fi
