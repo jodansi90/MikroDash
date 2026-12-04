@@ -28,6 +28,27 @@
   <a href="#-development">Development</a>
 </p>
 
+## MikroDash en español
+
+**v0.8.90 es la candidata pública en español de este fork.** Está basada en [MikroDash v0.8.90 oficial](https://github.com/SecOps-7/MikroDash/releases/tag/v0.8.90) e incluye la interfaz y las exportaciones de informes en español.
+
+| Recurso | Enlace |
+| --- | --- |
+| Código de la candidata | [piloto-es/ensayo-v0.8.90](https://github.com/jodansi90/MikroDash/tree/piloto-es/ensayo-v0.8.90) |
+| Imagen publicada | [MikroDash en español en GHCR](https://github.com/users/jodansi90/packages/container/package/mikrodash-es) |
+| Pruebas y publicación | [Ejecución de GitHub Actions](https://github.com/jodansi90/MikroDash/actions/runs/47352941726) |
+| Piloto anterior de referencia | [piloto-es/v0.8.89](https://github.com/jodansi90/MikroDash/tree/piloto-es/v0.8.89) |
+
+Descarga esta compilación con Docker.
+
+```sh
+docker pull ghcr.io/jodansi90/mikrodash-es:0.8.90-es-a2030734b2e6
+```
+
+La imagen se publicó para **Linux AMD64 y ARM64**. GitHub Actions descargó la imagen por su digest y verificó el arranque y la pantalla de acceso en español en AMD64. Usa un volumen de prueba independiente para evaluar la candidata. En laboratorio se probó la migración de SQLite v43 a v44 y se verificaron cinco tipos de informes en PDF y CSV.
+
+---
+
 <p align="center">
   <img src="screenshots/dashboard.png" alt="MikroDash dashboard" width="900">
 </p>
