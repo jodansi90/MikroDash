@@ -15,6 +15,8 @@
  * 3. A DISABLED OR INVALID ROW IS DIMMED, and a dynamic one says so: the old
  *    page's state column, as columns.
  * 4. NOTHING WITHOUT A ROUTER ANSWER READS AS A VALUE: an absent field is a dash.
+ * 5. AN IPv6 TAB IS HIDDEN WHERE THE ROUTER HAS IPv6 OFF (#172), and a viewer who
+ *    was on it lands on IPv4.
  *
  * The real page module and the real generated declaration table are bundled and
  * driven; nothing here reimplements either.
@@ -119,8 +121,9 @@ function rowHtml(html, id) {
   const { areas, restore } = boot();
   const area = areas.find((a) => a.key === KEY);
   assert.ok(area, 'no ip-addresses area in the generated table');
-  assert.deepStrictEqual(area.tables.map((t) => t.resource), ['ipAddress', 'ipv6Address'],
-    'the IP Addresses area is not IPv4 then IPv6');
+  // IPv4 then IPv6 first; Router Advertisements follow since #172 (decision D3).
+  assert.deepStrictEqual(area.tables.map((t) => t.resource), ['ipAddress', 'ipv6Address', 'ipv6Nd', 'ipv6NdPrefix'],
+    'the IP Addresses area is not IPv4, IPv6, then the Router Advertisement tabs');
   restore();
   say('ok  the generated declaration holds IPv4 and IPv6, in that order');
 }
@@ -176,6 +179,36 @@ function rowHtml(html, id) {
   assert.ok(/<td>lab<\/td><\/tr>$/.test(rowHtml(body(), '*2')), 'the control row lost its comment');
   restore();
   say('ok  a field the router did not answer renders as a dash');
+}
+
+// ── 6: the Add slot follows the tab before any reading arrives (#172) ──────
+{
+  const { doc, clickTab, restore } = boot();
+  clickTab(1);
+  const slot = doc.nodes['areaAdd-' + KEY];
+  assert.strictEqual(slot.attributes['data-res-add'], 'ipv6Address',
+    'on the IPv6 tab with no reading yet, Add points at ' + slot.attributes['data-res-add']);
+  restore();
+  say('ok  the Add slot names the tab on screen before the first reading');
+}
+
+// ── 5: an IPv6 tab where IPv6 is off is not drawn (#172) ────────────────────
+{
+  const { send, body, tabs, clickTab, restore } = boot();
+  // CONTROL: IPv6 on, both tabs show.
+  send(payload());
+  assert.ok(/>IPv6</.test(tabs()), 'the control lost its IPv6 tab:\n' + tabs());
+  clickTab(1);
+  assert.ok(body().includes('data-res-rows="ipv6Address"'), 'the control did not open the IPv6 tab');
+  // IPv6 off: the collector marks the table and sends no rows.
+  const off = payload();
+  off.tables[1] = { ...off.tables[1], rows: [], ipv6Off: true };
+  send(off);
+  assert.ok(!/>IPv6</.test(tabs()), 'an IPv6 tab is drawn on a router with IPv6 off:\n' + tabs());
+  assert.ok(body().includes('data-res-rows="ipAddress"'),
+    'a viewer on the IPv6 tab was left on a hidden tab rather than the IPv4 one:\n' + body());
+  restore();
+  say('ok  an IPv6 tab is hidden where the router has IPv6 off, and IPv4 shows');
 }
 
 fs.rmSync(OUT, { force: true });

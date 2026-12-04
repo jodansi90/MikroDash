@@ -54,7 +54,7 @@ export interface StoredRouter {
   host?: string; port?: number | string; username?: string;
   defaultIf?: string; pingTarget?: string;
   tls?: boolean; tlsInsecure?: boolean;
-  alertsEnabled?: boolean; reportingEnabled?: boolean; connDownThresholdSec?: number;
+  alertsEnabled?: boolean; reportingEnabled?: boolean; appClientsEnabled?: boolean; connDownThresholdSec?: number;
   bwDownMbps?: number; bwUpMbps?: number;
   collection?: { mode?: string };
   /** Set when the device signs in with a MikroDash login profile. */
@@ -71,7 +71,7 @@ export interface RouterFormValues {
   usesLoginProfile: boolean;
   defaultIf: string; pingTarget: string;
   tls: boolean; tlsInsecure: boolean;
-  alertsEnabled: boolean; reportingEnabled: boolean; downThreshold: number;
+  alertsEnabled: boolean; reportingEnabled: boolean; appClientsEnabled: boolean; downThreshold: number;
   bwDown: BwField; bwUp: BwField;
   mode: string;
 }
@@ -136,6 +136,9 @@ export function routerFormValues(
     // `!== undefined` dance here would disagree with the server about a router
     // the migration has not reached.
     reportingEnabled: r ? !!r.reportingEnabled : true,
+    // Per-client app history (#173) is OFF until somebody turns it on, for an
+    // Add as for an Edit: it keeps a usage diary of the people on the network.
+    appClientsEnabled: !!(r && r.appClientsEnabled),
     downThreshold: r ? (r.connDownThresholdSec !== undefined ? r.connDownThresholdSec : 30) : 30,
     bwDown: splitBw(r ? (r.bwDownMbps || 1000) : 1000),
     bwUp: splitBw(r ? (r.bwUpMbps || 1000) : 1000),
@@ -157,7 +160,7 @@ export interface RouterFormInput {
   tls: boolean; tlsInsecure: boolean;
   bwDownRaw: string; bwDownUnit: string;
   bwUpRaw: string; bwUpUnit: string;
-  alertsEnabled: boolean; reportingEnabled: boolean; downThresholdRaw: string;
+  alertsEnabled: boolean; reportingEnabled: boolean; appClientsEnabled: boolean; downThresholdRaw: string;
   mode: string;
 }
 
@@ -315,6 +318,7 @@ export function collectRouterForm(f: RouterFormInput): Record<string, unknown> {
     // shown to the operator, edited, and thrown away on save - the silent-loss
     // shape this file's own history records.
     reportingEnabled: !!f.reportingEnabled,
+    appClientsEnabled: !!f.appClientsEnabled,
     connDownThresholdSec: (thresh >= 0 && thresh <= 300) ? thresh : 30,
   };
   body.collection = {
@@ -433,8 +437,8 @@ export function seedGeoPicker(
   }
   return {
     mode: 'clear', value: null,
-    hint: '<span class="text-muted">No location yet. A private or CGNAT WAN '
-      + 'address cannot be geolocated \u2014 pick a town instead.</span>',
+    hint: '<span class="text-muted">No location yet. Pick a town: a private or '
+      + 'CGNAT WAN address cannot be located.</span>',
   };
 }
 

@@ -257,8 +257,8 @@ rather than plain text.
   (the scrollback is a conversation, not a set of rows), no tab strip (one view), no sortable
   headers and no pills (no table). The furniture exists to make a table of device rows legible and
   this page has no rows. **It is recorded here because nothing else records it:**
-  `TestEveryAreaShellHasItsTitleFirstThenItsTabs` takes the areas plus `page-security-scan.html` by
-  name, so a bare hand-built page fails nothing, and an unrecorded exception would leave the next
+  `TestEveryAreaShellHasItsTitleFirstThenItsTabs` takes the areas plus `page-security-scan.html`,
+  `page-clients.html` and `page-apps.html` by name, so a bare hand-built page fails nothing, and an unrecorded exception would leave the next
   author reading a rule that a shipped page visibly disobeys.
 - **The five tool pages have no tab strip, and that is the point of the split.** Ping, Traceroute,
   Torch and Bandwidth Test were four tabs on one Tools page until 2026-09-27; they are pages
@@ -331,7 +331,7 @@ move together:
 | | |
 |---|---|
 | `internal/verify/` | 118 Go tests. Static checks over the current source: credentials, cited paths, the WebSocket vocabulary both ways, endpoints, selectors, module reachability, identity columns, the blur-suspend guard, the fast/slow poll ledger, the shared-menu ledger, fixture schemas, that each geo database is fetched, shipped and credited, that every font family that ships is credited in the OFL notice, counted truthfully and offered by the branding picker, that every page-key literal names a real page, that the alert-type catalogue matches the rules that raise the alerts, that `docs/Collector-Architecture.md` describes the collector layer the code has, that every path writing a RouterOS account names the lockout guard, that every registration-table field list names only fields that menu has, that every caller of `store.Devices()` (the one fleet reader that includes SwOS switches) is recorded, and that the numbers in this file are true. Test-only, so nothing links them into the binary. |
-| `web/test/` | 124 test files that bundle the app's TypeScript with esbuild and run it against a DOM shim. See `web/test/README.md` for why they are executed rather than type-checked. |
+| `web/test/` | 125 test files that bundle the app's TypeScript with esbuild and run it against a DOM shim. See `web/test/README.md` for why they are executed rather than type-checked. |
 | package tests | `go test ./...`, standard library `testing` only. |
 
 **Two rules every check follows:**

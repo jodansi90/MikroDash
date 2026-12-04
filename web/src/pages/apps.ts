@@ -31,13 +31,19 @@
 //     (categoryRows), each category opening onto its apps. Categories are the
 //     catalogue's and the administrators' own (GET /api/apps/catalogue, or
 //     /api/apps/categories on a shared page).
-//   - A CLIENT filter on the Last hour: the payload for one client comes from
-//     GET /api/apps/live, fetched again at every `apps:update`. The stored tabs
-//     keep no clients, so it does not reach them.
 //   - The Unnamed card opens the last hour's unnamed traffic in detail
 //     (apps-unnamed.ts).
 //   - A Manage apps button for a global administrator, opening a dialog of
 //     their own apps and their additions to built-in ones (apps-manage.ts).
+//
+// ── CLIENTS ARE THEIR OWN PAGE (#173) ───────────────────────────────────────
+//
+// Every device's usage, and one device's breakdown by application or
+// category with its estimated active time, are the Clients page
+// (clients.ts), which draws its breakdown with this file's views and rows.
+// #167's last-hour client picker went with them: a client's last hour is the
+// Clients page's Last hour tab, so a second way to the same figures here
+// would be the same job done twice. This page is every client's.
 
 import { uiText as pilotText } from '../language';
 import type { Socket } from '../socket';
@@ -52,7 +58,33 @@ const LOGO_BASE = '/vendor/app-icons/';
 const RING_R = 80;
 const RING_C = 2 * Math.PI * RING_R;
 const RING_SLICES = 8;
+/** The tiles drawn where the grid's columns cannot be read (no layout yet). */
 const TILES = 12;
+/** How many rows of tiles sit beside the ring. */
+const TILE_ROWS = 2;
+
+/** How many tiles fill exactly two full rows of a tile grid at its current
+ *  width: its columns, read from the resolved grid, times two. The grid is
+ *  `auto-fill`, so its columns exist before any tile does. Without a layout
+ *  (a hidden page, the test DOM) it is TILES, and the page redraws once the
+ *  grid has a size: see watchTiles. Fewer tiles than that are shown when
+ *  there are fewer apps or clients to show, never more. */
+export function tilesThatFit(wrap: HTMLElement): number {
+  const cols = typeof getComputedStyle === 'function'
+    ? String(getComputedStyle(wrap).gridTemplateColumns || '').split(' ').filter((s) => s && s !== 'none').length : 0;
+  return cols > 0 ? cols * TILE_ROWS : TILES;
+}
+
+/** Redraws a tile grid when a resize changes how many tiles fit, so it stays
+ *  two full rows on any screen, and when a hidden page first gets a size. */
+export function watchTiles(wrap: HTMLElement, redraw: () => void): void {
+  if (typeof ResizeObserver !== 'function') return;
+  let last = -1;
+  new ResizeObserver(() => {
+    const n = tilesThatFit(wrap);
+    if (n !== last) { last = n; redraw(); }
+  }).observe(wrap);
+}
 /** How many apps the stored tabs' bars stack by name; the rest are one grey segment. */
 const BAR_APPS = 8;
 
@@ -133,7 +165,7 @@ type Brand = Pick<AppUsage, 'id' | 'name' | 'logo' | 'dark' | 'color'> & { icon?
 export const badge = (a: Brand, size: 'sm' | 'md' | 'lg'): string =>
   '<span class="app-badge app-badge-' + size + '" style="--app:' + esc(a.color) + '">' + logoHtml(a, size) + '</span>';
 
-const rates = (rx: number, tx: number): string =>
+export const rates = (rx: number, tx: number): string =>
   '<span class="au-rx">&darr; ' + esc(fmtBytes(rx)) + '</span> <span class="au-tx">&uarr; ' + esc(fmtBytes(tx)) + '</span>';
 
 /** One app as the page draws it, over the last hour or a stored period, in bytes. */
@@ -141,10 +173,13 @@ export interface ViewApp extends Brand {
   category: string;
   rx: number; tx: number; total: number; share: number;
   devices: number; top: string; spark: number[];
+  /** One client's estimated active time with it, in minutes (the Clients
+   *  page's breakdown); 0 for every client's view. */
+  active: number;
 }
 
 /** What the cards, ring, tiles and table draw, in bytes. `hour` is false for
- *  the stored tabs, which keep no devices and no unnamed traffic. */
+ *  the stored tabs, which list no devices per app. */
 export interface AppsView {
   hour: boolean;
   rx: number; tx: number;
@@ -152,21 +187,28 @@ export interface AppsView {
   apps: ViewApp[];
   /** "in the last hour", "in the last 24 hours", ... for the labels. */
   span: string;
+  /** One client's estimated active time over the period, every minute once;
+   *  0 for every client's view. */
+  active: number;
 }
 
 /** GET /api/apps/history. */
 export interface AppHistory {
-  apps: Array<Brand & { category: string; custom?: boolean; rxBytes: number; txBytes: number }>;
+  apps: Array<Brand & { category: string; custom?: boolean; rxBytes: number; txBytes: number; activeMin?: number }>;
   buckets: Array<{ ts: number; apps: Record<string, number>; unnamed: number }>;
   unnamedRxBytes: number; unnamedTxBytes: number;
   from: number; to: number;
   /** Whether this router's app usage is being kept: its Reporting setting. */
   recording: boolean;
+  /** Whether it is kept per client (#173), and since when (0: never). */
+  clientsRecording?: boolean; clientsSince?: number;
+  /** A client's estimated active time, with a client. */
+  activeMin?: number; unnamedActiveMin?: number;
 }
 
 export type AppsPeriod = 'day' | 'week' | 'month';
 
-const SPAN: Record<AppsPeriod, string> = { day: 'in the last 24 hours', week: 'in the last 7 days', month: 'in the last 30 days' };
+export const SPAN: Record<AppsPeriod, string> = { day: 'in the last 24 hours', week: 'in the last 7 days', month: 'in the last 30 days' };
 
 /** What the last hour's figures cover: "in the last hour", or, while less than
  *  an hour has been measured, the minutes that have. Pure. */
@@ -179,10 +221,10 @@ export function hourSpan(p: AppUsagePayload): string {
 /** The last hour as a view. Pure. */
 export function hourView(p: AppUsagePayload): AppsView {
   return {
-    hour: true, rx: p.rxBytes, tx: p.txBytes, unnamed: p.unnamedBytes, span: hourSpan(p),
+    hour: true, rx: p.rxBytes, tx: p.txBytes, unnamed: p.unnamedBytes, span: hourSpan(p), active: p.activeMin || 0,
     apps: p.apps.map((a) => ({ id: a.id, name: a.name, category: a.category, color: a.color, logo: a.logo,
       dark: a.dark, icon: a.icon, rx: a.rxBytes, tx: a.txBytes, total: a.totalBytes, share: a.share, devices: a.devices,
-      top: a.top, spark: a.spark })),
+      top: a.top, spark: a.spark, active: a.activeMin || 0 })),
   };
 }
 
@@ -194,12 +236,12 @@ export function historyView(h: AppHistory, period: AppsPeriod): AppsView {
   for (const a of h.apps) { rx += a.rxBytes; tx += a.txBytes; }
   const all = rx + tx;
   return {
-    hour: false, rx, tx, unnamed: h.unnamedRxBytes + h.unnamedTxBytes, span: SPAN[period],
+    hour: false, rx, tx, unnamed: h.unnamedRxBytes + h.unnamedTxBytes, span: SPAN[period], active: h.activeMin || 0,
     apps: h.apps.map((a) => {
       const total = a.rxBytes + a.txBytes;
       return { id: a.id, name: a.name, category: a.category, color: a.color, logo: a.logo, dark: a.dark, icon: a.icon,
         rx: a.rxBytes, tx: a.txBytes, total, share: all > 0 ? (100 * total) / all : 0, devices: 0, top: '',
-        spark: h.buckets.map((b) => b.apps[a.id] || 0) };
+        spark: h.buckets.map((b) => b.apps[a.id] || 0), active: a.activeMin || 0 };
     }),
   };
 }
@@ -279,7 +321,7 @@ export function historyBars(h: AppHistory, period: AppsPeriod): string {
     (period === 'day' ? 'hour' : 'day') + '">' + out + '</svg><div class="au-hist-legend">' + legend + '</div>';
 }
 
-const CAT_COLS: SortCol[] = [
+export const CAT_COLS: SortCol[] = [
   { key: 'label', label: pilotText('Category', "Categoría") },
   { key: 'count', label: 'Apps', cls: 'text-end' },
   { key: 'rx', label: 'Rx', cls: 'text-end' },
@@ -288,7 +330,7 @@ const CAT_COLS: SortCol[] = [
   { key: 'share', label: 'Share' },
 ];
 
-const COLS: SortCol[] = [
+export const COLS: SortCol[] = [
   { key: 'name', label: 'App' },
   { key: 'category', label: pilotText('Category', "Categoría") },
   { key: 'devices', label: 'Devices', cls: 'text-end' },
@@ -298,12 +340,12 @@ const COLS: SortCol[] = [
   { key: 'share', label: 'Share' },
 ];
 
-function call<T>(url: string, init?: RequestInit): Promise<T> {
+export function call<T>(url: string, init?: RequestInit): Promise<T> {
   return fetch(url, { credentials: 'same-origin', ...init }).then((r) =>
     r.json().then((d) => (r.ok ? d as T : Promise.reject(new Error((d && d.error) || r.statusText)))));
 }
 
-const EMPTY_HISTORY: AppHistory = { apps: [], buckets: [], unnamedRxBytes: 0, unnamedTxBytes: 0, from: 0, to: 0, recording: false };
+export const EMPTY_HISTORY: AppHistory = { apps: [], buckets: [], unnamedRxBytes: 0, unnamedTxBytes: 0, from: 0, to: 0, recording: false };
 
 /** One arc of the ring. */
 export interface RingSlice { id: string; colour: string; v: number }
@@ -365,7 +407,39 @@ export function pctLabel(part: number, total: number): string {
 }
 
 /** A category's colour, for the ring and its tile: the pill tone's token. */
-const toneColour = (t: PillTone): string => 'var(' + TONE_TOKEN[t] + ')';
+export const toneColour = (t: PillTone): string => 'var(' + TONE_TOKEN[t] + ')';
+
+/** A share of all traffic as a table cell: its bar and its percentage. */
+export const shareCell = (share: number): string =>
+  '<td><span class="au-share-cell"><span class="au-share"><span style="width:' + Math.min(100, share).toFixed(1) +
+  '%"></span></span><span class="mono">' + share.toFixed(1) + '%</span></span></td>';
+
+/** One app's row. `hour` says whether devices are counted; a `child` row sits
+ *  under its category; `extra` is cells after the share (the Clients page's
+ *  estimated active time). */
+export function appRow(a: ViewApp, hour: boolean, child: boolean, extra = ''): string {
+  return '<tr class="au-row' + (child ? ' tbl-indent' : '') + '" data-app="' + esc(a.id) + '" style="--app:' + esc(a.color) + '">' +
+    '<td><span class="au-name">' + badge(a, 'sm') + '<span>' + esc(a.name) + '</span></span></td>' +
+    // Under a category, the second column is the category's app count:
+    // an app's own row leaves it empty.
+    (child ? '<td></td>'
+      : '<td>' + catPill(a.category) + '</td><td class="text-end mono">' + (hour ? a.devices : '-') + '</td>') +
+    '<td class="text-end mono au-rx">' + esc(fmtBytes(a.rx)) + '</td>' +
+    '<td class="text-end mono au-tx">' + esc(fmtBytes(a.tx)) + '</td>' +
+    '<td class="text-end mono">' + esc(fmtBytes(a.total)) + '</td>' + shareCell(a.share) + (child ? '' : extra) + '</tr>';
+}
+
+/** One category's row, and its apps beneath it when it is open. */
+export function catRow(c: CatRow & { count: number }, open: boolean, hour: boolean): string {
+  return '<tr class="au-row au-cat-row" data-cat="' + esc(c.id) + '" aria-expanded="' + open +
+    '" style="--app:' + toneColour(c.tone) + '">' +
+    '<td><span class="au-cat-caret" aria-hidden="true">' + (open ? '&#9662;' : '&#9656;') + '</span> ' + catPill(c.id) + '</td>' +
+    '<td class="text-end mono">' + c.count + '</td>' +
+    '<td class="text-end mono au-rx">' + esc(fmtBytes(c.rx)) + '</td>' +
+    '<td class="text-end mono au-tx">' + esc(fmtBytes(c.tx)) + '</td>' +
+    '<td class="text-end mono">' + esc(fmtBytes(c.total)) + '</td>' + shareCell(c.share) + '</tr>' +
+    (open ? c.apps.map((a) => appRow(a, hour, true)).join('') : '');
+}
 
 export function initAppsPage(socket: Socket, isVisible: (page: string) => boolean): void {
   let last: AppUsagePayload | null = null;
@@ -376,13 +450,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
   let routerId = '';
   /** Applications or categories. */
   let view: 'apps' | 'categories' = 'apps';
-  /** The client the Last hour is narrowed to ("" every client), and its payload. */
-  let client = '';
-  let filtered: AppUsagePayload | null = null;
-  let fetching = false, again = false;
   let catalogue: AppCatalogue | null = null;
-  /** Whether this viewer can read the client list: a shared page cannot. */
-  let clientsReadable = true;
   const openCats = new Set<string>();
   const sort: SortState = { col: 'total', dir: 'desc' };
   const catSort: SortState = { col: 'total', dir: 'desc' };
@@ -391,18 +459,15 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
   const setText = (id: string, v: string): void => { const n = el(id); if (n) n.textContent = v; };
   const period = (): AppsPeriod => tab as AppsPeriod;
 
-  /** The last hour as it is shown: every client's, or the one picked. */
-  const hourPayload = (): AppUsagePayload | null => (client ? filtered : last);
-
   /** What the page shows now: the last hour, or the stored tab's totals. */
   function current(): AppsView | null {
-    if (tab === 'hour') { const p = hourPayload(); return p ? hourView(p) : null; }
+    if (tab === 'hour') return last ? hourView(last) : null;
     return historyView(stored || EMPTY_HISTORY, period());
   }
 
   const manage = initAppsManage({ routerId: () => routerId, onChanged: () => loadCatalogue() });
   const unnamed = initAppsUnnamed({
-    routerId: () => routerId, client: () => client, canEdit: () => !!catalogue?.canEdit, manage,
+    routerId: () => routerId, canEdit: () => !!catalogue?.canEdit, manage,
     apps: () => (catalogue?.apps || []).map((a) => ({ id: a.id, name: a.name })),
   });
 
@@ -421,8 +486,12 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
       ? fmtBytes(top.total) + ', ' + top.share.toFixed(0) + '% of ' + (v.hour ? 'traffic' : 'recorded') : ' ');
     setText('appsUnnamed', total > 0 ? pctLabel(v.unnamed, total) : '-');
     setText('appsUnnamedFoot', fmtBytes(v.unnamed) + ' not named');
+    const n = v.apps.length;
     const b = el('appsBadge');
-    if (b) { b.textContent = String(v.apps.length); b.className = 'card-badge' + (v.apps.length ? ' active-blue' : ''); }
+    if (b) {
+      b.textContent = String(n);
+      b.className = 'card-badge' + (n ? ' active-blue' : '');
+    }
   }
 
   /** The ring, then the logos of the busiest apps sitting on it. By
@@ -467,7 +536,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
     const wrap = el('appsTiles');
     if (!wrap) return;
     if (view === 'categories') {
-      const cats = categoryRows(v).slice(0, TILES);
+      const cats = categoryRows(v).slice(0, tilesThatFit(wrap));
       wrap.innerHTML = cats.length ? cats.map((c) =>
         '<button type="button" class="au-tile" data-cat="' + esc(c.id) + '" style="--app:' + toneColour(c.tone) + '">' +
           '<span class="au-tile-head"><span class="au-tile-id">' + catPill(c.id) +
@@ -480,7 +549,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
         : '<div class="au-empty">' + (v.hour ? pilotText('No app traffic in the last hour yet.', "Aún no hay tráfico de aplicaciones en la última hora.") : pilotText('Nothing recorded ', "Aún no hay datos registrados ") + esc(v.span) + ' yet.') + '</div>';
       return;
     }
-    const list = v.apps.slice(0, TILES);
+    const list = v.apps.slice(0, tilesThatFit(wrap));
     if (!list.length) {
       wrap.innerHTML = '<div class="au-empty">' + (v.hour ? pilotText('No app traffic in the last hour yet. Apps appear here as devices use them.', "Aún no hay tráfico en la última hora. Las aplicaciones aparecen aquí cuando los dispositivos las usan.")
         : pilotText('Nothing recorded ', "Aún no hay datos registrados ") + esc(v.span) + ' yet.') + '</div>';
@@ -504,22 +573,6 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
     }).join('');
   }
 
-  const shareCell = (share: number): string =>
-    '<td><span class="au-share-cell"><span class="au-share"><span style="width:' + Math.min(100, share).toFixed(1) +
-    '%"></span></span><span class="mono">' + share.toFixed(1) + '%</span></span></td>';
-
-  function appRow(a: ViewApp, v: AppsView, child: boolean): string {
-    return '<tr class="au-row' + (child ? ' tbl-indent' : '') + '" data-app="' + esc(a.id) + '" style="--app:' + esc(a.color) + '">' +
-      '<td><span class="au-name">' + badge(a, 'sm') + '<span>' + esc(a.name) + '</span></span></td>' +
-      // Under a category, the second column is the category's app count:
-      // an app's own row leaves it empty.
-      (child ? '<td></td>'
-        : '<td>' + catPill(a.category) + '</td><td class="text-end mono">' + (v.hour ? a.devices : '-') + '</td>') +
-      '<td class="text-end mono au-rx">' + esc(fmtBytes(a.rx)) + '</td>' +
-      '<td class="text-end mono au-tx">' + esc(fmtBytes(a.tx)) + '</td>' +
-      '<td class="text-end mono">' + esc(fmtBytes(a.total)) + '</td>' + shareCell(a.share) + '</tr>';
-  }
-
   function renderTable(v: AppsView): void {
     const body = el('appsTable');
     const q = query.trim().toLowerCase();
@@ -533,38 +586,28 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
         body.innerHTML = '<tr><td colspan="6" class="empty-state">' + (q ? pilotText('No category matches', "Ninguna categoría coincide") : v.hour ? pilotText('Waiting for traffic', "Esperando tráfico") : pilotText('Nothing recorded yet', "Todavía sin registros")) + '</td></tr>';
         return;
       }
-      body.innerHTML = sortRows(rows, catSort.col, catSort.dir).map((c) => {
-        const open = openCats.has(c.id);
-        return '<tr class="au-row au-cat-row" data-cat="' + esc(c.id) + '" aria-expanded="' + open +
-          '" style="--app:' + toneColour(c.tone) + '">' +
-          '<td><span class="au-cat-caret" aria-hidden="true">' + (open ? '&#9662;' : '&#9656;') + '</span> ' + catPill(c.id) + '</td>' +
-          '<td class="text-end mono">' + c.count + '</td>' +
-          '<td class="text-end mono au-rx">' + esc(fmtBytes(c.rx)) + '</td>' +
-          '<td class="text-end mono au-tx">' + esc(fmtBytes(c.tx)) + '</td>' +
-          '<td class="text-end mono">' + esc(fmtBytes(c.total)) + '</td>' + shareCell(c.share) + '</tr>' +
-          (open ? c.apps.map((a) => appRow(a, v, true)).join('') : '');
-      }).join('');
+      body.innerHTML = sortRows(rows, catSort.col, catSort.dir).map((c) => catRow(c, openCats.has(c.id), v.hour)).join('');
       return;
     }
-    renderSortHeader('appsThead', COLS, sort, () => renderTable(v));
+    const cols = COLS;
+    renderSortHeader('appsThead', cols, sort, () => renderTable(v));
     if (!body) return;
     const rows = v.apps.filter((a) => !q || a.name.toLowerCase().includes(q) || catLabel(a.category).toLowerCase().includes(q));
     if (!rows.length) {
-      body.innerHTML = '<tr><td colspan="7" class="empty-state">' +
+      body.innerHTML = '<tr><td colspan="' + cols.length + '" class="empty-state">' +
         (q ? pilotText('No app matches', "Ninguna aplicación coincide") : v.hour ? pilotText('Waiting for traffic', "Esperando tráfico") : pilotText('Nothing recorded yet', "Todavía sin registros")) + '</td></tr>';
       return;
     }
-    body.innerHTML = sortRows(rows, sort.col, sort.dir).map((a) => appRow(a, v, false)).join('');
+    body.innerHTML = sortRows(rows, sort.col, sort.dir).map((a) => appRow(a, v.hour, false)).join('');
   }
 
   /** The note: on the last hour, the DNS cache's state; on a stored tab, that
-   *  this router is not being recorded when its Reporting is off, and that the
-   *  client filter does not reach stored usage. */
+   *  this router is not being recorded when its Reporting is off. */
   function renderNote(): void {
     const n = el('appsNote');
     if (!n) return;
     const parts: string[] = [];
-    const p = hourPayload();
+    const p = last;
     if (tab !== 'hour') {
       if (!routerId) {
         parts.push('Select a router to see its stored app usage.');
@@ -572,7 +615,6 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
         parts.push('App usage is stored only for routers with Reporting on, and it is off for this router. ' +
           'Turn on Reporting in the router\'s settings on the Devices page to keep its app usage by the hour.');
       }
-      if (client) parts.push('Stored usage keeps no clients, so this is every client\'s. The client filter covers the Last hour.');
     } else if (p) {
       if (!p.dnsAt) {
         parts.push('Reading the router\'s DNS cache. Until it arrives, apps are named by port and network owner only.');
@@ -580,8 +622,6 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
         parts.push(pilotText('The router\'s DNS cache is empty, so apps are named by port and network owner only. ', "La caché DNS del router está vacía, así que las aplicaciones solo se identifican por puerto y propietario de la red. ") +
           pilotText('Devices on this network are not using the router for DNS, or use their own encrypted DNS.', "Los dispositivos de esta red usan otro servidor DNS o su propio DNS cifrado."));
       }
-    } else if (client) {
-      parts.push('Reading this client\'s last hour.');
     }
     const text = parts.join(' ');
     n.textContent = text;
@@ -607,10 +647,11 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
       rates(a.rx, a.tx) + ' <span class="muted-note">' + esc(v.span) + '</span>';
     if (!v.hour) {
       body.innerHTML = sum + '</div>' +
-        '<div class="empty-state">Devices are not stored. The Last hour tab shows who used it.</div>';
+        '<div class="empty-state">The devices that used it are listed on the Last hour tab. ' +
+        'The Clients page shows each device\'s own usage, where the router keeps per-client history.</div>';
       return;
     }
-    const hp = hourPayload();
+    const hp = last;
     const la = hp && hp.apps.find((x) => x.id === openApp);
     const devs: AppDevice[] = (hp && hp.devices && hp.devices[a.id]) || [];
     const via = !la ? '' : la.via === 'name' ? 'by DNS name' : la.via === 'port' ? 'by port' : la.via === 'asn' ? 'by network owner' : '';
@@ -623,20 +664,17 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
         : '<div class="empty-state">No device used it in the last hour.</div>');
   }
 
-  /** The header's controls: the stored tabs disable the client. */
+  /** The header's view switch. */
   function renderChrome(): void {
-    const sel = el<HTMLSelectElement>('appsClient');
-    if (sel) {
-      sel.hidden = !clientsReadable;
-      sel.disabled = tab !== 'hour';
-      sel.classList.toggle('active', !!client);
-    }
     el('appsView')?.querySelectorAll('[data-appsview]').forEach((b) => {
       const on = (b as HTMLElement).dataset.appsview === view;
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
+
+  const tilesWrap = el('appsTiles');
+  if (tilesWrap) watchTiles(tilesWrap, () => { const v = isVisible('apps') ? current() : null; if (v) renderTiles(v); });
 
   function render(): void {
     if (!isVisible('apps')) return;
@@ -652,7 +690,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
     renderModal();
   }
 
-  // ── the catalogue, the clients, one client's hour ─────────────────────────
+  // ── the catalogue ─────────────────────────────────────────────────────────
 
   /** The categories' names, and for an administrator the Manage apps tab. A
    *  shared page cannot read the catalogue, and reads the categories alone. */
@@ -669,42 +707,14 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
         manage.setCatalogue(c);
         render();
       })
+      // A shared page cannot read the catalogue.
       .catch(() => call<{ categories: CategoryInfo[] }>('/api/apps/categories?routerId=' + encodeURIComponent(rid))
-        .then((c) => { if (rid === routerId) { setAppCategories(c.categories); render(); } })
+        .then((c) => {
+          if (rid !== routerId) return;
+          setAppCategories(c.categories);
+          render();
+        })
         .catch(() => undefined));
-  }
-
-  function loadClients(): void {
-    if (!routerId) return;
-    const rid = routerId;
-    call<{ clients: Array<{ ip: string; name: string; mac: string; bytes: number }> }>('/api/apps/clients?routerId=' + encodeURIComponent(rid))
-      .then((d) => {
-        if (rid !== routerId) return;
-        const sel = el<HTMLSelectElement>('appsClient');
-        if (!sel) return;
-        const list = d.clients.slice();
-        if (client && !list.some((c) => c.ip === client)) list.unshift({ ip: client, name: '', mac: '', bytes: 0 });
-        sel.innerHTML = '<option value="">All clients</option>' + list.map((c) => '<option value="' + esc(c.ip) + '"' +
-          (c.ip === client ? ' selected' : '') + '>' + esc((c.name ? c.name + ' (' + c.ip + ')' : c.ip) +
-          (c.bytes ? ', ' + fmtBytes(c.bytes) : '')) + '</option>').join('');
-      })
-      .catch(() => { clientsReadable = false; renderChrome(); });
-  }
-
-  /** One client's last hour, fetched again at every reading; one request at a
-   *  time, and a reading that arrives during one asks for another after it. */
-  function refreshFiltered(): void {
-    if (!client || !routerId) return;
-    if (fetching) { again = true; return; }
-    fetching = true;
-    const want = client, rid = routerId;
-    call<{ payload: AppUsagePayload | null }>('/api/apps/live?routerId=' + encodeURIComponent(rid) + '&client=' + encodeURIComponent(want))
-      .then((d) => { if (client === want && routerId === rid) { filtered = d.payload; if (tab === 'hour') render(); } })
-      .catch(() => undefined)
-      .finally(() => {
-        fetching = false;
-        if (again) { again = false; refreshFiltered(); }
-      });
   }
 
   // ── the stored history ───────────────────────────────────────────────────
@@ -756,16 +766,6 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
     view = b.dataset.appsview === 'categories' ? 'categories' : 'apps';
     render();
   });
-  const clientSel = el<HTMLSelectElement>('appsClient');
-  // The list is read when it is about to open, so it is the last hour's.
-  clientSel?.addEventListener('pointerdown', loadClients);
-  clientSel?.addEventListener('focus', loadClients);
-  clientSel?.addEventListener('change', () => {
-    client = clientSel.value;
-    filtered = null;
-    render();
-    refreshFiltered();
-  });
 
   // The tabs. Last hour is the payload; the other three are the stored history;
   // Manage apps is the administrators' rules.
@@ -784,8 +784,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
 
   socket.on('apps:update', (p) => {
     last = p;
-    if (client) refreshFiltered();
-    else if (tab === 'hour') render();
+    if (tab === 'hour') render();
   });
   socket.on('router:active', (d) => {
     const was = routerId;
@@ -796,16 +795,12 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
   socket.on('router:switched', (d) => {
     routerId = (d && d.activeId) || '';
     last = null;
-    client = '';
-    filtered = null;
-    const sel = el<HTMLSelectElement>('appsClient');
-    if (sel) sel.innerHTML = '<option value="">All clients</option>';
     loadCatalogue();
     loadHistory();
   });
   document.addEventListener('mikrodash:pagechange', (e) => {
     if ((e as CustomEvent).detail !== 'apps') return;
     if (!catalogue) loadCatalogue();
-    if (tab === 'hour') { render(); refreshFiltered(); } else loadHistory();
+    if (tab === 'hour') render(); else loadHistory();
   });
 }

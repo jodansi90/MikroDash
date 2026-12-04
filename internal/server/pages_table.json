@@ -28,7 +28,7 @@
     },
     {
       "key": "arp",
-      "title": "ARP",
+      "title": "Neighbors",
       "settingsKey": null
     },
     {
@@ -250,6 +250,11 @@
       "key": "connections",
       "title": "Connections",
       "settingsKey": "pageConnections"
+    },
+    {
+      "key": "clients",
+      "title": "Clients",
+      "settingsKey": null
     },
     {
       "key": "apps",

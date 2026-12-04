@@ -17,7 +17,7 @@ CREATE TABLE app_rules (id TEXT PRIMARY KEY, rule TEXT NOT NULL, created_by TEXT
   created_at INTEGER NOT NULL, updated_by TEXT NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE app_categories (id TEXT PRIMARY KEY, name TEXT NOT NULL, tone TEXT NOT NULL,
   created_by TEXT NOT NULL, created_at INTEGER NOT NULL);
-INSERT INTO role_pages (role_id, page, access) VALUES ('role-r','apps','read');
+INSERT INTO role_pages (role_id, page, access) VALUES ('role-r','apps','read'), ('role-r','clients','read');
 INSERT INTO grants (principal_type, principal_id, scope_type, scope_id, role_id)
 VALUES ('user','u-1','router','r-A','role-r');`
 
@@ -73,10 +73,14 @@ func TestAppRulesFollowTheirGates(t *testing.T) {
 	if w.Code != 200 || !strings.Contains(w.Body.String(), `"canEdit":false`) {
 		t.Errorf("reader's catalogue: %d %.200s", w.Code, w.Body.String())
 	}
-	if w := appCall(mux, "GET", "/api/apps/live?routerId=r-A&client=not-an-ip", "", true); w.Code != 400 {
-		t.Errorf("a client that is not an address: %d", w.Code)
+	// A client is a device key since #173; a bare address is refused like
+	// anything else that is not one.
+	for _, bad := range []string{"not-an-ip", "192.0.2.7"} {
+		if w := appCall(mux, "GET", "/api/apps/live?routerId=r-A&client="+bad, "", true); w.Code != 400 {
+			t.Errorf("a client that is not a device key (%s): %d", bad, w.Code)
+		}
 	}
-	for _, u := range []string{"/api/apps/live?routerId=r-A&client=192.0.2.7", "/api/apps/clients?routerId=r-A",
+	for _, u := range []string{"/api/apps/live?routerId=r-A&client=ip:192.0.2.7", "/api/apps/live?routerId=r-A&client=mac:02:00:00:00:00:07", "/api/apps/clients?routerId=r-A",
 		"/api/apps/unnamed?routerId=r-A", "/api/apps/categories?routerId=r-A"} {
 		if w := appCall(mux, "GET", u, "", true); w.Code != 200 {
 			t.Errorf("%s with no session running: %d %s", u, w.Code, w.Body.String())

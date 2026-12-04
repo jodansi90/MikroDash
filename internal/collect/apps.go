@@ -55,8 +55,18 @@ package collect
 // of these rows; the rest still count in the totals, and the detail says it is
 // partial. Each minute also keeps every client's unnamed bytes, so one client's
 // view (BuildAppsFor) adds up exactly: its apps, from the per-app devices the
-// drill-down already kept, plus its unnamed bytes. All of it is the last hour
-// in memory, gone on a restart, and none of it is stored.
+// drill-down already kept, plus its unnamed bytes. The unnamed rows (the
+// destinations) are the last hour in memory, gone on a restart, and never
+// stored.
+//
+// ── PER CLIENT, AND WHAT OF IT IS STORED (#173) ─────────────────────────────
+//
+// A closed minute can also be split by client (AppMinute.Clients), keyed by the
+// device's MAC where one is known (ClientKey), and that IS stored, for a router
+// with Reporting and its own per-client switch on: each device's bytes per app
+// per hour, its estimated active minutes and its last-known MAC, address,
+// lease name and DHCP hostname (internal/db/appclients_schema.go). Still never
+// stored: a name from the DNS cache, a destination address, or an unnamed row.
 //
 // ── WHAT IT CANNOT SEE ──────────────────────────────────────────────────────
 //
@@ -89,6 +99,13 @@ var appsConnCmd = bandwidthConnCmd
 // the addresses and the aliases that lead to them.
 var appsDNSCmd = routeros.Cmd{Path: "/ip/dns/cache/print", Args: []string{"=.proplist=name,type,data"}}
 
+// appsNeighCmd is the IPv6 neighbor table, the IPv6 counterpart of ARP: it is
+// what gives an IPv6 client a MAC, so its per-client history is keyed by the
+// device rather than by an address that privacy extensions rotate (#173, the
+// operator's decision 4). Read once a minute, only while per-client history is
+// recorded for the router and its IPv6 half is read.
+var appsNeighCmd = routeros.Cmd{Path: "/ipv6/neighbor/print", Args: []string{"=.proplist=address,mac-address"}}
+
 const (
 	// appsDNSEvery is how stale the address->names map may be. Names live for
 	// the TTL the resolver gave them, usually minutes to hours, so a minute adds
@@ -110,6 +127,10 @@ const (
 	appsUnnamedRows = 200
 	// appsClientsMax caps the client picker's list.
 	appsClientsMax = 500
+	// appsClientsPerMinute caps the addresses one minute names as clients for
+	// the stored history (#173); the rest share ClientOther. A guest network
+	// cannot grow the table without bound.
+	appsClientsPerMinute = 1000
 )
 
 // Why traffic went unnamed.
@@ -175,6 +196,10 @@ type AppUsage struct {
 	Spark []int64 `json:"spark"`
 	// Top is the device that used it most, for the tile's subtitle.
 	Top string `json:"top"`
+	// ActiveMin is one client's estimated active time with the app, in
+	// minutes (#173: collect.ActiveMinute); 0 in every client's view, where a
+	// sum of devices' minutes would read like wall-clock time and is not.
+	ActiveMin int `json:"activeMin"`
 }
 
 // AppDevice is one device's use of an app over the window, for the drill-down.
@@ -210,15 +235,32 @@ type AppUsagePayload struct {
 	// cache (DNS not served by the router) explains a page full of "unnamed".
 	DNSNames int   `json:"dnsNames"`
 	DNSAt    int64 `json:"dnsAt"`
+	// ActiveMin is one client's estimated active time over the window, every
+	// app's minutes counted once (#173), and UnnamedActiveMin its unnamed
+	// traffic's; both 0 in every client's view.
+	ActiveMin        int `json:"activeMin"`
+	UnnamedActiveMin int `json:"unnamedActiveMin"`
 }
 
-// AppClient is one client (a LAN address) with traffic in the window, for the
-// client filter.
+// AppClient is one client with traffic in the window, for the client filter
+// and the Clients view: a device, by ClientKey, so its addresses are one
+// client (#173).
 type AppClient struct {
-	IP    string `json:"ip"`
-	Name  string `json:"name"`
-	MAC   string `json:"mac"`
-	Bytes int64  `json:"bytes"`
+	Key string `json:"key"`
+	// IP is the address it used most in the window.
+	IP      string `json:"ip"`
+	Name    string `json:"name"`
+	Host    string `json:"host"`
+	MAC     string `json:"mac"`
+	RxBytes int64  `json:"rxBytes"`
+	TxBytes int64  `json:"txBytes"`
+	Bytes   int64  `json:"bytes"`
+	// ActiveMin is its estimated active time over the window: the minutes in
+	// which any app of its, unnamed included, was active.
+	ActiveMin int `json:"activeMin"`
+	// Spark is its bytes in each minute of the window, oldest first, as an
+	// app's Spark is: the Clients page's tile draws it.
+	Spark []int64 `json:"spark"`
 }
 
 // AppUnnamedRow is one client's unnamed traffic to one destination over the
@@ -263,6 +305,61 @@ type AppMinute struct {
 	Start   int64
 	Apps    map[string]AppBytes
 	Unnamed AppBytes
+	// Clients is the same minute by client (#173): each client's bytes by app
+	// id, apps.UnnamedID for its unnamed traffic, keyed by ClientKey. It adds
+	// up to Apps and Unnamed exactly. Nil unless the collector was asked for it
+	// (WithClients): a router whose per-client history is off never has its
+	// clients leave the collector.
+	Clients map[string]map[string]AppBytes
+	// Names is what was known of each client in Clients when the minute
+	// closed, by the same key.
+	Names map[string]ClientSeen
+}
+
+// ClientSeen is what is known of one client: its MAC (from the lease, ARP or
+// the IPv6 neighbor table), the address it used, the lease's name and the
+// DHCP hostname. Any of them may be empty.
+type ClientSeen struct {
+	MAC, IP, Name, Host string
+}
+
+// ── ESTIMATED ACTIVE TIME (#173) ────────────────────────────────────────────
+//
+// A client's minute with an app is ACTIVE when the client moved at least
+// AppsActiveBytes to that app in that minute, both directions summed: about
+// one kilobit a second over the minute, above push and keep-alive chatter and
+// below any interactive use (the operator's decision 3: a fixed rule, not a
+// setting). The rule is applied to the client's bytes for the app in the
+// minute, which already sum every connection, so parallel connections cannot
+// add time; and a client's own total is the UNION of its apps' active minutes,
+// so overlapping apps cannot either. Unnamed traffic is an app here and counts
+// toward the client's total (decision 6).
+//
+// It is network activity, not screen time: background sync, auto-play and
+// updates count, an app idling below the threshold does not, and connections
+// the router keeps no byte counters for (FastTrack) are not seen.
+
+// AppsActiveBytes is the bytes a client must move to an app in a minute for
+// that minute to count as active.
+const AppsActiveBytes = 8 * 1024
+
+// ActiveMinute is whether one client's bytes to one app in one minute make it
+// an active minute. Pure.
+func ActiveMinute(b AppBytes) bool { return b.Rx+b.Tx >= AppsActiveBytes }
+
+// ClientOther is the client the addresses past appsClientsPerMinute share in a
+// minute, so the per-client rows still add up to the router's.
+const ClientOther = "other"
+
+// ClientKey is a client's identity in the stored history (#173): its MAC where
+// one is known, so a device that changes address stays one client and an
+// address handed to another device later is another client; its address
+// otherwise. Lower-case, so two tables that spell a MAC differently agree.
+func ClientKey(mac, ip string) string {
+	if m := strings.ToLower(strings.TrimSpace(mac)); m != "" {
+		return "mac:" + m
+	}
+	return "ip:" + canonIP(strings.TrimSpace(ip))
 }
 
 // AppBytes is one app's bytes in one minute, each direction.
@@ -275,7 +372,7 @@ type OwnerLookup func(ip string) (num uint, org string, ok bool)
 type AppsInput struct {
 	Rates []ConnRate
 	// LanCidrs: only traffic FROM these is counted, as on the Bandwidth page;
-	// RFC 1918 when the DHCP networks are not known yet.
+	// RFC 1918 is added when no IPv4 range is known yet (the DHCP networks).
 	LanCidrs []string
 	Names    map[string][]string
 	Owner    OwnerLookup
@@ -396,9 +493,13 @@ func (s *appsSum) addScaled(src *appsSum, k float64, detail bool) {
 
 // SumApps sums one reading's connection rates by application, in Mbps. Pure.
 func SumApps(in AppsInput) *appsSum {
+	// The fallback is decided on the IPv4 ranges alone, as Bandwidth's is
+	// (#172): an IPv6 LAN prefix says nothing about whether the DHCP networks
+	// are known, and letting one switch the fallback off would leave every IPv4
+	// device uncounted.
 	cidrs := in.LanCidrs
-	if len(cidrs) == 0 {
-		cidrs = bandwidthRFC1918
+	if !hasIPv4Cidr(cidrs) {
+		cidrs = append(append([]string{}, bandwidthRFC1918...), cidrs...)
 	}
 	out := newAppsSum()
 	type key struct{ dst, proto, port string }
@@ -482,7 +583,10 @@ func newAppsWindow() *appsWindow { return &appsWindow{minutes: map[int64]*appsSu
 // It returns the minutes the reading closed, oldest first, and whether the
 // window has changed and is to be sent: the reading carried time, or closed a
 // minute.
-func (w *appsWindow) add(r *appsSum, ts int64, pollMs int) (closed []AppMinute, send bool) {
+//
+// identify names an address as a client for the minutes it closes; nil leaves
+// their Clients and Names nil.
+func (w *appsWindow) add(r *appsSum, ts int64, pollMs int, identify func(ip string) ClientSeen) (closed []AppMinute, send bool) {
 	held := appsHeldMs(w.prevTS, ts, pollMs)
 	from := ts - held
 	if w.prevTS == 0 || from > w.prevTS {
@@ -514,7 +618,7 @@ func (w *appsWindow) add(r *appsSum, ts int64, pollMs int) (closed []AppMinute, 
 	if cur > w.open {
 		for m, b := range w.minutes {
 			if m >= w.open && m < cur {
-				closed = append(closed, b.minute(m))
+				closed = append(closed, b.minute(m, identify))
 			}
 		}
 		sort.Slice(closed, func(i, j int) bool { return closed[i].Start < closed[j].Start })
@@ -528,14 +632,88 @@ func (w *appsWindow) add(r *appsSum, ts int64, pollMs int) (closed []AppMinute, 
 	return closed, held > 0 || len(closed) > 0
 }
 
-// minute is one bucket as the stored history takes it.
-func (s *appsSum) minute(start int64) AppMinute {
+// minute is one bucket as the stored history takes it, by client too when
+// identify is given.
+func (s *appsSum) minute(start int64, identify func(ip string) ClientSeen) AppMinute {
 	out := AppMinute{Start: start, Apps: make(map[string]AppBytes, len(s.apps)),
 		Unnamed: AppBytes{Rx: s.unnamed.rx, Tx: s.unnamed.tx}}
 	for id, a := range s.apps {
 		out.Apps[id] = AppBytes{Rx: a.rx, Tx: a.tx}
 	}
+	if identify != nil {
+		out.Clients, out.Names = s.byClient(identify)
+	}
 	return out
+}
+
+// byClient is the bucket's bytes by client and app, from the per-app devices
+// and every address's unnamed bytes: the same bytes as the totals, split.
+// Each address is named once (identify) and keyed by ClientKey, so two
+// addresses of one device (its IPv4 and IPv6, or a renewed lease) are one
+// client. The busiest appsClientsPerMinute addresses are named; the rest are
+// ClientOther. Pure apart from identify.
+func (s *appsSum) byClient(identify func(ip string) ClientSeen) (map[string]map[string]AppBytes, map[string]ClientSeen) {
+	byIP := map[string]map[string]AppBytes{}
+	totals := map[string]float64{}
+	put := func(ip, id string, v rxTx) {
+		m := byIP[ip]
+		if m == nil {
+			m = map[string]AppBytes{}
+			byIP[ip] = m
+		}
+		b := m[id]
+		b.Rx += v.rx
+		b.Tx += v.tx
+		m[id] = b
+		totals[ip] += v.rx + v.tx
+	}
+	for id, a := range s.apps {
+		for ip, d := range a.devices {
+			put(ip, id, *d)
+		}
+	}
+	for ip, u := range s.unnamedOf {
+		put(ip, apps.UnnamedID, *u)
+	}
+	ips := make([]string, 0, len(byIP))
+	for ip := range byIP {
+		ips = append(ips, ip)
+	}
+	// Busiest first, so the cap keeps the clients that matter and the address
+	// a device's identity is shown with is the one it used most.
+	sort.Slice(ips, func(i, j int) bool {
+		if totals[ips[i]] != totals[ips[j]] {
+			return totals[ips[i]] > totals[ips[j]]
+		}
+		return ips[i] < ips[j]
+	})
+	clients := map[string]map[string]AppBytes{}
+	names := map[string]ClientSeen{}
+	for i, ip := range ips {
+		key := ClientOther
+		if i < appsClientsPerMinute {
+			seen := identify(ip)
+			if seen.IP == "" {
+				seen.IP = canonIP(ip)
+			}
+			key = ClientKey(seen.MAC, ip)
+			if _, ok := names[key]; !ok {
+				names[key] = seen
+			}
+		}
+		m := clients[key]
+		if m == nil {
+			m = map[string]AppBytes{}
+			clients[key] = m
+		}
+		for id, b := range byIP[ip] {
+			x := m[id]
+			x.Rx += b.Rx
+			x.Tx += b.Tx
+			m[id] = x
+		}
+	}
+	return clients, names
 }
 
 // span is the window the page shows: the open minute and the fifty-nine
@@ -545,26 +723,76 @@ func (w *appsWindow) span() (start, end int64) {
 	return end - appsWindowMinutes*appsMinuteMs, end
 }
 
-// only is the part of a minute one client made: its share of each app (the
-// per-app devices) and its unnamed bytes. The unnamed rows are not carried;
-// BuildUnnamed filters those itself. Pure.
-func (s *appsSum) only(ip string) *appsSum {
+// only is the part of a minute one client made, the client being every
+// address `match` accepts: its share of each app (the per-app devices) and its
+// unnamed bytes. The unnamed rows are not carried; BuildUnnamed filters those
+// itself. Pure apart from match.
+func (s *appsSum) only(match func(ip string) bool) *appsSum {
 	out := newAppsSum()
-	if u := s.unnamedOf[ip]; u != nil {
-		out.unnamed = *u
+	for ip, u := range s.unnamedOf {
+		if !match(ip) {
+			continue
+		}
+		out.unnamed.rx += u.rx
+		out.unnamed.tx += u.tx
 		out.unnamedOf[ip] = &rxTx{u.rx, u.tx}
 	}
 	out.all = out.unnamed
 	for id, a := range s.apps {
-		d := a.devices[ip]
-		if d == nil {
-			continue
+		for ip, d := range a.devices {
+			if !match(ip) {
+				continue
+			}
+			x := out.apps[id]
+			if x == nil {
+				x = &appsSumApp{app: a.app, via: a.via, devices: map[string]*rxTx{}}
+				out.apps[id] = x
+			}
+			x.rx += d.rx
+			x.tx += d.tx
+			x.devices[ip] = &rxTx{d.rx, d.tx}
+			out.all.rx += d.rx
+			out.all.tx += d.tx
 		}
-		out.apps[id] = &appsSumApp{app: a.app, rxTx: *d, via: a.via, devices: map[string]*rxTx{ip: {d.rx, d.tx}}}
-		out.all.rx += d.rx
-		out.all.tx += d.tx
 	}
 	return out
+}
+
+// activeOf is which of a client's apps were active in one minute of its
+// bytes (only's result), and whether any was: the client's minute. Pure.
+func (s *appsSum) activeOf() (apps map[string]bool, unnamed, any bool) {
+	apps = map[string]bool{}
+	for id, a := range s.apps {
+		if ActiveMinute(AppBytes{Rx: a.rx, Tx: a.tx}) {
+			apps[id] = true
+			any = true
+		}
+	}
+	if ActiveMinute(AppBytes{Rx: s.unnamed.rx, Tx: s.unnamed.tx}) {
+		unnamed, any = true, true
+	}
+	return apps, unnamed, any
+}
+
+// KeyMatcher is the addresses of one client: those identify keys as `key`,
+// each address identified once. Nil for "" (every client).
+func KeyMatcher(key string, identify func(ip string) ClientSeen) func(ip string) bool {
+	if key == "" {
+		return nil
+	}
+	memo := map[string]bool{}
+	return func(ip string) bool {
+		v, ok := memo[ip]
+		if !ok {
+			mac := ""
+			if identify != nil {
+				mac = identify(ip).MAC
+			}
+			v = ClientKey(mac, ip) == key
+			memo[ip] = v
+		}
+		return v
+	}
 }
 
 // BuildApps is the window as the page draws it: the open minute and the
@@ -572,21 +800,34 @@ func (s *appsSum) only(ip string) *appsSum {
 // reading that sent it, and nameOf names a device by its address. Pure apart
 // from nameOf.
 func BuildApps(w *appsWindow, ts int64, nameOf func(ip string) (name, mac string)) *AppUsagePayload {
-	return BuildAppsFor(w, ts, nameOf, "")
+	return BuildAppsFor(w, ts, nameOf, nil)
 }
 
-// BuildAppsFor is BuildApps for one client, by its address: every figure, the
-// shares and the unnamed bytes are that client's alone. "" is every client.
-func BuildAppsFor(w *appsWindow, ts int64, nameOf func(ip string) (name, mac string), client string) *AppUsagePayload {
+// BuildAppsFor is BuildApps for one client, its addresses those `match`
+// accepts: every figure, the shares and the unnamed bytes are that client's
+// alone, with its estimated active time (#173). Nil is every client.
+func BuildAppsFor(w *appsWindow, ts int64, nameOf func(ip string) (name, mac string), match func(ip string) bool) *AppUsagePayload {
 	start, end := w.span()
 	sum := newAppsSum()
 	spark := map[string][]float64{}
+	activeApp := map[string]int{}
+	activeAll, activeUnnamed := 0, 0
 	for m, b := range w.minutes {
 		if m < start || m >= end {
 			continue
 		}
-		if client != "" {
-			b = b.only(client)
+		if match != nil {
+			b = b.only(match)
+			on, un, any := b.activeOf()
+			for id := range on {
+				activeApp[id]++
+			}
+			if un {
+				activeUnnamed++
+			}
+			if any {
+				activeAll++
+			}
 		}
 		sum.addScaled(b, 1, false)
 		i := (m - start) / appsMinuteMs
@@ -605,7 +846,7 @@ func BuildAppsFor(w *appsWindow, ts int64, nameOf func(ip string) (name, mac str
 	// To.
 	out := &AppUsagePayload{TS: ts, From: min(max(start, w.since), ts), To: ts,
 		RxBytes: whole(sum.all.rx), TxBytes: whole(sum.all.tx), UnnamedBytes: whole(sum.unnamed.rx + sum.unnamed.tx),
-		Apps: []AppUsage{}, Devices: map[string][]AppDevice{}}
+		Apps: []AppUsage{}, Devices: map[string][]AppDevice{}, ActiveMin: activeAll, UnnamedActiveMin: activeUnnamed}
 
 	for id, a := range sum.apps {
 		if whole(a.rx+a.tx) == 0 {
@@ -614,7 +855,8 @@ func BuildAppsFor(w *appsWindow, ts int64, nameOf func(ip string) (name, mac str
 		app := a.app
 		u := AppUsage{ID: id, Name: app.Name, Category: app.Category, Color: app.Color, Logo: app.Logo,
 			Dark: app.Dark, Icon: app.Icon, Custom: app.Custom, RxBytes: whole(a.rx), TxBytes: whole(a.tx),
-			TotalBytes: whole(a.rx + a.tx), Devices: len(a.devices), Spark: make([]int64, appsWindowMinutes)}
+			TotalBytes: whole(a.rx + a.tx), Devices: len(a.devices), Spark: make([]int64, appsWindowMinutes),
+			ActiveMin: activeApp[id]}
 		for i, v := range spark[id] {
 			u.Spark[i] = whole(v)
 		}
@@ -660,43 +902,85 @@ func BuildAppsFor(w *appsWindow, ts int64, nameOf func(ip string) (name, mac str
 	return out
 }
 
-// AppClients is every client with traffic in the window, busiest first, at
-// most appsClientsMax: the client filter's choices. Pure apart from nameOf.
-func AppClients(w *appsWindow, nameOf func(ip string) (name, mac string)) []AppClient {
+// AppClients is every client with traffic in the window, by device
+// (ClientKey), busiest first, at most appsClientsMax: the client filter's
+// choices and the Clients view's last hour (#173), each with its estimated
+// active time. The addresses past the per-minute cap are left out rather than
+// listed as one "other" client. Pure apart from identify, which is asked once
+// per address.
+func AppClients(w *appsWindow, identify func(ip string) ClientSeen) []AppClient {
+	memo := map[string]ClientSeen{}
+	ident := func(ip string) ClientSeen {
+		c, ok := memo[ip]
+		if !ok {
+			if identify != nil {
+				c = identify(ip)
+			}
+			if c.IP == "" {
+				c.IP = canonIP(ip)
+			}
+			memo[ip] = c
+		}
+		return c
+	}
 	start, end := w.span()
-	by := map[string]float64{}
+	type acc struct {
+		rx, tx float64
+		active int
+		seen   ClientSeen
+		spark  []float64
+	}
+	by := map[string]*acc{}
 	for m, b := range w.minutes {
 		if m < start || m >= end {
 			continue
 		}
-		for _, a := range b.apps {
-			for ip, d := range a.devices {
-				by[ip] += d.rx + d.tx
+		clients, names := b.byClient(ident)
+		for key, apps := range clients {
+			if key == ClientOther {
+				continue
 			}
-		}
-		for ip, u := range b.unnamedOf {
-			by[ip] += u.rx + u.tx
+			a := by[key]
+			if a == nil {
+				a = &acc{seen: names[key], spark: make([]float64, appsWindowMinutes)}
+				by[key] = a
+			}
+			on := false
+			i := int((m - start) / appsMinuteMs)
+			for _, v := range apps {
+				a.rx += v.Rx
+				a.tx += v.Tx
+				if i >= 0 && i < len(a.spark) {
+					a.spark[i] += v.Rx + v.Tx
+				}
+				on = on || ActiveMinute(v)
+			}
+			if on {
+				a.active++
+			}
 		}
 	}
 	out := make([]AppClient, 0, len(by))
-	for ip, v := range by {
-		if b := int64(math.Round(v)); b > 0 {
-			out = append(out, AppClient{IP: ip, Bytes: b})
+	for key, a := range by {
+		rx, tx := int64(math.Round(a.rx)), int64(math.Round(a.tx))
+		if rx+tx <= 0 {
+			continue
 		}
+		spark := make([]int64, len(a.spark))
+		for i, v := range a.spark {
+			spark[i] = int64(math.Round(v))
+		}
+		out = append(out, AppClient{Key: key, IP: a.seen.IP, Name: a.seen.Name, Host: a.seen.Host, MAC: a.seen.MAC,
+			RxBytes: rx, TxBytes: tx, Bytes: rx + tx, ActiveMin: a.active, Spark: spark})
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].Bytes != out[j].Bytes {
 			return out[i].Bytes > out[j].Bytes
 		}
-		return out[i].IP < out[j].IP
+		return out[i].Key < out[j].Key
 	})
 	if len(out) > appsClientsMax {
 		out = out[:appsClientsMax]
-	}
-	if nameOf != nil {
-		for i := range out {
-			out[i].Name, out[i].MAC = nameOf(out[i].IP)
-		}
 	}
 	return out
 }
@@ -724,8 +1008,9 @@ func (w *appsWindow) unnamedRows() (map[unnamedKey]*unnamedRow, bool) {
 }
 
 // BuildUnnamed is the last hour's unnamed traffic by client and destination,
-// busiest first, for every client or one. Pure apart from nameOf.
-func BuildUnnamed(w *appsWindow, ts int64, nameOf func(ip string) (name, mac string), client string) AppUnnamed {
+// busiest first, every client's: a client's own unnamed bytes are its
+// breakdown's, on the Clients page. Pure apart from nameOf.
+func BuildUnnamed(w *appsWindow, ts int64, nameOf func(ip string) (name, mac string)) AppUnnamed {
 	start, end := w.span()
 	out := AppUnnamed{From: min(max(start, w.since), ts), To: ts, Rows: []AppUnnamedRow{}}
 	var rx, tx float64
@@ -733,13 +1018,8 @@ func BuildUnnamed(w *appsWindow, ts int64, nameOf func(ip string) (name, mac str
 		if m < start || m >= end {
 			continue
 		}
-		if client == "" {
-			rx += b.unnamed.rx
-			tx += b.unnamed.tx
-		} else if u := b.unnamedOf[client]; u != nil {
-			rx += u.rx
-			tx += u.tx
-		}
+		rx += b.unnamed.rx
+		tx += b.unnamed.tx
 	}
 	out.RxBytes, out.TxBytes = int64(math.Round(rx)), int64(math.Round(tx))
 	rows, partial := w.unnamedRows()
@@ -750,7 +1030,7 @@ func BuildUnnamed(w *appsWindow, ts int64, nameOf func(ip string) (name, mac str
 	}
 	list := make([]kv, 0, len(rows))
 	for k, r := range rows {
-		if (client == "" || k.src == client) && math.Round(r.rx+r.tx) > 0 {
+		if math.Round(r.rx+r.tx) > 0 {
 			list = append(list, kv{k, r})
 		}
 	}
@@ -883,6 +1163,11 @@ type Apps struct {
 	cat    *apps.Catalogue
 	cache  *roscache.Cache
 	pollMs *pollInterval
+	// v6 is the IPv6 half of the connection table (#172); nil reads IPv4 only.
+	v6 *ConnsV6
+	// clients is whether closed minutes carry their clients (#173): the
+	// router's per-client history is being recorded. Nil is never.
+	clients func() bool
 
 	mu       sync.Mutex
 	prev     map[string]bwPrev
@@ -894,6 +1179,13 @@ type Apps struct {
 	names      map[string][]string
 	dnsAt      time.Time
 	dnsReading bool
+
+	// The IPv6 neighbor table, address -> MAC, read like the DNS cache: once a
+	// minute in the background, replaced on each read.
+	neighMu      sync.Mutex
+	neigh        map[string]string
+	neighAt      time.Time
+	neighReading bool
 
 	loop  *pollLoop
 	sched scheduled
@@ -920,6 +1212,19 @@ func (a *Apps) WithOwner(fn OwnerLookup) *Apps { a.owner = fn; return a }
 
 // WithARP attaches the IP->MAC join used to name devices.
 func (a *Apps) WithARP(x ARPByIP) *Apps { a.arp = x; return a }
+
+// WithIPv6 adds the IPv6 half of the connection table (ConnsV6), shared with
+// Connections and Bandwidth: its rows join the reading and its LAN prefixes the
+// LAN ranges.
+func (a *Apps) WithIPv6(v *ConnsV6) *Apps { a.v6 = v; return a }
+
+// WithClients says when closed minutes carry their clients (AppMinute.Clients):
+// while `on` answers true, which the session ties to the router's per-client
+// history being recorded (#173). It also decides whether the IPv6 neighbor
+// table is read.
+func (a *Apps) WithClients(on func() bool) *Apps { a.clients = on; return a }
+
+func (a *Apps) wantClients() bool { return a.clients != nil && a.clients() }
 
 // OnMinute registers a callback for every minute the window closes: the
 // stored history adds its bytes to the hour. Called outside the lock.
@@ -966,9 +1271,58 @@ func (a *Apps) refreshNames() {
 	}()
 }
 
+// refreshNeighbors starts an IPv6 neighbor read when the map is older than
+// appsDNSEvery and none is running, in the background as refreshNames does.
+// Only while clients are wanted and the IPv6 half is read; otherwise the map
+// is emptied, so nothing stale names a client.
+func (a *Apps) refreshNeighbors(want bool) {
+	a.neighMu.Lock()
+	if !want {
+		a.neigh, a.neighAt = nil, time.Time{}
+		a.neighMu.Unlock()
+		return
+	}
+	if a.neighReading || time.Since(a.neighAt) < appsDNSEvery {
+		a.neighMu.Unlock()
+		return
+	}
+	a.neighReading = true
+	a.neighMu.Unlock()
+	go func() {
+		rows, err := a.ros.Do(appsNeighCmd)
+		a.neighMu.Lock()
+		defer a.neighMu.Unlock()
+		a.neighReading = false
+		a.neighAt = time.Now()
+		if err == nil {
+			a.neigh = NeighborMACs(rows)
+		}
+	}()
+}
+
+// NeighborMACs is the IPv6 neighbor table as address -> MAC, the address in
+// canonical form. A row with no MAC (an entry still resolving, or failed)
+// names nothing. Pure.
+func NeighborMACs(rows []routeros.Reply) map[string]string {
+	out := make(map[string]string, len(rows))
+	for _, r := range rows {
+		ip, mac := strings.TrimSpace(r["address"]), strings.TrimSpace(r["mac-address"])
+		if ip == "" || mac == "" {
+			continue
+		}
+		out[canonIP(ip)] = mac
+	}
+	return out
+}
+
 // build folds one reading into the window and sends the window.
 func (a *Apps) build(rows []routeros.Reply, now int64) {
+	// THE IPv6 HALF IS READ BEFORE THE LOCK: it is a router read.
+	rows = a.v6.With(rows, a.pollMs.duration())
+	lan := append(lanCidrsOf(a.nets), a.v6.LanPrefixes()...)
 	a.refreshNames()
+	clients := a.wantClients()
+	a.refreshNeighbors(clients && a.v6.on())
 	a.dnsMu.Lock()
 	names, dnsAt := a.names, a.dnsAt
 	a.dnsMu.Unlock()
@@ -979,8 +1333,12 @@ func (a *Apps) build(rows []routeros.Reply, now int64) {
 	if cat == nil {
 		cat = apps.Current()
 	}
-	sum := SumApps(AppsInput{Rates: rates, LanCidrs: lanCidrsOf(a.nets), Names: names, Owner: a.owner, Cat: cat})
-	closed, send := a.window.add(sum, now, a.pollMs.ms())
+	sum := SumApps(AppsInput{Rates: rates, LanCidrs: lan, Names: names, Owner: a.owner, Cat: cat})
+	var identify func(string) ClientSeen
+	if clients {
+		identify = a.identify
+	}
+	closed, send := a.window.add(sum, now, a.pollMs.ms(), identify)
 	var p *AppUsagePayload
 	if send {
 		p = BuildApps(a.window, now, a.nameOf)
@@ -1003,27 +1361,41 @@ func (a *Apps) build(rows []routeros.Reply, now int64) {
 	}
 }
 
-// nameOf names a device by its lease, then by ARP and the lease for that MAC:
-// Bandwidth's chain.
+// nameOf names a device by its lease, then by ARP (or, for IPv6, the neighbor
+// table) and the lease for that MAC: Bandwidth's chain.
 func (a *Apps) nameOf(ip string) (string, string) {
+	c := a.identify(ip)
+	return firstNonEmptyStr(c.Name, c.Host), c.MAC
+}
+
+// identify is what is known of the device behind an address: the lease for
+// the address; else its MAC from ARP or the IPv6 neighbor table, and the lease
+// for that MAC.
+func (a *Apps) identify(ip string) ClientSeen {
+	out := ClientSeen{IP: canonIP(ip)}
 	var leases *LeasesPayload
 	if a.leases != nil {
 		leases = a.leases.Last()
 	}
 	if l := LeaseForIP(leases, ip); l != nil {
-		return firstNonEmptyStr(l.Name, l.HostName), l.MAC
+		out.MAC, out.Name, out.Host = l.MAC, l.Name, l.HostName
+		return out
 	}
-	if a.arp == nil {
-		return "", ""
+	if a.arp != nil {
+		out.MAC, _ = a.arp.MACForIP(ip)
 	}
-	mac, _ := a.arp.MACForIP(ip)
-	if mac == "" {
-		return "", ""
+	if out.MAC == "" {
+		a.neighMu.Lock()
+		out.MAC = a.neigh[out.IP]
+		a.neighMu.Unlock()
 	}
-	if l := LeaseForMAC(leases, mac); l != nil {
-		return firstNonEmptyStr(l.Name, l.HostName), mac
+	if out.MAC == "" {
+		return out
 	}
-	return "", mac
+	if l := LeaseForMAC(leases, out.MAC); l != nil {
+		out.Name, out.Host = l.Name, l.HostName
+	}
+	return out
 }
 
 // lanCidrsOf is the configured LAN ranges from the DHCP networks collector.
@@ -1051,33 +1423,35 @@ func (a *Apps) Last() *AppUsagePayload {
 	return a.last
 }
 
-// LiveFor is the last hour as Last sends it, for one client ("" is every
-// client): the client filter's view. Nil before the first reading.
+// LiveFor is the last hour as Last sends it, for one client by its ClientKey
+// ("" is every client): the client filter's view. Nil before the first
+// reading.
 func (a *Apps) LiveFor(client string) *AppUsagePayload {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.last == nil || client == "" {
 		return a.last
 	}
-	p := BuildAppsFor(a.window, a.last.TS, a.nameOf, client)
+	p := BuildAppsFor(a.window, a.last.TS, a.nameOf, KeyMatcher(client, a.identify))
 	p.DNSNames, p.DNSAt = a.last.DNSNames, a.last.DNSAt
 	return p
 }
 
-// Clients is the clients with traffic in the last hour, for the filter.
+// Clients is the clients with traffic in the last hour, by device, for the
+// filter and the Clients view.
 func (a *Apps) Clients() []AppClient {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return AppClients(a.window, a.nameOf)
+	return AppClients(a.window, a.identify)
 }
 
 // Unnamed is the last hour's unnamed traffic in detail, for every client or
-// one.
-func (a *Apps) Unnamed(client string) AppUnnamed {
+// one, by its ClientKey.
+func (a *Apps) Unnamed() AppUnnamed {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	ts := a.window.prevTS
-	return BuildUnnamed(a.window, ts, a.nameOf, client)
+	return BuildUnnamed(a.window, ts, a.nameOf)
 }
 
 // Preview is how much of the last hour's unnamed traffic a rule would have
@@ -1128,6 +1502,9 @@ func (a *Apps) Reconnected() {
 	a.dnsMu.Lock()
 	a.names, a.dnsAt = map[string][]string{}, time.Time{}
 	a.dnsMu.Unlock()
+	a.neighMu.Lock()
+	a.neigh, a.neighAt = nil, time.Time{}
+	a.neighMu.Unlock()
 	a.sched.begin()
 }
 

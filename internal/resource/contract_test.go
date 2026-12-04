@@ -46,6 +46,25 @@ var formContract = map[*Resource]struct {
 	CapsSecurity: {guard: "capsmanPush", identity: "name", requiresMenu: "/interface/wifi/security"},
 	CapsChannel:  {guard: "capsmanPush", identity: "name", requiresMenu: "/interface/wifi/channel"},
 	CapsDatapath: {guard: "capsmanPush", identity: "name", requiresMenu: "/interface/wifi/datapath"},
+	// The read-only /ipv6 views (#172): no guard and no action, because nothing
+	// is ever written; the identity is still what a later edit would confirm.
+	// Writable since phase 3 (#172): the pool, the DHCPv6 server and binding
+	// carry no guard, as their IPv4 counterparts do not; the IPv6 address list
+	// carries listLockout, as the IPv4 one does. Router Advertisements and
+	// advertised prefixes carry slaacPath (#172, the operator's decision A,
+	// 2026-12-02): turning off the one a SLAAC address of MikroDash's came from
+	// ends that address when its lifetime runs out. The DHCPv6 client carries
+	// dhcpv6ClientPath (decision B) and tunnelDefault, as the IPv4 client
+	// carries dhcpClientPath and tunnelDefault.
+	IPv6Pool:      {identity: "name"},
+	IPv6PoolUsed:  {identity: "pool,prefix"},
+	IPv6Neighbor:  {identity: "address,interface"},
+	IPv6ND:        {identity: "interface", guard: "slaacPath"},
+	IPv6NDPrefix:  {identity: "prefix,interface", guard: "slaacPath"},
+	DHCPv6Server:  {identity: "name"},
+	DHCPv6Binding: {identity: "address", actions: "makeStatic|make-static|Make Static"},
+	DHCPv6Client:  {identity: "interface", guard: "dhcpv6ClientPath,tunnelDefault"},
+	AddressList6:  {identity: "list,address", guard: "listLockout"},
 }
 
 func TestEveryRouterHeldFormKeepsItsContract(t *testing.T) {

@@ -5,6 +5,8 @@ const titles = new Map<string, string>(Object.entries({
   "address-lists": "Listas de direcciones",
   "ai-agent": "Agente de IA",
   "apps": "Uso de aplicaciones",
+  "arp": "Vecinos",
+  "clients": "Clientes",
   "audit-trail": "Registro de auditoría",
   "backups": "Copias de seguridad",
   "bandwidth": "Ancho de banda",

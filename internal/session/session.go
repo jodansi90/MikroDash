@@ -215,6 +215,13 @@ type Session struct {
 	apps         *collect.Apps
 	traffic      *collect.Traffic
 	conns        *collect.Connections
+	// conns6 is the IPv6 half of the connection table, shared by conns,
+	// bandwidth and apps (#172).
+	conns6 *collect.ConnsV6
+	// v6 is whether this router has IPv6 turned off, for the forms: a resource
+	// with an IPv6 field is offered without it there (IPv6Off). Its own
+	// instance, as every other asker has, and reset on reconnect (#172).
+	v6 collect.IPv6Probe
 	// arp has no payload and no page: it is the IP<->MAC join four collectors
 	// read in memory. See internal/collect/arp.go.
 	arp *collect.ARP
@@ -238,6 +245,13 @@ func (s *Session) Connected() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.connected
+}
+
+// holding reports whether a named hold stands on this session.
+func (s *Session) holding(reason string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.holds[reason]
 }
 
 // Observed reports whether `Connected` and `LastError` are an ANSWER rather than
@@ -965,6 +979,31 @@ func (m *Manager) publicIPFor(routerID string) func(string) {
 	return func(ip string) { fn(routerID, ip) }
 }
 
+// wantsConns6 is whether the IPv6 half of the connection table is read now
+// (#172).
+//
+// ── A PAGE, OR APPS USAGE'S STORED HISTORY ──────────────────────────────────
+//
+// The operator's decision D4 reads it only while Connections, Bandwidth or Apps
+// Usage is open, never for a Dashboard card. Apps Usage adds the second term
+// (2026-12-02): its live view and its stored history are one window, so IPv6
+// read only while the page is open would reach the history for exactly the
+// minutes somebody happened to be watching. So it is also read for as long as
+// the Apps collector runs for Reporting, which is the session's own `history`
+// hold asking for `apps` (historyFeeds), and only where Apps is enabled for
+// this router. A router with neither reads no IPv6 connection table.
+//
+// The read is shared, so on a Reporting router the Connections and Bandwidth
+// cards take the IPv6 rows too: the reading is already there. Kept on purpose
+// (the operator, 2026-12-03): it costs nothing extra there, and the cards then
+// match their pages. A router without Reporting still reads IPv6 only for a page.
+func (s *Session) wantsConns6() bool {
+	if s.roomsOccupied(collect.Rooms{"page-connections", "page-bandwidth", "page-apps"}) {
+		return true
+	}
+	return s.conf().Enabled["apps"] && s.NeededForHolds("apps")
+}
+
 // appUsageFor binds the app usage recorder to one router, or returns nil.
 func (m *Manager) appUsageFor(routerID string) func(collect.AppMinute) {
 	fn := m.onAppUsage
@@ -1364,6 +1403,9 @@ func (m *Manager) Acquire(routerID string) (*Session, error) {
 	// they SUBSCRIBE TO THE SAME MENU with identical proplists, so the demand set
 	// coalesces them. `ConnTable`, the hand-built snapshot that used to do this,
 	// is gone: it was the right mechanism before there was a general one.
+	// THE IPv6 HALF (#172): read while Connections, Bandwidth or Apps Usage is
+	// open, or while Apps records this router's history. See wantsConns6.
+	s.conns6 = collect.NewConnsV6(reader{s: s}, s.wantsConns6)
 	s.conns = collect.NewConnections(reader{s: s}, emit, s.dhcpLeases, s.dhcpNetworks, s.conf().Poll["conns"]).
 		// The heavy per-country and per-source indexes are built only when
 		// somebody is on the Connections page. The hub's room occupancy is the
@@ -1378,8 +1420,10 @@ func (m *Manager) Acquire(routerID string) (*Session, error) {
 		WithOrg(orgLookup()).
 		// Step 2 of `nameOf`: the lease keyed by the MAC ARP found, when the
 		// lease keyed by the address does not exist.
-		WithARP(s.arp)
+		WithARP(s.arp).
+		WithIPv6(s.conns6)
 	s.bandwidth = collect.NewBandwidth(reader{s: s}, emit, s.ifStatus, s.dhcpLeases, s.dhcpNetworks, s.conf().Poll["bandwidth"]).
+		WithIPv6(s.conns6).
 		WithGeo(geoLookup()).
 		WithOrg(orgLookup()).
 		WithARP(s.arp)
@@ -1387,6 +1431,10 @@ func (m *Manager) Acquire(routerID string) (*Session, error) {
 	s.apps = collect.NewApps(reader{s: s}, emit, s.dhcpLeases, s.dhcpNetworks, s.conf().Poll["apps"]).
 		WithOwner(ownerLookup()).
 		WithARP(s.arp).
+		WithIPv6(s.conns6).
+		// Closed minutes carry their clients while the router's per-client
+		// history is recorded (#173): the `appClients` hold.
+		WithClients(func() bool { return s.holding("appClients") }).
 		// Every closed minute to the stored history, which keeps them while
 		// the feature is on (internal/server/apps_history.go).
 		OnMinute(m.appUsageFor(s.RouterID))
@@ -1435,7 +1483,7 @@ func (m *Manager) Acquire(routerID string) (*Session, error) {
 		// `ifStatus` is mechanism A, keeping a residual timer for its rates
 		// measurement, which is set B and can never be scheduled.
 		s.netwatch, s.talkers, s.dns, s.packages, s.rosUsers, s.queues,
-		s.bridges, s.system, s.conns, s.dhcpLeases, s.dhcpNetworks,
+		s.bridges, s.system, s.conns, s.conns6, s.dhcpLeases, s.dhcpNetworks,
 		s.wan, s.capsman, s.ppp, s.routing, s.ifStatus, s.topology, s.vpn,
 		// Mechanism B: the menu it wants is whichever firewall TABLE is on
 		// screen, so its subscription moves when the operator changes tab.
@@ -2544,6 +2592,9 @@ func (s *Session) connectLoop() {
 			if s.conf().Enabled["wireless"] {
 				s.wireless.Reconnected()
 			}
+			// A new connection: the IPv6 answer and the LAN prefixes are re-read.
+			s.conns6.Reset()
+			s.v6.Reset()
 			if s.conf().Enabled["bandwidth"] {
 				s.bandwidth.Reconnected()
 			}
@@ -2819,6 +2870,14 @@ func (s *Session) InWriteQueue(fn func() error) error {
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
 	return fn()
+}
+
+// IPv6Off reports that this router has said IPv6 is turned off, reading
+// `/ipv6/settings` the first time it is asked on a connection. Unknown is not
+// off. The server asks it for a resource with an IPv6 field, and only then.
+func (s *Session) IPv6Off() bool {
+	s.v6.Probe(reader{s: s, source: callerSource()})
+	return s.v6.Off()
 }
 
 // Exec issues one command on the live connection, counted against the feature

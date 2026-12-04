@@ -306,6 +306,7 @@ reason is a **hold** naming the collectors it needs:
 |---|---|---|
 | `alerts` | the rules must be evaluated | `session.AlertFeeds` |
 | `history` | the router has Reporting on: traffic, ping and app usage are being recorded | `historyFeeds` |
+| `appClients` | the router has Reporting and its per-client app history on (#173): app usage is recorded per device | `appClientFeeds` (`apps`, `arp`, `dhcpLeases`; the apps collector also reads `/ipv6/neighbor` once a minute) |
 | `devices` | the Devices page is open: its cards read each router's system reading | `devicesFeeds` (`system` only) |
 | `warm` | **every enabled router**, always: its session is what keeps it observed - a debounced online verdict and a connectivity record - whoever is looking | **nothing** - a connection only |
 
@@ -479,7 +480,7 @@ the rooms it emits to, and `-` means router-wide or nothing.
 |---|---|---|---|
 | `areas` | the menus of the areas being looked at, `internal/areas` | `BuildAreaRows` | one `page-<area>` per declared area |
 | `arp` | `/ip/arp/print` | `BuildARP` | - (none at all) |
-| `apps` | `/ip/firewall/connection/print` (shared with `conns` and `bandwidth`), `/ip/dns/cache/print` once a minute | `connRates`, `DNSNames`, `SumApps`, `BuildApps` (internal/apps names each destination: DNS name, then port, then AS number; each reading is held as bytes in one-minute buckets, and the last hour is sent once a minute) | `page-apps` |
+| `apps` | `/ip/firewall/connection/print` (shared with `conns` and `bandwidth`), `/ip/dns/cache/print` once a minute | `connRates`, `DNSNames`, `SumApps`, `BuildApps` (internal/apps names each destination: DNS name, then port, then AS number; each reading is held as bytes in one-minute buckets, and the last hour is sent once a minute) | `page-apps`, `page-clients` |
 | `bandwidth` | `/ip/firewall/connection/print` | `BuildBandwidth` | `page-bandwidth` |
 | `bridges` | `/interface/bridge/host/print` | `BuildBridgeRows` | `page-bridges` |
 | `capsman` | `/interface/wifi/registration-table/print` | `BuildCapsmanView`, `BuildCapsmanLegacyView` | `page-capsman` |

@@ -82,6 +82,8 @@ the rows, since the generator that once produced them is gone.
 | `/ip/dns/print` | src/collectors/dns.js |
 | `/ip/dns/static/print` | internal/collect/dns.go, internal/server/dnsfleet_api.go |
 | `/ip/firewall/connection/print` | src/collectors/connections.js |
+| `/ipv6/firewall/connection/print` | internal/collect/conns6.go (#172): the IPv4 read's field list, polled through the read cache while Connections, Bandwidth or Apps Usage is open, or while Apps Usage records the router (Reporting on); with `/ipv6/address/print`, `/ipv6/dhcp-client/print` and `/ip/dhcp-client/print` (`=.proplist=interface`) once a minute for the IPv6 LAN prefixes |
+| `/ipv6/neighbor/print` | internal/collect/apps.go (#173): `=.proplist=address,mac-address`, once a minute while Apps Usage records a router's per-client history and reads its IPv6 half, so an IPv6 client is keyed by its MAC |
 | `/ip/firewall/filter/print` | src/collectors/firewall.js |
 | `/ip/firewall/mangle/print` | src/collectors/firewall.js |
 | `/ip/firewall/nat/print` | src/collectors/firewall.js |
@@ -292,7 +294,7 @@ carries a small file's contents.
 | `/ip/dns/adlist` | dnsAdlist | dns | add, set, remove (`url` and `file` set on add only) |
 | `/ip/service` | ipService | ip-services | set |
 | `/ip/dns/static` | dnsStatic | dns | add, set, remove (dynamic rows read-only; `forward-to` and `address-list` clear with `!`); the fleet copy checks for the record first: `print =.proplist=.id,name,regexp,type,address,cname,forward-to,mx-exchange,ns,srv-target,text`, with `?regexp=<regexp>` for a regexp entry (names are compared without case, which `?name=` cannot do); `name` and `regexp` clear with an empty value |
-| `/ip/firewall/address-list` | addressList | address-lists | add, set, remove; the page polls `print =.proplist=list,dynamic,disabled` for its per-list summary and reads one list with `print ?list=<name>` when it is opened; the assistant's `list_addressList` reads the same two ways |
+| `/ip/firewall/address-list` | addressList | address-lists | add, set, remove; the page polls `print =.proplist=list`, then the same with `?dynamic=true` and with `?disabled=true`, for its per-list summary and reads one list with `print ?list=<name>` when it is opened; the assistant's `list_addressList` reads the same two ways |
 | `/ip/firewall/filter` | fwFilter | firewall | add, set, remove, move, enable, disable |
 | `/ip/firewall/mangle` | fwMangle | firewall | add, set, remove, move, enable, disable |
 | `/ip/firewall/nat` | fwNat | firewall | add, set, remove, move, enable, disable |
@@ -307,6 +309,24 @@ carries a small file's contents.
 | `/tool/netwatch` | netwatch | netwatch | add, set, remove (no scripts, no DNS record type) |
 | `/ipv6/address` | ipv6Address | ip-addresses | add, set, remove |
 | `/ipv6/route` | route6 | routing | add, set, remove |
+| `/ipv6/firewall/filter` | fwFilter6 | firewall | add, set, remove, move, enable, disable |
+| `/ipv6/firewall/mangle` | fwMangle6 | firewall | add, set, remove, move, enable, disable |
+| `/ipv6/firewall/nat` | fwNat6 | firewall | add, set, remove, move, enable, disable |
+| `/ipv6/firewall/raw` | fwRaw6 | firewall | add, set, remove, move, enable, disable |
+| `/ipv6/pool` | ipv6Pool | ip-pools | add, set, remove (#172; dynamic rows read-only) |
+| `/ipv6/pool/used` | ipv6PoolUsed | ip-pools | read only (#172) |
+| `/ipv6/neighbor` | ipv6Neighbor | arp (Neighbors) | read only (#172) |
+| `/ipv6/nd` | ipv6Nd | ip-addresses | add, set, remove (#172; guarded by slaacPath) |
+| `/ipv6/nd/prefix` | ipv6NdPrefix | ip-addresses | add, set, remove (#172; guarded by slaacPath) |
+| `/ipv6/dhcp-server` | dhcpv6Server | dhcp-servers | read only (#172) |
+| `/ipv6/dhcp-server/binding` | dhcpv6Binding | dhcp-servers | read only (#172) |
+| `/ipv6/dhcp-client` | dhcpv6Client | dhcp-clients | add, set, remove (#172; guarded by dhcpv6ClientPath and tunnelDefault; no script) |
+| `/ipv6/firewall/address-list` | addressList6 | address-lists | read only (#172); read per list like the IPv4 list: the same three summary reads, `print ?list=<name>` when one is opened |
+
+Every `/ipv6` menu above is skipped on a router whose `/ipv6/settings disable-ipv6` is `yes`: that
+one read (`/ipv6/settings/print =.proplist=disable-ipv6`) is made once per connection, by the
+Firewall page and by the generated pages, because an `/ipv6` menu answers an empty table rather than
+an error when IPv6 is off.
 
 
 ## The Security Scan's reads (internal/secscan)
@@ -460,7 +480,11 @@ Wi-Fi history and the watch list read nothing themselves: they read the wireless
 lease and ARP collectors' payloads, which their holds keep running only on the
 routers that use them (`internal/server/fleet_holds.go`). Paths are from the RouterOS manual's CLI reference (v7.26). The trace reads
 the address list, mangle and route menus only for a viewer granted the Address
-Lists, Firewall and Routing pages on that router, and follows IPv4 only.
+Lists, Firewall and Routing pages on that router. It follows A answers through the
+`/ip` menus and AAAA answers through the `/ipv6` ones, each family only when the cache
+holds an answer of it: a static entry's `address-list` puts a client's AAAA answers on
+`/ipv6/firewall/address-list` under the same list name, as `<addr>/128` (measured on
+RouterOS 7.25.2, #172; the router's own `:resolve` adds nothing to either list).
 
 | Command | Proplist or arguments | Used by |
 |---|---|---|
@@ -472,6 +496,9 @@ Lists, Firewall and Routing pages on that router, and follows IPv4 only.
 | `/ip/firewall/address-list/print` | `=.proplist=.id,list,address,timeout,dynamic,disabled,comment` `?list=<list>` `?address=<addr>` | route trace |
 | `/ip/firewall/mangle/print` | `=.proplist=.id,chain,action,dst-address-list,new-routing-mark,passthrough,packets,bytes,disabled,comment` `?dst-address-list=<list>` | route trace, domain routing |
 | `/ip/route/print` | `=.proplist=.id,dst-address,gateway,distance,active,disabled,routing-table` `?routing-table=<mark>` | route trace; domain routing, once a minute on a router that feeds the list (`dnsrouting_api.go`) |
+| `/ipv6/firewall/address-list/print` | the IPv4 proplist, `?list=<list>` `?address=<addr>` `?address=<addr>/128` `?#\|` `?#&` | route trace, AAAA answers |
+| `/ipv6/firewall/mangle/print` | the IPv4 proplist, `?dst-address-list=<list>` | route trace, AAAA answers |
+| `/ipv6/route/print` | the IPv4 proplist, `?routing-table=<mark>` | route trace, AAAA answers |
 | `/ip/dns/static/print` | `=count-only=` `?address-list=<list>` | domain routing: whether the router feeds the list, every half hour |
 | `/ip/firewall/address-list/print` | `=count-only=` `?list=<list>` | domain routing, the list's size |
 | `/interface/wifi/capsman/remote-cap/print` | `=.proplist=.id,identity` `?identity=<cap>` | CAP upgrade (`capversions_api.go`) |

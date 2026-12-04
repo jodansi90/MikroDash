@@ -41,12 +41,12 @@
 import { language, uiText as pilotText } from '../language';
 import { localizedPageTitle } from '../language-pages';
 import type { PillTone } from '../palette';
-import { el, esc, resRow, renderSortHeader, sortRows, debounce, pill, type SortCol, type SortState } from '../dom';
+import { el, esc, resRow, renderSortHeader, sortRows, addressKey, debounce, pill, type SortCol, type SortState } from '../dom';
 import { mountAdds, mountRows } from '../resource';
 import { AREAS, type Area, type AreaPanel, type PillKind } from '../gen/areas';
 import { actionBadge } from './firewall';
 import type { Socket } from '../socket';
-import type { AreaPayload, AreaTable, AreaGroupRowsPayload } from '../gen/payloads';
+import type { AreaPayload, AreaRow, AreaTable, AreaGroupRowsPayload } from '../gen/payloads';
 
 /** The tab showing on each area, by page key. Unset is the first tab, and an
  *  index past the area's tables reads as the first (tabIndex). */
@@ -73,6 +73,17 @@ function sortFor(area: Area, at: number): SortState {
 function sortKey(v: string | undefined): string | number | undefined {
   if (v === undefined || v === '') return undefined;
   return /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v;
+}
+
+/** The sort keys for one column. A column holding an address anywhere sorts as
+ *  addresses (`addressKey`), its other values after them as text. Decided by
+ *  what the router sent rather than by a list of address columns: a list would
+ *  miss the next resource's `gateway` or `remote-address`, and the value is
+ *  what is being compared anyway. */
+function columnKeys(rows: readonly AreaRow[], col: string): (string | number | undefined)[] {
+  const keys = rows.map((r) => r.values?.[col]);
+  if (!keys.some((v) => v && addressKey(v) !== undefined)) return keys.map(sortKey);
+  return keys.map((v) => (v ? addressKey(v) ?? '2' + v : undefined));
 }
 
 // ── A GROUPED TABLE: A SUMMARY, AND ONE GROUP AT A TIME ────────────────────
@@ -105,9 +116,17 @@ const writable: Record<string, boolean> = {};
  *  empty table must not tell the viewer to use an Add button that is not there. */
 const creatable: Record<string, boolean> = {};
 
+/** An IPv6 table on a router whose operator has turned IPv6 off (#172): the
+ *  collector does not read it, and the page shows no tab for it. */
+function tableOff(area: Area, i: number): boolean {
+  return !!latest[area.key]?.tables?.[i]?.ipv6Off;
+}
+
 function tabIndex(area: Area): number {
   const at = activeTab[area.key] || 0;
-  return at < area.tables.length ? at : 0;
+  // A hidden tab is not the tab on screen: the first table is. It is never an
+  // IPv6 one, because every area that has one lists its IPv4 table first.
+  return at < area.tables.length && !tableOff(area, at) ? at : 0;
 }
 
 // ── HAND-BUILT PANELS ───────────────────────────────────────────────────────
@@ -230,14 +249,17 @@ function renderTabs(area: Area): void {
   if (!host) return;
   // ONE TABLE IS NOT A TAB BAR. A single tab to click is furniture.
   const panels = panelsOf(area);
-  if (area.tables.length + panels.length < 2) {
+  // A hidden IPv6 tab keeps its index, so a click and the tab state still name
+  // the declared table; it is just not drawn.
+  const shown = area.tables.filter((_, i) => !tableOff(area, i)).length;
+  if (shown + panels.length < 2) {
     host.innerHTML = '';
     return;
   }
   const open = activePanel(area);
   const at = open ? area.tables.length + panels.indexOf(open) : tabIndex(area);
   const titles = [...area.tables.map((t) => t.title), ...panels.map((p) => p.title)];
-  host.innerHTML = titles.map((title, i) =>
+  host.innerHTML = titles.map((title, i) => tableOff(area, i) ? '' :
     '<button class="stab' + (i === at ? ' active' : '') + '" type="button" role="tab"' +
     ' aria-selected="' + (i === at ? 'true' : 'false') + '"' +
     ' data-areatab="' + esc(area.key) + '" data-areatabindex="' + i + '">' +
@@ -279,6 +301,10 @@ function render(area: Area): void {
   }
 
   renderTabs(area);
+  // THE ADD SLOT FOLLOWS THE TAB ON SCREEN, payload or not (#172): it was synced
+  // only once rows were drawn, so on a tab still waiting for its first reading
+  // the Add button kept the other tab's resource and added to the wrong menu.
+  syncAddSlot(area);
   // The open group's bar (back, search) is kept across redraws so the search box
   // keeps its focus; anything else drawn here replaces it.
   if (!(table?.groupBy && openGroup[area.key + '#' + at])) body.removeAttribute('data-open-group');
@@ -424,8 +450,9 @@ function drawRows(area: Area, at: number, list: AreaPayload['tables'][number]['r
   const move = (pos: number): string => '<td style="white-space:nowrap">' +
     '<button class="fw-move" data-res-move="up" title="Move up"' + (pos === 0 ? ' disabled' : '') + '>&#9650;</button>' +
     '<button class="fw-move" data-res-move="down" title="Move down"' + (pos === last ? ' disabled' : '') + '>&#9660;</button></td>';
+  const keys = sorted ? columnKeys(list, sort.col) : [];
   const shown = sorted
-    ? sortRows(list.map((r, pos) => ({ k: sortKey(r.values?.[sort.col]), r, pos })), 'k', sort.dir)
+    ? sortRows(list.map((r, pos) => ({ k: keys[pos], r, pos })), 'k', sort.dir)
     : list.map((r, pos) => ({ r, pos }));
   // A DISABLED OR INVALID ROW IS DIMMED, as the hand-built pages dim theirs:
   // almost every RouterOS menu has `disabled`, and `invalid` is the router saying

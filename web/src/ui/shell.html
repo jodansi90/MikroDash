@@ -130,6 +130,18 @@
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
       <div class="nav-group-body" id="navgrp-traffic" role="group" aria-label="Traffic" data-es-aria-label="Tráfico">
+        <a class="nav-item" data-page="clients" data-cat="traffic" href="#">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8"/><path d="M10 19v-4"/><path d="M7 19h5"/><rect x="16" y="12" width="6" height="10" rx="2"/></svg></span>
+          <span class="nav-label"><!--es:Clientes-->Clients</span>
+        </a>
+        <a class="nav-item" data-page="apps" data-cat="traffic" href="#">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span>
+          <span class="nav-label"><!--es:Uso%20de%20aplicaciones-->Apps Usage</span>
+        </a>
+        <a class="nav-item" data-page="connections" data-cat="traffic" href="#">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+          <span class="nav-label"><!--es:Conexiones-->Connections</span>
+        </a>
         <a class="nav-item" data-page="bandwidth" data-cat="traffic" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
           <span class="nav-label"><!--es:Ancho%20de%20banda-->Bandwidth</span>
@@ -137,14 +149,6 @@
         <a class="nav-item" data-page="queues" data-cat="traffic" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M3 12h12"/><path d="M3 18h6"/><path d="M19 15l3 3-3 3"/></svg></span>
           <span class="nav-label">Queues</span>
-        </a>
-        <a class="nav-item" data-page="connections" data-cat="traffic" href="#">
-          <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
-          <span class="nav-label"><!--es:Conexiones-->Connections</span>
-        </a>
-        <a class="nav-item" data-page="apps" data-cat="traffic" href="#">
-          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span>
-          <span class="nav-label"><!--es:Uso%20de%20aplicaciones-->Apps Usage</span>
         </a>
       </div>
     </div>
@@ -757,7 +761,7 @@
           <div class="ff" id="rtrStogTls">
             <label class="sform-label" for="rtrModalTls">Use TLS</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalTls" checked><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help"><!--es:TLS%20utiliza%20puerto%208729%20%28API%2DSSL%2C%20recomendado%29.%20Plain%20utiliza%20puerto%208728%20%28API%2C%20no%20cifrado%29.-->TLS uses port 8729 (API-SSL, recommended). Plain uses port 8728 (API, unencrypted).</div>
+            <div class="ff-help"><!--es:TLS%20usa%20el%20puerto%208729%20%28recomendado%29.%20La%20conexi%C3%B3n%20sin%20cifrar%20usa%20el%208728.-->TLS uses port 8729 (recommended). Plain uses 8728, unencrypted.</div>
           </div>
           <div class="ff">
             <label class="sform-label" for="rtrModalTlsInsecure">Allow self-signed cert</label>
@@ -784,9 +788,7 @@
               <button type="button" class="poll-profile-btn active" data-mode="stream"><!--es:En%20tiempo%20real-->Stream</button>
               <button type="button" class="poll-profile-btn" data-mode="poll"><!--es:Sondeo%20peri%C3%B3dico-->Poll</button>
             </div>
-            <div class="ff-help">Poll suits lower-end hardware: it replaces persistent API streams with periodic requests,
-              which is what actually strains a small router. Logs and the traffic graph always stream -
-              polling them would drop log lines and cost more than it saves.</div>
+            <div class="ff-help">Poll suits smaller routers: periodic reads instead of open streams. Logs and the traffic graph always stream.</div>
           </div>
         </div>
 
@@ -806,7 +808,7 @@
             <select class="sform-input" id="rtrModalPrimarySite" aria-label="Primary site, used for the map location" data-es-aria-label="Sitio principal, utilizado para la ubicación del mapa">
               <option value=""><!--es:%2D%20No%20hay%20sitio%20%2D-->- No site -</option>
             </select>
-            <div class="ff-help"><!--es:Decide%20d%C3%B3nde%20se%20dibuja%20este%20dispositivo%20en%20el%20mapa%20cuando%20no%20tiene%20ubicaci%C3%B3n%20propia.%20Para%20cambiar%20a%20qu%C3%A9%20sitios%20pertenece%2C%20utilice%20Ajustes%20%E2%86%92%20Gesti%C3%B3n%20de%20acceso%20%E2%86%92%20Sitios.-->Decides where this device is drawn on the map when it has no location of its own. To change which sites it belongs to, use Settings → Access Management → Sites.</div>
+            <div class="ff-help"><!--es:Ubica%20este%20dispositivo%20en%20el%20mapa%20cuando%20no%20tiene%20ubicaci%C3%B3n%20propia.%20Administra%20los%20sitios%20en%20Configuraci%C3%B3n%20%E2%86%92%20Gesti%C3%B3n%20de%20acceso.-->Places this device on the map when it has no location of its own. Sites are managed in Settings → Access Management.</div>
           </div>
           <!-- Location (issue #96). Deliberately a search, not two number boxes:
                coordinates are derived from the town, never typed. Left blank the
@@ -870,17 +872,22 @@
           <div class="ff">
             <label class="sform-label" for="rtrModalAlertsEnabled"><!--es:Vigilancia%20de%20alerta-->Alert Monitoring</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalAlertsEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help"><!--es:Mantiene%20una%20conexi%C3%B3n%20en%20segundo%20plano%20para%20recibir%20alertas%20de%20este%20router%20aunque%20est%C3%A9s%20viendo%20otro%20dispositivo.-->Open a background connection for push alerts even when this router is not the active view.</div>
+            <div class="ff-help"><!--es:Mantiene%20la%20conexi%C3%B3n%20para%20recibir%20alertas%20aunque%20est%C3%A9s%20viendo%20otro%20router.-->Stay connected for alerts even when this router is not being viewed.</div>
           </div>
           <div class="ff">
             <label class="sform-label" for="rtrModalReportingEnabled"><!--es:Presentaci%C3%B3n%20de%20informes-->Reporting</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalReportingEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help"><!--es:Guarda%20el%20tr%C3%A1fico%2C%20el%20ancho%20de%20banda%2C%20el%20ping%2C%20el%20tiempo%20de%20actividad%20y%20el%20uso%20de%20aplicaciones%20de%20este%20dispositivo%20para%20los%20informes%20y%20las%20vistas%20de%2024%20horas%2C%207%20d%C3%ADas%20y%2030%20d%C3%ADas.%20El%20registro%20de%20aplicaciones%20consulta%20las%20conexiones%20y%20la%20cach%C3%A9%20DNS%20del%20router%20una%20vez%20por%20minuto.%20Si%20desactivas%20esta%20opci%C3%B3n%2C%20seguir%C3%A1s%20recibiendo%20alertas%2C%20pero%20el%20dispositivo%20no%20acumular%C3%A1%20historial%20en%20disco.-->Record traffic, bandwidth, ping, uptime and app usage history for this device so it appears in Reports and on the Apps Usage page's 24 hours, 7 days and 30 days. Recording app usage reads this router's connections continuously and its DNS cache once a minute. Off means nothing is written to disk for it - alerts still notify, but leave no history.</div>
+            <div class="ff-help"><!--es:Guarda%20el%20historial%20de%20tr%C3%A1fico%2C%20ping%2C%20disponibilidad%20y%20uso%20de%20aplicaciones%20para%20Informes%20y%20Uso%20de%20aplicaciones.%20Si%20lo%20desactivas%2C%20seguir%C3%A1s%20recibiendo%20alertas.-->Save traffic, ping, uptime and app usage history for Reports and Apps Usage. Off: nothing is saved, alerts still notify.</div>
+          </div>
+          <div class="ff">
+            <label class="sform-label" for="rtrModalAppClientsEnabled"><!--es:Historial%20de%20aplicaciones%20por%20cliente-->Per-client app history</label>
+            <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalAppClientsEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
+            <div class="ff-help"><!--es:Guarda%20el%20uso%20de%20aplicaciones%20y%20el%20tiempo%20activo%20de%20cada%20dispositivo%20para%20la%20vista%20Clientes.%20Almacena%20nombres%2C%20IP%20y%20MAC.%20Requiere%20habilitar%20los%20informes.-->Also keep each device's app usage and active time for the Clients view. Stores device names, IPs and MACs. Needs Reporting.</div>
           </div>
           <div class="ff">
             <label class="sform-label" for="rtrModalDownThresh"><!--es:Umbral%20sin%20conexi%C3%B3n%2C%20segundos-->Offline threshold, seconds</label>
             <input class="sform-input" id="rtrModalDownThresh" type="number" min="0" max="300" step="1" value="30">
-            <div class="ff-help"><!--es:El%20indicador%20y%20las%20alertas%20de%20desconexi%C3%B3n%20cambian%20cuando%20el%20router%20lleva%20este%20tiempo%20sin%20responder.%20Las%20alertas%20de%20CPU%20alta%20y%20p%C3%A9rdida%20de%20paquetes%20usan%20el%20mismo%20intervalo%20antes%20de%20activarse%20y%20al%20volver%20a%20la%20normalidad.%20Usa%200%20para%20reaccionar%20de%20inmediato.-->Status badge and alerts only change after the router has been unreachable for this long. It also debounces High CPU and Ping Loss alerts: a reading must stay high this long before it alerts, and back to normal this long before it recovers. Set to 0 to react immediately.</div>
+            <div class="ff-help"><!--es:Intervalo%20antes%20de%20marcar%20el%20router%20como%20desconectado%20o%20activar%20o%20cerrar%20las%20alertas%20de%20CPU%20y%20ping.%20Con%200%20se%20aplica%20de%20inmediato.-->Wait this long before marking the router offline, or raising or clearing CPU and ping alerts. 0 reacts at once.</div>
           </div>
         </div>
 
@@ -945,7 +952,7 @@
             <div class="ff" id="setupStogTls">
               <label class="sform-label" for="setupTls">Use TLS</label>
               <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="setupTls" checked><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-              <div class="ff-help"><!--es:TLS%20utiliza%20puerto%208729%20%28API%2DSSL%2C%20recomendado%29.%20Plain%20utiliza%20puerto%208728%20%28API%2C%20no%20cifrado%29.-->TLS uses port 8729 (API-SSL, recommended). Plain uses port 8728 (API, unencrypted).</div>
+              <div class="ff-help"><!--es:TLS%20usa%20el%20puerto%208729%20%28recomendado%29.%20La%20conexi%C3%B3n%20sin%20cifrar%20usa%20el%208728.-->TLS uses port 8729 (recommended). Plain uses 8728, unencrypted.</div>
             </div>
             <div class="ff">
               <label class="sform-label" for="setupTlsInsecure">Allow self-signed cert</label>

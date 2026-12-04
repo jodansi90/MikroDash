@@ -72,6 +72,9 @@ type Reasons struct {
 	// WifiHistory is a router whose Wi-Fi clients are being recorded (Settings
 	// -> Features). Only routers that have shown clients are held for it.
 	WifiHistory bool
+	// AppClients is a router whose Apps Usage history is kept per client
+	// (#173): Reporting on, and the router's own per-client switch on.
+	AppClients bool
 }
 
 // historyFeeds are the collectors continuous history is written from, for a
@@ -83,8 +86,8 @@ type Reasons struct {
 // `app_usage` rows (internal/server/apps_history.go). Since 2026-11-12 app
 // usage is recorded for exactly the routers with Reporting on (the operator),
 // not by a switch of its own; the cost is that router's connection table read
-// continuously (the read Connections and Bandwidth share) and its DNS cache
-// once a minute.
+// continuously (the read Connections and Bandwidth share), its IPv6 half too
+// where IPv6 is on (session.wantsConns6), and its DNS cache once a minute.
 var historyFeeds = []string{"traffic", "ping", "apps"}
 
 // devicesFeeds are what the Devices page reads per router: the system reading
@@ -105,6 +108,15 @@ var watchFeeds = []string{"wireless", "arp"}
 
 // wifiHistoryFeeds is what a Wi-Fi client sample is written from.
 var wifiHistoryFeeds = []string{"wireless"}
+
+// appClientFeeds are what Apps Usage's per-client history needs (#173): the
+// apps collector, and the two tables that give an address its device, so a
+// minute recorded with nobody watching is still keyed by MAC and named. `arp`
+// and `dhcpLeases` are short polls, not held channels, and already run on a
+// router whose Apps Usage, Connections or Bandwidth page is open. The IPv6
+// neighbor table is read by the apps collector itself, while this hold stands
+// (collect.Apps.WithClients).
+var appClientFeeds = []string{"apps", "arp", "dhcpLeases"}
 
 // Needs reports whether a collector should run, given why the session is alive.
 //
@@ -156,6 +168,13 @@ func Needs(key string, why Reasons) bool {
 			}
 		}
 	}
+	if why.AppClients {
+		for _, k := range appClientFeeds {
+			if k == key {
+				return true
+			}
+		}
+	}
 	return false
 }
 
@@ -169,6 +188,7 @@ func (s *Session) reasonsLocked() Reasons {
 		Warm:        s.holds["warm"],
 		Watch:       s.holds["watch"],
 		WifiHistory: s.holds["wifi-history"],
+		AppClients:  s.holds["appClients"],
 	}
 }
 
@@ -228,6 +248,14 @@ func (s *Session) SetWatchForTest(connected bool, wifi *collect.Wireless, arp *c
 	s.connected = connected
 	s.wireless = wifi
 	s.arp = arp
+}
+
+// SetUsernameForTest gives a test session the username it signs in as, so a
+// test can drive what the write guards resolve from /user/active.
+func (s *Session) SetUsernameForTest(name string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.cfg.Username = name
 }
 
 // SetTrafficForTest gives a test session a traffic collector, so a test can

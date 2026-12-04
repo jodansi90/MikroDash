@@ -3,6 +3,7 @@ package collect
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,6 +12,7 @@ import (
 
 	"mikrodash/internal/areas"
 	"mikrodash/internal/resource"
+	"mikrodash/internal/roscache"
 	"mikrodash/internal/routeros"
 )
 
@@ -184,9 +186,12 @@ func TestAnUnreadableMenuIsSaidRatherThanShownEmpty(t *testing.T) {
 // hiccup, and treating the third like the second would show addresses from a
 // package the router no longer has.
 func TestATransientFailureKeepsTheLastRows(t *testing.T) {
+	// The IPv4 and IPv6 address tabs are what this pins; the area has more tabs
+	// since #172 (Router Advertisements), so they are found by resource rather
+	// than by counting.
 	area, ok := areas.ByKey("ip-addresses")
-	if !ok || len(area.Tables) != 2 {
-		t.Fatal("the IP Addresses area, with its IPv4 and IPv6 tabs, is what this pins")
+	if !ok || len(area.Tables) < 2 || area.Tables[0].Resource != "ipAddress" || area.Tables[1].Resource != "ipv6Address" {
+		t.Fatal("the IP Addresses area, with its IPv4 and IPv6 tabs first, is what this pins")
 	}
 	r := &menuScript{rows: map[string][]routeros.Reply{
 		"/ip/address/print":   {{".id": "*1", "address": "198.51.100.1/24", "interface": "bridge"}},
@@ -197,8 +202,8 @@ func TestATransientFailureKeepsTheLastRows(t *testing.T) {
 	c.now = func() time.Time { return now }
 	v6 := func() (int, bool) {
 		p := c.Last(area.Key)
-		if p == nil || len(p.Tables) != 2 {
-			t.Fatalf("payload %+v: want both tabs", p)
+		if p == nil || len(p.Tables) != len(area.Tables) {
+			t.Fatalf("payload %+v: want every tab", p)
 		}
 		return len(p.Tables[1].Rows), p.Tables[1].Unsupported
 	}
@@ -248,10 +253,20 @@ func TestAFirstReadThatFailsSendsNothing(t *testing.T) {
 func TestEveryAreaReadNamesItsFields(t *testing.T) {
 	r := &cmdRecorder{}
 	NewAreas(r, Emit{}).WithOccupancy(func(string) bool { return true }).Tick()
-	if want := len(areas.Resources()); len(r.cmds) != want || want == 0 {
-		t.Fatalf("a tick over every area sent %d reads for %d declared resources", len(r.cmds), want)
+	// THE IPv6 PROBE IS NOT A TABLE READ (#172): one /ipv6/settings read per
+	// connection when any area has an IPv6 table, and the rest one per resource.
+	menus, probes := menuReads(r.cmds)
+	want := 0
+	for _, key := range areas.Resources() {
+		want += tableReads(key)
 	}
-	for _, cmd := range r.cmds {
+	if len(menus) != want || want == 0 {
+		t.Fatalf("a tick over every area sent %d reads for %d declared resources' reads", len(menus), want)
+	}
+	if want := map[bool]int{true: 1, false: 0}[anyIPv6Table()]; probes != want {
+		t.Errorf("a tick read the IPv6 setting %d times, want %d", probes, want)
+	}
+	for _, cmd := range menus {
 		var res *resource.Resource
 		for _, key := range areas.Resources() {
 			if c := resource.ByKey(key); c != nil && c.Menu+"/print" == cmd.Path {
@@ -263,14 +278,26 @@ func TestEveryAreaReadNamesItsFields(t *testing.T) {
 			continue
 		}
 		// A GROUPED TABLE'S POLL IS ITS SUMMARY, re-aimed deliberately on
-		// 2026-09-18: it asks for the grouping field and the flags it counts and
-		// nothing more, which is the point. Opening a group is the full read, and
-		// is held to every rule below by TestAGroupsRowsAreTheFullReadFilteredOnTheRouter.
+		// 2026-09-18: it asks for the grouping field and nothing more, which is
+		// the point. Re-aimed again for #172: the flags are counted by reads of
+		// the grouping field filtered on the router to the flagged rows, not by
+		// two more fields over every row (TestTheGroupSummaryReadsOneFieldPerRow).
+		// Re-aimed a third time for #172 (2026-12-03): the menu is counted first,
+		// and every summary read carries a bound scaled to that count
+		// (TestTheGroupSummaryLimitScalesWithTheList), so none is served from the
+		// menu's cache entry, which would drop the bound, and none can widen it.
+		// Opening a group is the full read, and is held to every rule below by
+		// TestAGroupsRowsAreTheFullReadFilteredOnTheRouter.
 		if groupBy := groupByFor(res.Key); groupBy != "" {
-			fields, ok := cacheableFields(cmd)
-			want := []string{res.FieldByName(groupBy).ROS, "dynamic", "disabled"}
-			if !ok || strings.Join(fields, ",") != strings.Join(want, ",") {
-				t.Errorf("%s: the summary read asks for %v, want exactly %v", cmd.Path, fields, want)
+			if len(cmd.Args) == 1 && cmd.Args[0] == "=count-only=" {
+				continue
+			}
+			want := "=.proplist=" + res.FieldByName(groupBy).ROS
+			if len(cmd.Args) == 0 || cmd.Args[0] != want {
+				t.Errorf("%s: a summary read asks %v, want only %s", cmd.Path, cmd.Args, want)
+			}
+			if _, ok := cacheableFields(cmd); ok || cmd.Timeout < groupReadFloor {
+				t.Errorf("%s %v: a summary read without its own bound (%s), so the cache would serve it at the default", cmd.Path, cmd.Args, cmd.Timeout)
 			}
 			continue
 		}
@@ -308,7 +335,38 @@ type cmdRecorder struct{ cmds []routeros.Cmd }
 func (c *cmdRecorder) Connected() bool { return true }
 func (c *cmdRecorder) Do(cmd routeros.Cmd) ([]routeros.Reply, error) {
 	c.cmds = append(c.cmds, cmd)
+	// The IPv6 probe is answered as a router with IPv6 on answers it, so it
+	// settles after one read and every IPv6 table is read (#172).
+	if cmd.Path == ipv6SettingsRead {
+		return []routeros.Reply{{"disable-ipv6": "false"}}, nil
+	}
 	return nil, nil
+}
+
+const ipv6SettingsRead = "/ipv6/settings/print"
+
+// menuReads are the table reads among cmds: every command but the IPv6 probe.
+func menuReads(cmds []routeros.Cmd) (menus []routeros.Cmd, probes int) {
+	for _, c := range cmds {
+		if c.Path == ipv6SettingsRead {
+			probes++
+			continue
+		}
+		menus = append(menus, c)
+	}
+	return menus, probes
+}
+
+// anyIPv6Table reports whether an area declares a table the IPv6 probe gates.
+func anyIPv6Table() bool {
+	for _, a := range areas.All() {
+		for _, t := range a.Tables {
+			if t.IPv6 {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // menuScript answers each menu from a table, or with that menu's error.
@@ -358,6 +416,7 @@ func TestTheAreaFingerprintCoversEveryRenderedField(t *testing.T) {
 		"the columns":    func(p *AreaPayload) { p.Tables[0].Columns = []string{"name"} },
 		"the tab title":  func(p *AreaPayload) { p.Tables[0].Title = "Pools" },
 		"unsupported":    func(p *AreaPayload) { p.Tables[0].Unsupported = true },
+		"IPv6 off":       func(p *AreaPayload) { p.Tables[0].IPv6Off = true },
 		"denied":         func(p *AreaPayload) { p.Denied = true },
 		"the area title": func(p *AreaPayload) { p.Title = "Pools" },
 	} {
@@ -574,13 +633,20 @@ func TestPrimeReadsEveryAreaNobodyHasOpened(t *testing.T) {
 			t.Errorf("area %q holds no payload after the prime, so its page opens empty", area.Key)
 		}
 	}
+	// One print per menu table, and a grouped table's summary reads (#172).
 	tables := 0
 	for _, area := range areas.All() {
-		tables += len(area.Tables)
+		for _, t := range area.Tables {
+			tables += tableReads(t.Resource)
+		}
 	}
-	if len(r.cmds) != tables {
+	menus, probes := menuReads(r.cmds)
+	if len(menus) != tables {
 		t.Errorf("the prime sent %d commands for %d declared tables: the documented cost is "+
-			"one print per menu table", len(r.cmds), tables)
+			"one print per menu table", len(menus), tables)
+	}
+	if want := map[bool]int{true: 1, false: 0}[anyIPv6Table()]; probes != want {
+		t.Errorf("the prime read the IPv6 setting %d times, want %d (once per connection)", probes, want)
 	}
 
 	// A FLOOR, NOT A POLL: a second prime reads nothing, and a prime after one
@@ -594,9 +660,15 @@ func TestPrimeReadsEveryAreaNobodyHasOpened(t *testing.T) {
 	r2 := &cmdRecorder{}
 	part := NewAreas(r2, Emit{}).WithOccupancy(func(room string) bool { return room == AreaRoomFor(first.Key) })
 	part.Tick()
-	read := len(r2.cmds)
+	tickMenus, _ := menuReads(r2.cmds)
+	read := len(tickMenus)
 	part.Prime()
-	if got, want := len(r2.cmds)-read, tables-len(first.Tables); got != want {
+	allMenus, _ := menuReads(r2.cmds)
+	firstReads := 0
+	for _, t := range first.Tables {
+		firstReads += tableReads(t.Resource)
+	}
+	if got, want := len(allMenus)-read, tables-firstReads; got != want {
 		t.Errorf("a prime after %q was read sent %d commands, want %d (every OTHER area once)",
 			first.Key, got, want)
 	}
@@ -658,6 +730,15 @@ func TestNoAreaReadNamesASecret(t *testing.T) {
 	}
 }
 
+// tableReads is how many reads one poll of a resource's table makes: one, or a
+// grouped table's count and its summary reads.
+func tableReads(key string) int {
+	if g := groupByFor(key); g != "" {
+		return 1 + len(AreaGroupCmds(resource.ByKey(key), g))
+	}
+	return 1
+}
+
 // groupByFor is the GroupBy a resource's area table declares, or "".
 func groupByFor(key string) string {
 	for _, a := range areas.All() {
@@ -685,27 +766,145 @@ func TestAGroupsRowsAreTheFullReadFilteredOnTheRouter(t *testing.T) {
 	}
 }
 
-// TestBuildAreaGroupsCountsEachList, from rows shaped as the summary read returns
-// them: only the list and the two flags, and the id-less row of an empty menu.
+// TestBuildAreaGroupsCountsEachList, from rows shaped as the summary reads
+// return them: the list of every row, the list of the dynamic rows and of the
+// disabled ones, and the id-less row of an empty menu.
 func TestBuildAreaGroupsCountsEachList(t *testing.T) {
 	res := resource.ByKey("addressList")
-	rows := []routeros.Reply{
-		{"list": "blocklist", "dynamic": "false", "disabled": "false"},
-		{"list": "blocklist", "dynamic": "true", "disabled": "false"},
-		{"list": "blocklist", "dynamic": "true", "disabled": "true"},
-		{"list": "admins", "dynamic": "false", "disabled": "true"},
-		{},
+	byFlag := map[string][]routeros.Reply{
+		"":         {{"list": "blocklist"}, {"list": "blocklist"}, {"list": "blocklist"}, {"list": "admins"}, {}},
+		"dynamic":  {{"list": "blocklist"}, {"list": "blocklist"}},
+		"disabled": {{"list": "blocklist"}, {"list": "admins"}, {"list": "added-between-the-reads"}},
 	}
-	tb := BuildAreaGroups(res, "", []string{"list", "address"}, "list", rows)
+	tb := BuildAreaGroups(res, "", []string{"list", "address"}, "list", byFlag)
 	if tb.GroupBy != "list" || len(tb.Rows) != 0 {
 		t.Fatalf("groupBy %q, %d rows; want list and no rows", tb.GroupBy, len(tb.Rows))
 	}
 	want := []AreaGroup{{"admins", 1, 0, 1}, {"blocklist", 3, 2, 1}}
 	if len(tb.Groups) != 2 || tb.Groups[0] != want[0] || tb.Groups[1] != want[1] {
-		t.Errorf("groups %+v, want %+v (sorted by name, the empty row skipped)", tb.Groups, want)
+		t.Errorf("groups %+v, want %+v (sorted by name, the empty row and a list only a flagged read saw skipped)",
+			tb.Groups, want)
 	}
 	if empty := BuildAreaGroups(res, "", nil, "list", nil); empty.Groups == nil || empty.Rows == nil {
 		t.Error("an empty grouped table carries a nil slice; Go never sends a null array")
+	}
+}
+
+// groupScript answers the address-list menus as a router holding three
+// blocklist entries (two dynamic, one disabled) and one disabled admins entry
+// would, by the query each read carries, and records every command.
+type groupScript struct {
+	sent  []routeros.Cmd
+	count string // what `count-only` answers; "" leaves the floor
+}
+
+func (g *groupScript) Connected() bool { return true }
+func (g *groupScript) Do(cmd routeros.Cmd) ([]routeros.Reply, error) {
+	g.sent = append(g.sent, cmd)
+	if cmd.Path == "/ipv6/settings/print" {
+		return []routeros.Reply{{"disable-ipv6": "false"}}, nil
+	}
+	if cmd.Path != "/ip/firewall/address-list/print" {
+		return nil, nil
+	}
+	if len(cmd.Args) == 1 && cmd.Args[0] == "=count-only=" {
+		if cmd.Ret != nil {
+			*cmd.Ret = g.count
+		}
+		return nil, nil
+	}
+	type row struct {
+		list         string
+		dynamic, dis bool
+	}
+	all := []row{{"blocklist", true, false}, {"blocklist", true, true}, {"blocklist", false, false},
+		{"admins", false, true}}
+	args := strings.Join(cmd.Args, " ")
+	var out []routeros.Reply
+	for _, r := range all {
+		if (strings.Contains(args, "?dynamic=true") && !r.dynamic) ||
+			(strings.Contains(args, "?disabled=true") && !r.dis) {
+			continue
+		}
+		out = append(out, routeros.Reply{"list": r.list, "dynamic": fmt.Sprint(r.dynamic),
+			"disabled": fmt.Sprint(r.dis)})
+	}
+	return out, nil
+}
+
+// TestTheGroupSummaryReadsOneFieldPerRow. Reading `list,dynamic,disabled` for
+// every one of the CHR's 33,541 entries took 15.0 s and dropped the session; one
+// field for every row and one for each flag's rows took 8.7 s in all. The
+// summary must be those reads, each naming only the grouping field, and must
+// still count each list's entries, dynamic and disabled ones.
+func TestTheGroupSummaryReadsOneFieldPerRow(t *testing.T) {
+	g := &groupScript{}
+	c := NewAreas(g, Emit{}).WithOccupancy(func(room string) bool { return room == AreaRoomFor("address-lists") })
+	c.Tick()
+	p := c.Last("address-lists")
+	if p == nil {
+		t.Fatal("no payload")
+	}
+	var v4 *AreaTable
+	for i := range p.Tables {
+		if p.Tables[i].Resource == "addressList" {
+			v4 = &p.Tables[i]
+		}
+	}
+	want := []AreaGroup{{"admins", 1, 0, 1}, {"blocklist", 3, 2, 1}}
+	if v4 == nil || len(v4.Groups) != 2 || v4.Groups[0] != want[0] || v4.Groups[1] != want[1] {
+		t.Fatalf("IPv4 groups %+v, want %+v", v4, want)
+	}
+	var reads []string
+	for _, cmd := range g.sent {
+		if cmd.Path == "/ip/firewall/address-list/print" {
+			reads = append(reads, strings.Join(cmd.Args, " "))
+		}
+	}
+	wantReads := "=count-only= | =.proplist=list | =.proplist=list ?dynamic=true | =.proplist=list ?disabled=true"
+	if got := strings.Join(reads, " | "); got != wantReads {
+		t.Errorf("summary reads\n  %s\nwant\n  %s", got, wantReads)
+	}
+	// The IPv6 table is grouped too, and read the same way.
+	for _, r := range AreaGroupCmds(resource.ByKey("addressList6"), "list") {
+		if a := strings.Join(r.Cmd.Args, " "); !strings.HasPrefix(a, "=.proplist=list") || strings.Contains(a, ",") {
+			t.Errorf("an IPv6 summary read names more than the list: %s", a)
+		}
+	}
+}
+
+// TestTheGroupSummaryLimitScalesWithTheList (#172, 2026-12-03). The `list` read
+// over the CHR's 33,541 entries took 7.1 s, so the fixed 15 s bound fails at
+// about 70,000. The menu is counted first and every summary read is bounded by
+// that count, through the cache as well as without it: a cached read would go
+// to the router with the default bound and lose the scaled one.
+func TestTheGroupSummaryLimitScalesWithTheList(t *testing.T) {
+	if got := groupReadLimit(0); got != groupReadFloor {
+		t.Errorf("an empty list is bounded at %s, want the %s floor", got, groupReadFloor)
+	}
+	if got := groupReadLimit(100_000); got != groupReadFloor+40*time.Second {
+		t.Errorf("100,000 entries are bounded at %s, want %s", got, groupReadFloor+40*time.Second)
+	}
+	if got := groupReadLimit(10_000_000); got != groupReadMax {
+		t.Errorf("ten million entries are bounded at %s, want the %s cap", got, groupReadMax)
+	}
+	for _, cached := range []bool{false, true} {
+		g := &groupScript{count: "100000"}
+		c := NewAreas(g, Emit{}).WithOccupancy(func(room string) bool { return room == AreaRoomFor("address-lists") })
+		if cached {
+			c.UseCache(roscache.New(g))
+		}
+		c.Tick()
+		var bounds []string
+		for _, cmd := range g.sent {
+			if cmd.Path == "/ip/firewall/address-list/print" {
+				bounds = append(bounds, fmt.Sprintf("%s %s", strings.Join(cmd.Args, " "), cmd.Timeout))
+			}
+		}
+		want := "=count-only= 15s | =.proplist=list 55s | =.proplist=list ?dynamic=true 55s | =.proplist=list ?disabled=true 55s"
+		if got := strings.Join(bounds, " | "); got != want {
+			t.Errorf("cached=%v: the reads and their bounds\n  %s\nwant\n  %s", cached, got, want)
+		}
 	}
 }
 
@@ -717,5 +916,127 @@ func TestTheAreaFingerprintCoversGroups(t *testing.T) {
 	p.Tables[0].Groups[0].Count = 4
 	if areaFingerprint(p) == fp {
 		t.Error("a group's count changed and the fingerprint did not, so the page would never hear of it")
+	}
+}
+
+// countingScript is menuScript that counts the reads of each menu.
+type countingScript struct {
+	menuScript
+	asked map[string]int
+}
+
+func (c *countingScript) Do(cmd routeros.Cmd) ([]routeros.Reply, error) {
+	c.asked[cmd.Path]++
+	return c.menuScript.Do(cmd)
+}
+
+// TestAnIPv6TabIsNotReadWhereIPv6IsOff (#172). An IPv6 menu answers an empty
+// table, not an error, on a router with IPv6 turned off, so only
+// `/ipv6/settings disable-ipv6` can tell "off" from "none yet". Where it says
+// off, the IPv6 table is not read and is marked for the page to hide; the IPv4
+// table beside it is read as ever, and the setting is read once per connection.
+func TestAnIPv6TabIsNotReadWhereIPv6IsOff(t *testing.T) {
+	area, ok := areas.ByKey("ip-addresses")
+	if !ok {
+		t.Fatal("the IP Addresses area is what this pins")
+	}
+	run := func(disabled string) (*countingScript, AreaPayload) {
+		r := &countingScript{menuScript: menuScript{rows: map[string][]routeros.Reply{
+			"/ip/address/print":    {{".id": "*1", "address": "198.51.100.1/24", "interface": "bridge"}},
+			"/ipv6/address/print":  {{".id": "*A", "address": "2001:db8::1/64", "interface": "bridge"}},
+			"/ipv6/settings/print": {{"disable-ipv6": disabled}},
+		}, fail: map[string]error{}}, asked: map[string]int{}}
+		c := NewAreas(r, Emit{}).WithOccupancy(func(string) bool { return true })
+		now := time.Unix(1_000_000, 0)
+		c.now = func() time.Time { return now }
+		c.Tick()
+		now = now.Add(area.Poll + time.Second)
+		c.Tick()
+		p := c.Last(area.Key)
+		if p == nil {
+			t.Fatal("no payload")
+		}
+		return r, *p
+	}
+	byRes := func(p AreaPayload, res string) AreaTable {
+		for _, tb := range p.Tables {
+			if tb.Resource == res {
+				return tb
+			}
+		}
+		t.Fatalf("no %s table", res)
+		return AreaTable{}
+	}
+
+	r, p := run("true")
+	if v6 := byRes(p, "ipv6Address"); !v6.IPv6Off || len(v6.Rows) != 0 {
+		t.Errorf("the IPv6 tab is not marked off where IPv6 is off: %+v", v6)
+	}
+	if r.asked["/ipv6/address/print"] != 0 {
+		t.Errorf("/ipv6/address was read %d times on a router with IPv6 off", r.asked["/ipv6/address/print"])
+	}
+	if v4 := byRes(p, "ipAddress"); v4.IPv6Off || len(v4.Rows) != 1 {
+		t.Errorf("the IPv4 tab was affected: %+v", v4)
+	}
+	if n := r.asked["/ipv6/settings/print"]; n != 1 {
+		t.Errorf("the IPv6 setting was read %d times over two polls, want once per connection", n)
+	}
+
+	// CONTROL: IPv6 on, the tab is read and shown.
+	r, p = run("false")
+	if v6 := byRes(p, "ipv6Address"); v6.IPv6Off || len(v6.Rows) != 1 {
+		t.Errorf("the IPv6 tab is hidden or empty where IPv6 is on: %+v", v6)
+	}
+	if r.asked["/ipv6/address/print"] == 0 {
+		t.Error("/ipv6/address was not read where IPv6 is on")
+	}
+}
+
+// heldReader answers every read with no rows, but only once `release` is closed,
+// and says on `started` that a read has begun: a router taking its time.
+type heldReader struct {
+	release chan struct{}
+	started chan struct{}
+}
+
+func (h *heldReader) Connected() bool { return true }
+func (h *heldReader) Do(routeros.Cmd) ([]routeros.Reply, error) {
+	select {
+	case h.started <- struct{}{}:
+	default:
+	}
+	<-h.release
+	return nil, nil
+}
+
+// TestARefreshAfterAWriteDoesNotWaitForTheRead (#172). The write path refreshes
+// the area BEFORE it answers `res:ok`, and the browser closes the Add dialog on
+// that answer. Read inline, the answer waited for the whole area: on the CHR the
+// Address Lists area re-reads 33,541 IPv4 entries, and an IPv6 entry's dialog
+// stayed open for ten seconds after the router had stored the row
+// (2026-12-02). RefreshNow must return while the read is still in flight, and
+// the read must still happen.
+func TestARefreshAfterAWriteDoesNotWaitForTheRead(t *testing.T) {
+	if _, ok := areas.ByKey("address-lists"); !ok {
+		t.Fatal("the Address Lists area is what this pins")
+	}
+	r := &heldReader{release: make(chan struct{}), started: make(chan struct{}, 1)}
+	defer close(r.release)
+	c := NewAreas(r, Emit{}).WithOccupancy(func(string) bool { return true })
+
+	returned := make(chan struct{})
+	go func() {
+		c.RefreshNow("address-lists")
+		close(returned)
+	}()
+	select {
+	case <-returned:
+	case <-time.After(2 * time.Second):
+		t.Fatal("RefreshNow waited for the router's answer, so the write's res:ok waits for the whole area")
+	}
+	select {
+	case <-r.started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("RefreshNow returned without reading the area at all")
 	}
 }

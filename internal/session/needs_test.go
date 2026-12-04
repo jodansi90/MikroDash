@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"mikrodash/internal/collect"
+	"mikrodash/internal/collection"
 	"mikrodash/internal/hub"
 )
 
@@ -438,5 +439,79 @@ func TestAReportingRouterRecordsItsAppUsage(t *testing.T) {
 		if Needs("apps", other) {
 			t.Errorf("%+v runs the apps collector; only Reporting records app usage", other)
 		}
+	}
+}
+
+// TestTheIPv6ConnectionTableFollowsAppsRecording (#172, the operator's decision
+// of 2026-12-02). Apps Usage's live view and stored history are one window, so
+// the IPv6 half is read for as long as Apps records the router (Reporting on,
+// the `history` hold), with no page open; and also while Apps Usage, Connections
+// or Bandwidth is open. Not for a router with nothing wanting Apps, nor where
+// Apps is turned off.
+func TestTheIPv6ConnectionTableFollowsAppsRecording(t *testing.T) {
+	h := hub.New()
+	s := NewForTest(h, "r1")
+	s.holds = map[string]bool{}
+	s.eff.Store(&collection.Resolved{Enabled: map[string]bool{"apps": true}})
+
+	if s.wantsConns6() {
+		t.Error("read with nothing wanting it: no page open, no Reporting")
+	}
+	s.holds["alerts"] = true
+	if s.wantsConns6() {
+		t.Error("read for alerting, which does not run Apps")
+	}
+
+	s.holds["history"] = true
+	if !s.wantsConns6() {
+		t.Error("not read for a router whose Apps Usage is recorded, with no page open")
+	}
+	s.eff.Store(&collection.Resolved{Enabled: map[string]bool{"apps": false}})
+	if s.wantsConns6() {
+		t.Error("read for Reporting on a router whose Apps collector is turned off")
+	}
+
+	delete(s.holds, "history")
+	c := hub.NewClient("viewer", 4)
+	h.Add(c)
+	for _, page := range []string{"page-apps", "page-connections", "page-bandwidth"} {
+		h.Join(c, RoomFor("r1", page))
+		if !s.wantsConns6() {
+			t.Errorf("not read with %s open", page)
+		}
+		h.Leave(c, RoomFor("r1", page))
+	}
+	h.Join(c, RoomFor("r1", "dash-card-apps"))
+	if s.wantsConns6() {
+		t.Error("read for a Dashboard card alone")
+	}
+}
+
+// TestPerClientAppHistoryRunsTheIdentityFeeds (#173): a router whose app
+// usage is kept per client runs the apps collector and the two tables that
+// give an address its device, ARP and the DHCP leases, with nobody watching;
+// Reporting alone does not run them. Fails before #173, which had no such
+// reason.
+func TestPerClientAppHistoryRunsTheIdentityFeeds(t *testing.T) {
+	why := Reasons{AppClients: true}
+	for _, k := range []string{"apps", "arp", "dhcpLeases"} {
+		if !Needs(k, why) {
+			t.Errorf("%s would not run for per-client app history", k)
+		}
+	}
+	for _, k := range []string{"conns", "bandwidth", "dns", "wireless", "traffic"} {
+		if Needs(k, why) {
+			t.Errorf("%s would run for per-client app history", k)
+		}
+	}
+	for _, k := range []string{"arp", "dhcpLeases"} {
+		if Needs(k, Reasons{History: true}) {
+			t.Errorf("Reporting alone runs %s; only per-client history needs it", k)
+		}
+	}
+	s := NewForTest(hub.New(), "r1")
+	s.holds = map[string]bool{"appClients": true}
+	if !s.reasonsLocked().AppClients || !s.holding("appClients") {
+		t.Error("the appClients hold is not read")
 	}
 }

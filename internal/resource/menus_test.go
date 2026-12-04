@@ -3,6 +3,7 @@ package resource
 import (
 	"encoding/json"
 	"os"
+	"reflect"
 	"slices"
 	"sort"
 	"strings"
@@ -53,7 +54,10 @@ type menuRecording struct {
 // list must agree in both directions.
 var routerHeld = map[string][]*Resource{
 	"testdata/menu-properties.json": {Bridge, BridgePort, Vlan, Route, Route6, DHCPLease, WgPeer, WifiNet,
-		CapsProvisioningRes, CapsConfig, CapsSecurity, CapsChannel, CapsDatapath},
+		CapsProvisioningRes, CapsConfig, CapsSecurity, CapsChannel, CapsDatapath,
+		// The /ipv6 menus (#172): a view held to what `print` returns, a form to
+		// what `add` accepts.
+		IPv6Pool, IPv6PoolUsed, IPv6Neighbor, IPv6ND, IPv6NDPrefix, DHCPv6Server, DHCPv6Binding, DHCPv6Client, AddressList6},
 	"testdata/wireless-properties.json": {WlNet, WlSecProfile},
 }
 
@@ -101,16 +105,22 @@ func TestFormsMatchTheirMenus(t *testing.T) {
 				if !ok {
 					t.Fatalf("%s has no recording of %s: re-run the recorder", path, res.Menu)
 				}
-				if verb := map[bool]string{false: "add", true: "set"}[res.NoCreate]; want.Verb != verb {
+				if verb := recordedVerb(res); want.Verb != verb {
 					t.Errorf("%s was recorded for %s, and the form uses %s", res.Menu, want.Verb, verb)
 				}
 				withList := map[string]bool{}
 				for _, f := range res.Fields {
-					if f.Display || f.ROS == "" {
+					// A VIEW SHOWS WHAT `print` RETURNS, so there every field is held,
+					// shown ones included; a form is held only on what it sends.
+					if f.ROS == "" || (f.Display && want.Verb != "print") {
 						continue
 					}
 					if !slices.Contains(want.Props, f.ROS) {
-						t.Errorf("the form writes %s, which %s %s refuses", f.ROS, res.Menu, want.Verb)
+						if want.Verb == "print" {
+							t.Errorf("the view shows %s, which %s print does not return", f.ROS, res.Menu)
+						} else {
+							t.Errorf("the form writes %s, which %s %s refuses", f.ROS, res.Menu, want.Verb)
+						}
 					}
 					list := nonEmpty(fixedList(f))
 					if len(list) == 0 {
@@ -151,6 +161,56 @@ func TestFormsMatchTheirMenus(t *testing.T) {
 			})
 		}
 	}
+}
+
+// THE TWO ROUTE FORMS WRITE THE SAME PROPERTIES WHERE BOTH MENUS TAKE THEM.
+//
+// Route and Route6 are one form over two menus, so a property the IPv4 form
+// writes and /ipv6/route also accepts belongs on the IPv6 form too. The Node
+// declaration left `routing-table` off route6, which TestFormsMatchTheirMenus
+// cannot see: it allows subsets, and a missing field is a subset. Only the
+// placeholder may differ, because the examples are per family.
+func TestRoute6WritesWhatRouteWrites(t *testing.T) {
+	rec := readMenuRecording(t, "testdata/menu-properties.json")
+	v6 := rec.Menus[Route6.Menu]
+	if len(v6.Props) == 0 {
+		t.Fatalf("no recording of %s", Route6.Menu)
+	}
+	same := func(a, b Field) bool {
+		a.Placeholder, b.Placeholder = "", ""
+		return reflect.DeepEqual(a, b)
+	}
+	for _, f := range Route.Fields {
+		if f.ROS == "" || f.Display || !slices.Contains(v6.Props, f.ROS) {
+			continue
+		}
+		var got *Field
+		for i := range Route6.Fields {
+			if Route6.Fields[i].Name == f.Name {
+				got = &Route6.Fields[i]
+			}
+		}
+		switch {
+		case got == nil:
+			t.Errorf("route writes %s and %s add accepts it, but route6 has no %s field",
+				f.ROS, Route6.Menu, f.Name)
+		case !same(f, *got):
+			t.Errorf("route6's %s differs from route's beyond its placeholder:\n route:  %+v\n route6: %+v",
+				f.Name, f, *got)
+		}
+	}
+}
+
+// recordedVerb is the verb cmd/menurecord records a resource against: `add` for
+// a form that creates, `set` for one that only edits, `print` for a view.
+func recordedVerb(res *Resource) string {
+	switch {
+	case res.NoCreate && res.NoEdit:
+		return "print"
+	case res.NoCreate:
+		return "set"
+	}
+	return "add"
 }
 
 func nonEmpty(in []string) []string {

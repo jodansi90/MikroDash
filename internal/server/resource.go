@@ -177,7 +177,22 @@ func (cn *conn) resolve(raw json.RawMessage, auditDenied bool) (*resource.Resour
 		cn.resErr(res.Key, "denied", "", nil)
 		return nil, nil
 	}
-	return res, &req
+	return cn.forRouter(res), &req
+}
+
+// forRouter is the resource as the selected router can use it: without its
+// IPv6 fields where the router has IPv6 turned off (#172). The schema and the
+// write path both go through it, so a field the form does not draw is also one
+// a save does not validate or clear. The router is asked only for a resource
+// that has such a field, once per connection.
+//
+// The AI agent's writes go through it too (ai_write.go, ai_plan.go), so a field
+// the page would not offer is one the agent is refused as unknown, never sent.
+func (cn *conn) forRouter(res *resource.Resource) *resource.Resource {
+	if res != nil && res.HasIPv6() && cn.rsession != nil && cn.rsession.IPv6Off() {
+		return res.WithoutIPv6()
+	}
+	return res
 }
 
 // readMenu reads every row, with NO proplist: readOnlyWhen needs fields no page
@@ -885,7 +900,7 @@ func (cn *conn) resSchema(raw json.RawMessage) {
 		}
 	}
 
-	out := res.Describe()
+	out := cn.forRouter(res).Describe()
 	out["permitted"] = !unsupported && cn.canPage(res.Page, "write")
 	out["unsupported"] = unsupported
 	out["ordered"] = res.Ordered
@@ -1200,8 +1215,16 @@ func managementPathOf(sn *session.Session) guard.ManagementPath {
 	// No proplist: selfPath needs `actual-interface`, which no page asks for.
 	// It differs from `interface` exactly where it matters — an address on a
 	// bridge reports the physical port as the actual one.
-	if rows, err := sn.Exec(routeros.Cmd{Path: "/ip/address/print"}); err == nil {
-		addrs = rows
+	//
+	// BOTH FAMILIES (#172). A session that reaches the router over IPv6 sits
+	// behind an /ipv6/address prefix, and reading /ip/address alone left its
+	// path unresolved, so fwGuard and selfPath let a write that cuts it through
+	// unchecked. /ipv6/address has `actual-interface` too. A router with IPv6
+	// off answers with an error or nothing, and the IPv4 answer stands.
+	for _, menu := range []string{"/ip/address/print", "/ipv6/address/print"} {
+		if rows, err := sn.Exec(routeros.Cmd{Path: menu}); err == nil {
+			addrs = append(addrs, rows...)
+		}
 	}
 	return guard.ResolveManagementInterfaces(active, addrs, []string{sn.Username()})
 }
@@ -1251,7 +1274,8 @@ var portedGuards = map[string]bool{
 	"routePath": true, "addressPath": true, "queueThrottle": true, "selfAccount": true,
 	"listLockout": true, "serviceLockout": true, "certLockout": true, "codeGate": true,
 	"rulePath": true, "ipsecPath": true, "tunnelDefault": true, "dhcpClientPath": true,
-	"tableInUse": true, "fileName": true,
+	"tableInUse": true, "fileName": true, "slaacPath": true,
+	"dhcpv6ClientPath": true,
 }
 
 // errUnportedGuard is returned when a resource declares a guard this server
@@ -1352,6 +1376,10 @@ func (cn *conn) guardVerdict(kind string, res *resource.Resource, action string,
 		v = cn.tunnelDefaultVerdict(res, action, values, before)
 	case "dhcpClientPath":
 		v = cn.dhcpClientVerdict(res, action, values, before)
+	case "slaacPath":
+		v = cn.slaacVerdict(res, action, values, before)
+	case "dhcpv6ClientPath":
+		v = cn.dhcpv6ClientVerdict(res, action, values, before)
 	case "addressPath":
 		v = cn.addressVerdict(res, action, values, before)
 	case "queueThrottle":
@@ -1579,11 +1607,12 @@ func tableDecision(res *resource.Resource, action string, values, before map[str
 // it installs: 0.0.0.0/0 through the client's own interface, present while the
 // client is enabled with the option on. The route guard then answers exactly as
 // it would for the same static route — including leaving a management address on
-// a connected subnet alone, which does not depend on the default route.
+// a connected subnet alone, which does not depend on the default route. An
+// /ipv6 menu's client (the DHCPv6 client, #172) installs ::/0 instead.
 func (cn *conn) tunnelDefaultVerdict(res *resource.Resource, action string,
 	values, before map[string]string) guard.Verdict {
 
-	defaultRoute := tunnelDefaultRoute
+	defaultRoute := func(v map[string]string) guard.RouteChange { return tunnelDefaultRouteOf(res, v) }
 	var was, now guard.RouteChange
 	if before != nil {
 		was = defaultRoute(histValues(res.RowValues(before)))
@@ -1601,6 +1630,17 @@ func (cn *conn) tunnelDefaultVerdict(res *resource.Resource, action string,
 		}
 	}
 	return guard.CheckRouteEdit(active, addrs, []string{cn.rsession.Username()}, action, was, now)
+}
+
+// tunnelDefaultRouteOf is tunnelDefaultRoute in the resource's family: ::/0 for
+// a client in an /ipv6 menu, which the DHCPv6 client's add-default-route adds
+// ("a default route (::/0) through the DHCPv6 server", its CLI reference).
+func tunnelDefaultRouteOf(res *resource.Resource, v map[string]string) guard.RouteChange {
+	r := tunnelDefaultRoute(v)
+	if r.Present && strings.HasPrefix(res.Menu, "/ipv6/") {
+		r.Dst = "::/0"
+	}
+	return r
 }
 
 // tunnelDefaultRoute is the default route a tunnel client installs: present while
@@ -1928,12 +1968,16 @@ func certDecision(tls bool, serviceRows []routeros.Reply, readErr error, before 
 }
 
 // listClause is which firewall clause matches this resource's lists, and which
-// filter menus to read for it. Address lists are IPv4
-// (`/ip/firewall/address-list`), so only the IPv4 filter matches them; an
-// interface list is matched by both families' filters.
+// filter menus to read for it. An address list is matched only by its own
+// family's filter: `/ip/firewall/address-list` by the IPv4 filter and
+// `/ipv6/firewall/address-list` by the IPv6 one (#172). An interface list is
+// matched by both families' filters.
 func listClause(res *resource.Resource) (string, []string) {
 	if res.Key == "ifListMember" || res.Key == "ifList" {
 		return "in-interface-list", []string{"/ip/firewall/filter/print", "/ipv6/firewall/filter/print"}
+	}
+	if res.Key == "addressList6" {
+		return "src-address-list", []string{"/ipv6/firewall/filter/print"}
 	}
 	return "src-address-list", []string{"/ip/firewall/filter/print"}
 }

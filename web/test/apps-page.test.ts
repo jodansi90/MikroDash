@@ -16,7 +16,7 @@ const say = console.log.bind(console);
 const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
 
 const ENTRY = path.join(ROOT, 'testdata', '.apps-entry.ts');
-fs.writeFileSync(ENTRY, "export { initAppsPage, APP_CAT_TONE, monogram, historyView, historyBars, hourSpan } from '../web/src/pages/apps.js';\n" +
+fs.writeFileSync(ENTRY, "export { initAppsPage, APP_CAT_TONE, monogram, historyView, historyBars, hourSpan, tilesThatFit } from '../web/src/pages/apps.js';\n" +
   "export { applyPageVisibility } from '../web/src/caps.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.apps.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
@@ -28,8 +28,8 @@ const IDS = ['appsBadge', 'appsTabs', 'appsSearch', 'appsTotal', 'appsTotalRx', 
   'appsCountFoot', 'appsTop', 'appsTopFoot', 'appsUnnamed', 'appsUnnamedFoot', 'appsRingWrap', 'appsRing',
   'appsRingValue', 'appsRingLabel', 'appsOrbit', 'appsTiles', 'appsNote', 'appsThead', 'appsTable',
   'appsModal', 'appsModalTitle', 'appsModalBody', 'appsHistChart',
-  // #167: the view switch, the client picker, the Unnamed card and dialog, Manage apps.
-  'appsView', 'appsClient', 'appsUsageBody', 'appsUnnamedCard', 'appsManage', 'appsManageBtn', 'appsManageSearch',
+  // #167: the view switch, the Unnamed card and dialog, Manage apps.
+  'appsView', 'appsUsageBody', 'appsUnnamedCard', 'appsManage', 'appsManageBtn', 'appsManageSearch',
   'appsRuleFields', 'appsRuleSave', 'appsCategorySave', 'appsUnnamedTable', 'appsUnnamedSearch', 'appsUnnamedAssign',
   'appsManageThead', 'appsManageTable', 'appsCategoryTable'];
 
@@ -241,24 +241,15 @@ const HIST = {
   pickView('apps');
   assert.ok(String(doc.nodes['appsTable'].innerHTML).includes('data-app="netflix"'), 'Applications did not come back');
 
-  // #167, one client: its hour is fetched, drawn, and fetched again at the
-  // next reading.
-  const live = () => calls.filter((c) => c.startsWith('GET /api/apps/live'));
-  answer = { payload: payload({ rxBytes: MB, txBytes: 0, unnamedBytes: 0,
-    apps: [app({ rxBytes: MB, txBytes: 0, totalBytes: MB, share: 100 })] }) };
-  doc.nodes['appsClient'].value = '192.168.88.10';
-  doc.nodes['appsClient'].fire('change', {});
-  await tick(); await tick(); await tick();
-  assert.deepStrictEqual(live(), ['GET /api/apps/live?routerId=r1&client=192.168.88.10'], 'the client was not fetched: ' + calls);
-  assert.strictEqual(doc.nodes['appsTotal'].textContent, '1.0 MB', 'the page does not show the client\'s hour');
+  // #173: the client picker went to its own page. Apps Usage is every
+  // client's: no picker, no Clients view, and no read of one client.
+  pickView('clients');
   send(payload({}));
-  await tick(); await tick(); await tick();
-  assert.strictEqual(live().length, 2, 'a new reading did not fetch the client again');
-  assert.strictEqual(doc.nodes['appsTotal'].textContent, '1.0 MB', 'a reading for every client replaced the client\'s view');
-  doc.nodes['appsClient'].value = '';
-  doc.nodes['appsClient'].fire('change', {});
-  assert.strictEqual(doc.nodes['appsTotal'].textContent, '50.0 MB', 'All clients did not come back');
-  say('ok  by category, and one client\'s hour fetched at every reading');
+  await tick();
+  assert.ok(String(doc.nodes['appsTable'].innerHTML).includes('data-app="netflix"'), 'asking for a Clients view left Applications');
+  assert.ok(!calls.some((c) => c.includes('/api/apps/live') || c.includes('/api/apps/clients') || c.includes('client=')),
+    'Apps Usage read one client\'s figures: ' + calls);
+  say('ok  by category, and no client of its own');
   restore();
 
   // The view itself: shares are of the recorded bytes, sparklines follow the buckets.
@@ -270,3 +261,24 @@ const HIST = {
   fs.rmSync(OUT, { force: true });
   say('apps-page: all checks passed');
 })().catch((e) => { console.error(e); process.exitCode = 1; });
+
+// TWO FULL ROWS OF TILES at any width: the tiles shown are the grid's resolved
+// columns times two, so a narrow screen never wraps into a third row and a wide
+// one never leaves the second half empty. Without a layout, the old twelve.
+// Synchronous, so the stub is gone before the page test above awaits again.
+{
+  const g = globalThis as { getComputedStyle?: unknown };
+  const was = g.getComputedStyle;
+  const fit = (cols: string): number => {
+    g.getComputedStyle = () => ({ gridTemplateColumns: cols });
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require(OUT).tilesThatFit({});
+  };
+  try {
+    assert.strictEqual(fit('190px 190px 190px'), 6, 'three columns do not make two rows of three');
+    assert.strictEqual(fit('201.5px 201.5px 201.5px 201.5px 201.5px 201.5px 201.5px'), 14, 'seven columns do not make fourteen');
+    assert.strictEqual(fit('none'), 12, 'a grid with no layout does not fall back to twelve');
+  } finally {
+    g.getComputedStyle = was;
+  }
+}

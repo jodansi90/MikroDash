@@ -1,5 +1,5 @@
 {
- "_measured": "RouterOS 7.25.2 CHR QEMU Standard PC (i440FX + PIIX, 1996), 2026-11-27, by cmd/menurecord",
+ "_measured": "RouterOS 7.25.2 CHR QEMU Standard PC (i440FX + PIIX, 1996), 2026-12-02, by cmd/menurecord",
  "_how": "props: every argument the menu's verb accepts (/console/inspect request=child); values: the router's completion (request=completion, shown items only) for each field the form declares with a fixed list. Read-only. The tests read this file and never a router.",
  "_routeros": "7.25.2 CHR QEMU Standard PC (i440FX + PIIX, 1996)",
  "menus": {
@@ -709,6 +709,197 @@
     "scope",
     "target-scope",
     "vrf-interface"
+   ],
+   "values": {}
+  },
+  "/ipv6/dhcp-client": {
+   "verb": "add",
+   "props": [
+    "accept-prefix-without-address",
+    "add-default-route",
+    "allow-reconfigure",
+    "check-gateway",
+    "comment",
+    "copy-from",
+    "custom-duid",
+    "custom-iana-id",
+    "custom-iapd-id",
+    "default-route-distance",
+    "default-route-tables",
+    "dhcp-options",
+    "disabled",
+    "interface",
+    "pool-name",
+    "pool-prefix-length",
+    "prefix-address-lists",
+    "prefix-hint",
+    "rapid-commit",
+    "request",
+    "script",
+    "use-interface-duid",
+    "use-peer-dns",
+    "validate-server-duid"
+   ],
+   "values": {
+    "request": [
+     "address",
+     "info",
+     "prefix"
+    ]
+   }
+  },
+  "/ipv6/dhcp-server": {
+   "verb": "add",
+   "props": [
+    "add-dns-entries",
+    "add-dns-entries-suffix",
+    "address-lists",
+    "address-pool",
+    "allow-dual-stack-queue",
+    "binding-script",
+    "comment",
+    "copy-from",
+    "dhcp-option",
+    "disabled",
+    "ignore-ia-na-bindings",
+    "insert-queue-before",
+    "interface",
+    "lease-time",
+    "name",
+    "parent-queue",
+    "preference",
+    "prefix-pool",
+    "rapid-commit",
+    "route-distance",
+    "use-radius",
+    "use-reconfigure"
+   ],
+   "values": {}
+  },
+  "/ipv6/dhcp-server/binding": {
+   "verb": "add",
+   "props": [
+    "address",
+    "address-lists",
+    "allow-dual-stack-queue",
+    "comment",
+    "copy-from",
+    "dhcp-option",
+    "disabled",
+    "duid",
+    "ia-type",
+    "iaid",
+    "insert-queue-before",
+    "life-time",
+    "parent-queue",
+    "prefix-pool",
+    "queue-type",
+    "rate-limit",
+    "server"
+   ],
+   "values": {}
+  },
+  "/ipv6/firewall/address-list": {
+   "verb": "add",
+   "props": [
+    "address",
+    "comment",
+    "copy-from",
+    "disabled",
+    "dynamic",
+    "list",
+    "timeout"
+   ],
+   "values": {}
+  },
+  "/ipv6/nd": {
+   "verb": "add",
+   "props": [
+    "advertise-dns",
+    "advertise-mac-address",
+    "comment",
+    "copy-from",
+    "disabled",
+    "dns",
+    "hop-limit",
+    "interface",
+    "managed-address-configuration",
+    "mtu",
+    "other-configuration",
+    "pref64",
+    "ra-delay",
+    "ra-interval",
+    "ra-lifetime",
+    "ra-preference",
+    "reachable-time",
+    "retransmit-interval"
+   ],
+   "values": {
+    "advertise-dns": [
+     "no",
+     "self",
+     "yes"
+    ],
+    "ra-preference": [
+     "high",
+     "low",
+     "medium"
+    ]
+   }
+  },
+  "/ipv6/nd/prefix": {
+   "verb": "add",
+   "props": [
+    "6to4-interface",
+    "autonomous",
+    "comment",
+    "copy-from",
+    "dhcp6-pd-preferred",
+    "disabled",
+    "interface",
+    "on-link",
+    "preferred-lifetime",
+    "prefix",
+    "valid-lifetime"
+   ],
+   "values": {}
+  },
+  "/ipv6/neighbor": {
+   "verb": "print",
+   "props": [
+    "about",
+    "address",
+    "comment",
+    "disabled",
+    "dynamic",
+    "interface",
+    "mac-address",
+    "router",
+    "status",
+    "vrf"
+   ],
+   "values": {}
+  },
+  "/ipv6/pool": {
+   "verb": "add",
+   "props": [
+    "comment",
+    "copy-from",
+    "from-pool",
+    "name",
+    "prefix",
+    "prefix-length"
+   ],
+   "values": {}
+  },
+  "/ipv6/pool/used": {
+   "verb": "print",
+   "props": [
+    "about",
+    "info",
+    "owner",
+    "pool",
+    "prefix"
    ],
    "values": {}
   },

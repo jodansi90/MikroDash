@@ -98,6 +98,7 @@ export interface AppUsage {
   via: string;
   spark: number[];
   top: string;
+  activeMin: number;
 }
 
 export interface AppDevice {
@@ -119,6 +120,8 @@ export interface AppUsagePayload {
   devices: Record<string, AppDevice[]> | null;
   dnsNames: number;
   dnsAt: number;
+  activeMin: number;
+  unnamedActiveMin: number;
 }
 
 export interface AreaRow {
@@ -154,6 +157,7 @@ export interface AreaTable {
   singleton: boolean;
   groupBy: string;
   groups: AreaGroup[];
+  ipv6Off: boolean;
 }
 
 export interface AreaPayload {
@@ -1058,6 +1062,7 @@ export interface PPPSecret {
   profile: string;
   localAddress: string;
   remoteAddress: string;
+  remoteIpv6Prefix: string;
   callerId: string;
   routes: string;
   limitIn: number | null;
@@ -1096,6 +1101,7 @@ export interface PPPPayload {
   totalRxRate: number | null;
   totalTxRate: number | null;
   available: boolean;
+  ipv6Disabled?: boolean | null;
 }
 
 export interface Pair {
